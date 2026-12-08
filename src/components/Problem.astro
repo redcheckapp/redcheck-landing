@@ -35,8 +35,10 @@ const backlog = [
 ];
 ---
 <section id="problem" class="band-grain relative overflow-hidden bg-tinte text-mesa border-t border-mesa/12 dark:bg-carpeta dark:text-papel dark:border-papel/12">
-    <ul class="absolute inset-0 px-6 py-6 columns-2 md:columns-3 gap-10 text-mesa/6 dark:text-papel/6 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
-        {backlog.map(([es, en]) => <li class="break-inside-avoid" data-es={es} data-en={en}>{es}</li>)}
+    <!-- One line per task, cut at its column's edge, so the texture reads as
+         a list at any width instead of words wrapping into each other -->
+    <ul class="absolute inset-0 px-6 py-6 columns-1 sm:columns-2 md:columns-3 gap-10 text-mesa/6 dark:text-papel/6 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
+        {backlog.map(([es, en]) => <li class="whitespace-nowrap overflow-hidden" data-es={es} data-en={en}>{es}</li>)}
     </ul>
 
     <div class="relative max-w-6xl mx-auto px-6 py-32 md:py-44">

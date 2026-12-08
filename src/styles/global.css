@@ -71,22 +71,22 @@
 }
 
 /* HowItWorks' ruled paper (see the comment in HowItWorks.astro). The rule's
-   y in its 32px tile was set from screenshots, where the text baselines land
-   2px above y = 3. */
+   y in its 32px tile was set from screenshots at 1440 wide, where the text
+   baselines land 21px into each line, so the rule goes at y = 23. */
 .hiw-paper {
     --rule: 32px;
     padding-top: var(--rule);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='3' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
     background-size: 8px var(--rule);
 }
 .dark .hiw-paper {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='3' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
 }
-/* Two rules tall; the number stands on the second rule */
+/* The number sits in the two rules above the title and stands on the second */
 .hiw-digit {
     width: 36px;
     height: 48px;
-    margin-top: 20px;
+    margin-top: 10px;
 }
 .hiw-title {
     position: relative;

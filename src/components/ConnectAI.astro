@@ -20,15 +20,15 @@ import { KeyRound, ShieldCheck, Unplug } from 'lucide-react';
 
             <ul class="mt-10 flex flex-col gap-4 text-[18px] leading-[1.5]">
                 <li class="flex items-start gap-4">
-                    <KeyRound size={20} class="shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true" />
+                    <span class="flex w-5 h-5 shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true"><KeyRound size={20} /></span>
                     <span data-es="Entras con tu cuenta de RedCheck, sin contraseñas nuevas." data-en="You sign in with your RedCheck account, no new passwords.">Entras con tu cuenta de RedCheck, sin contraseñas nuevas.</span>
                 </li>
                 <li class="flex items-start gap-4">
-                    <ShieldCheck size={20} class="shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true" />
+                    <span class="flex w-5 h-5 shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true"><ShieldCheck size={20} /></span>
                     <span data-es="Puede hacer lo mismo que tú en la app, nada más." data-en="It can do what you can do in the app, nothing more.">Puede hacer lo mismo que tú en la app, nada más.</span>
                 </li>
                 <li class="flex items-start gap-4">
-                    <Unplug size={20} class="shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true" />
+                    <span class="flex w-5 h-5 shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true"><Unplug size={20} /></span>
                     <span data-es='Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".' data-en='You can remove its access any time in Settings, "Connected apps".'>Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".</span>
                 </li>
             </ul>
@@ -43,14 +43,14 @@ import { KeyRound, ShieldCheck, Unplug } from 'lucide-react';
              message on the right, the reply on the left with the tasks it
              created drawn like the hero's list, an inactive input at the end. -->
         <div class="rounded-[4px] border border-mesa/12 dark:border-papel/12 bg-papel dark:bg-mesa overflow-hidden" aria-hidden="true">
-            <div class="px-6 py-4 border-b border-mesa/12 dark:border-papel/12 text-[14px] text-mesa/64 dark:text-papel/64" data-es="Tu IA" data-en="Your AI">Tu IA</div>
+            <div class="px-4 sm:px-6 py-4 border-b border-mesa/12 dark:border-papel/12 text-[14px] text-mesa/64 dark:text-papel/64" data-es="Tu IA" data-en="Your AI">Tu IA</div>
 
-            <div class="px-6 py-6 flex flex-col gap-6 text-[16px] leading-[1.5]">
+            <div class="px-4 sm:px-6 py-6 flex flex-col gap-6 text-[16px] leading-[1.5]">
                 <p class="self-end max-w-[85%] rounded-[4px] bg-mesa/6 dark:bg-papel/8 px-4 py-3" data-es="Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés." data-en="Add this for the week: hand in the Networks lab on Thursday, study unit 4 of Statistics and review English.">
                     Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés.
                 </p>
 
-                <div class="max-w-[92%]">
+                <div class="sm:max-w-[92%]">
                     <p class="text-[14px] text-mesa/64 dark:text-papel/64" data-es="Usando RedCheck para crear tareas" data-en="Using RedCheck to create tasks">Usando RedCheck para crear tareas</p>
                     <p class="mt-2" data-es="Hecho, he creado 3 tareas en RedCheck." data-en="Done, I created 3 tasks in RedCheck.">Hecho, he creado 3 tareas en RedCheck.</p>
                     <ul class="mt-4 border-t border-mesa/12 dark:border-papel/12">
@@ -70,7 +70,7 @@ import { KeyRound, ShieldCheck, Unplug } from 'lucide-react';
                 </div>
             </div>
 
-            <div class="px-6 pb-6">
+            <div class="px-4 sm:px-6 pb-6">
                 <div class="rounded-[4px] border border-mesa/12 dark:border-papel/12 px-4 py-3 text-[16px] text-mesa/64 dark:text-papel/64" data-es="Pregúntale lo que quieras" data-en="Ask it anything">Pregúntale lo que quieras</div>
             </div>
         </div>

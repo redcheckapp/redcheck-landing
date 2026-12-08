@@ -50,12 +50,12 @@ const digits = [
     <div class="hiw-paper mt-16 md:mt-20 pb-28 md:pb-40">
         <ol class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-x-12 gap-y-[32px]">
             {steps.map((step, i) => (
-                <li>
-                    <div class="h-16" aria-hidden="true">
-                        <svg viewBox="0 0 24 32" fill="none" class="hiw-digit">
-                            <path d={digits[i]} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
+                <li class="relative pt-[64px]">
+                    <!-- Out of the flow, so the number can never push the title
+                         off the rules; the step keeps two rules for it -->
+                    <svg viewBox="0 0 24 32" fill="none" class="hiw-digit absolute left-0 top-0" aria-hidden="true">
+                        <path d={digits[i]} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                     <h3 class="hiw-title font-extrabold" data-es={step.es} data-en={step.en}>{step.es}</h3>
                     <p class="hiw-text max-w-[34ch] text-mesa/64 dark:text-papel/64" data-es={step.textEs} data-en={step.textEn}>{step.textEs}</p>
                 </li>
