@@ -1,23 +1,42 @@
 ---
 // Problem band (spec specs/landing-sections.md): a dark band whose background
 // is a long list of student tasks, too many to read, under one heading. The
-// list is texture only, so it is aria-hidden and stays in Spanish.
+// list is texture only, so it is aria-hidden, and at 6% so the text over it
+// stays easy to read; it follows the page's language like everything else.
 const backlog = [
-    'Entregar práctica de Redes', 'Estudiar tema 4 de Estadística', 'Repasar inglés',
-    'Leer capítulo 3 de Historia', 'Hacer ejercicios de Cálculo', 'Preparar exposición de Química',
-    'Pasar apuntes a limpio', 'Entregar ensayo de Filosofía', 'Repasar tema 2 de Física',
-    'Resumen de Biología', 'Practicar listening', 'Revisar la memoria del TFG',
-    'Estudiar el parcial de Álgebra', 'Mandar correo al tutor', 'Hacer el test de Economía',
-    'Terminar maqueta de Dibujo', 'Vocabulario de francés', 'Corregir la práctica 2',
-    'Preparar el examen oral', 'Leer el artículo de Sociología', 'Problemas de Termodinámica',
-    'Ordenar la carpeta de Programación', 'Repasar fórmulas', 'Imprimir apuntes de Derecho',
-    'Subir la práctica 3 al campus', 'Estudiar tema 5 de Estadística', 'Quedar con el grupo',
-    'Revisar el horario de exámenes',
+    ['Entregar práctica de Redes', 'Hand in the Networks lab'],
+    ['Estudiar tema 4 de Estadística', 'Study unit 4 of Statistics'],
+    ['Repasar inglés', 'Review English'],
+    ['Leer capítulo 3 de Historia', 'Read chapter 3 of History'],
+    ['Hacer ejercicios de Cálculo', 'Do the Calculus exercises'],
+    ['Preparar exposición de Química', 'Prepare the Chemistry talk'],
+    ['Pasar apuntes a limpio', 'Write up my notes'],
+    ['Entregar ensayo de Filosofía', 'Hand in the Philosophy essay'],
+    ['Repasar tema 2 de Física', 'Review unit 2 of Physics'],
+    ['Resumen de Biología', 'Biology summary'],
+    ['Practicar listening', 'Practice listening'],
+    ['Revisar la memoria del TFG', 'Revise the thesis report'],
+    ['Estudiar el parcial de Álgebra', 'Study for the Algebra midterm'],
+    ['Mandar correo al tutor', 'Email my tutor'],
+    ['Hacer el test de Economía', 'Take the Economics quiz'],
+    ['Terminar maqueta de Dibujo', 'Finish the Drawing model'],
+    ['Vocabulario de francés', 'French vocabulary'],
+    ['Corregir la práctica 2', 'Fix lab 2'],
+    ['Preparar el examen oral', 'Prepare the oral exam'],
+    ['Leer el artículo de Sociología', 'Read the Sociology paper'],
+    ['Problemas de Termodinámica', 'Thermodynamics problems'],
+    ['Ordenar la carpeta de Programación', 'Sort the Programming folder'],
+    ['Repasar fórmulas', 'Review formulas'],
+    ['Imprimir apuntes de Derecho', 'Print the Law notes'],
+    ['Subir la práctica 3 al campus', 'Upload lab 3 to the campus site'],
+    ['Estudiar tema 5 de Estadística', 'Study unit 5 of Statistics'],
+    ['Quedar con el grupo', 'Meet the group'],
+    ['Revisar el horario de exámenes', 'Check the exam timetable'],
 ];
 ---
 <section id="problem" class="band-grain-on-dark relative overflow-hidden bg-mesa text-papel dark:bg-carpeta dark:border-t dark:border-papel/12">
-    <ul class="absolute inset-0 px-6 py-6 columns-2 md:columns-3 gap-10 text-papel/12 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
-        {backlog.map((task) => <li class="break-inside-avoid">{task}</li>)}
+    <ul class="absolute inset-0 px-6 py-6 columns-2 md:columns-3 gap-10 text-papel/6 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
+        {backlog.map(([es, en]) => <li class="break-inside-avoid" data-es={es} data-en={en}>{es}</li>)}
     </ul>
 
     <div class="relative max-w-6xl mx-auto px-6 py-32 md:py-44">
