@@ -6,6 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is the static marketing **landing page** for RedCheck, an AI-driven task/agenda platform. It is one of several decoupled services (landing page, SPA web app at `my.redcheckapp.com`, Java/Spring Boot API, Gemini-based AI engine) — this repo only contains the Astro-built landing page, served at `redcheckapp.com`. See `public/llms.txt` for the full cross-service architecture summary.
 
+## Design direction
+
+RedCheck's look is the red check of a corrector's pen on a dark desk; bold type, a hand-drawn mark and the brand colors. It must never look like a generic SaaS template or AI-generated UI. This is the target, and the current UI predates it; apply it to new and redesigned screens, and change existing screens wholesale only through a spec. `redcheck-frontend` and `redcheck-landing` share this section, so a change in one needs the other.
+
+- **Colors.** Brand red `#cc2229` and green `#00b87c`, white, and the dark tones (`#0b1120`, `#111827`). Red is the brand and what needs attention; green is done. No other hues unless data needs them, and no gradients as decoration.
+- **Type.** Fraunces for display, used big (landing headlines, the few hero moments in the app), and Atkinson Hyperlegible Next for everything else. Newsreader is the alternative serif if a spec needs a quieter display face; never use both at once. Never Inter or the system default in new work.
+- **Shape.** Mostly square edges or a small radius (2 to 4px), chosen by hierarchy, never one radius for everything. No `rounded-2xl` cards, pill buttons or soft blurred shadows as the default look; pills only for real chips and toggles. Separate things with space, rules and type before reaching for a box. The rounded app icon is the logo and stays.
+- **The hand-drawn mark.** The check is drawn as a pen stroke (an SVG path, animated once when something is completed). It is the one memorable element; spend boldness there and keep the rest quiet.
+- **Landing and app.** The landing can be loud (huge type, duotone illustrations in the brand colors). The app is a daily tool; dense, calm and legible, with boldness only in login, empty states and completing a task. Accessibility settings (font size, colorblind filter) must keep working.
+- **Never.** Long dashes, `«»` or curly quotes, emojis as icons or decoration, `→` in buttons or links, ALL CAPS eyebrow labels above headings, numbered markers (01, #1) on content that is not a sequence, meta strings joined with middle dots, one word accented in a headline, the same rounded card with a soft shadow for everything, fade-and-slide-up on every section, "label: explanation" lines in copy (prefer ";").
+- **References.** landonorris.com, because-recollection.com/yelle, hermesagent.com and awwwards.com winners, for their overall style; confident type scale, strong contrast, hand-made marks, duotone imagery. Take the spirit, never copy them, and leave out their template tells (eyebrow labels, arrows, accented words), which are exactly what we avoid.
+
 ## Commands
 
 When starting the dev server, use background mode: `astro dev --background`. Manage it with `astro dev stop`, `astro dev status`, and `astro dev logs`.
@@ -29,5 +41,5 @@ There is no lint or test script configured in `package.json`. Verify changes by 
 
 - **Primary/accent color**: `#cc2229` (RedCheck red) — used for the logo mark, primary CTAs, and highlight accents. Reuse this exact hex rather than a Tailwind palette color.
 - **Dark background**: `#0b1120` is the standard dark-mode surface color (body, cards), paired with Tailwind's `gray-*` scale for light mode — match existing components rather than introducing new neutrals.
-- **Font**: Inter (loaded via Google Fonts in `global.css`), no other typefaces in use.
+- **Font**: Inter today (loaded via Google Fonts in `global.css`), no other typefaces in use. The target is Fraunces and Atkinson Hyperlegible Next (see Design direction), applied through specs.
 - **Copy tone**: Spanish copy is direct, conversational, and second-person ("tú"), avoiding corporate/formal register — mirror the tone of existing sections (e.g. `Problem.astro`, `Features.astro`) when writing new copy, and keep the English translation equally casual rather than a stiff literal translation.
