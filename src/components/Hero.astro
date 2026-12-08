@@ -27,8 +27,28 @@ const digits = [
 
 // The one sequence, in seconds: numbers, the two strike strokes, then the check
 const digitDelay = (i: number) => `${0.3 + i * 0.25}s`;
-const STRIKE_DELAYS = ['1.1s', '1.35s'];
 const CHECK_DELAY = '1.65s';
+
+// The strike is drawn word by word: a word never breaks across lines, so each
+// word's own two strokes follow the text at any width and in either language.
+// The pen runs through the words at an even speed, so the pieces read as two
+// continuous strokes: the first from 1.1s over 0.3s, the second from 1.35s
+// over 0.25s. Three slightly different curves keep it from looking stamped.
+const STRIKES = [
+    { start: 1.1, total: 0.3, width: 3.5, curves: ['M0 34 C 30 32.5, 70 35.5, 100 33.5', 'M0 33.5 C 35 35, 65 32, 100 34', 'M0 34 C 25 33, 75 35, 100 32.5'] },
+    { start: 1.35, total: 0.25, width: 3, curves: ['M0 38 C 35 36.5, 65 39.5, 100 37', 'M0 37 C 30 39, 70 36, 100 38.5', 'M0 38.5 C 40 37, 60 39, 100 36.5'] },
+];
+const strikeWords = (text: string) => {
+    const words = text.split(' ');
+    return words.map((word, j) => ({
+        word,
+        strokes: STRIKES.map((s) => ({
+            d: s.curves[j % s.curves.length],
+            width: s.width,
+            style: `--pen-delay: ${(s.start + (j * s.total) / words.length).toFixed(3)}s; --pen-duration: ${(s.total / words.length).toFixed(3)}s; animation-timing-function: linear;`,
+        })),
+    }));
+};
 ---
 
 <section class="hero-grain relative pt-28 pb-16 sm:pt-36 sm:pb-24">
@@ -71,30 +91,15 @@ const CHECK_DELAY = '1.65s';
 
                     <span class="min-w-0">
                         <span class="hero-task relative inline-block font-extrabold">
-                            <span class:list={{ 'hero-done-text': i === 0 }} data-es={task.es} data-en={task.en}>{task.es}</span>
+                            {i === 0 ? (
+                                (['es', 'en'] as const).map((lang) => (
+                                    <span class={`hero-lang-${lang}`}>{strikeWords(lang === 'es' ? task.es : task.en).map((w, j) => (<>{j > 0 && ' '}<span class="hero-word"><span class="hero-done-text">{w.word}</span><svg viewBox="0 0 100 56" preserveAspectRatio="none" fill="none" class="hero-word-strike">{w.strokes.map((s) => (<path class="pen-stroke pen-ink text-boli" style={s.style} d={s.d} pathLength="1" stroke="currentColor" stroke-width={s.width} stroke-linecap="round" />))}</svg></span></>))}</span>
+                                ))
+                            ) : (
+                                <span data-es={task.es} data-en={task.en}>{task.es}</span>
+                            )}
                             {i === 0 && (
                                 <>
-                                    <!-- Desktop: the task fits one line, so two strokes cross it -->
-                                    <!-- The viewBox is roughly the text box in pixels (one 56px line of
-                                         about 550px), so stroke widths and the ink filter's displacement
-                                         stay near one unit per pixel in either language -->
-                                    <svg viewBox="0 0 550 56" preserveAspectRatio="none" fill="none" class="hero-strike hidden sm:block">
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M3 34 C 140 31.5, 330 35.5, 547 32" pathLength="1" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M10 38 C 165 36, 360 39.5, 540 35.5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-                                    </svg>
-                                    <!-- Mobile: the task wraps to two 44px lines, one stroke for each.
-                                         The lines break differently per language, so each has its own.
-                                         The SVG is 300px wide from the text's left edge, one unit per
-                                         pixel, so the strokes keep the words' length on any phone
-                                         instead of stretching with the column. -->
-                                    <svg viewBox="0 0 300 88" preserveAspectRatio="none" fill="none" class="hero-strike hero-strike-es sm:hidden" style="inset: 0 auto 0 0; width: 300px;">
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M2 26.5 C 70 24.5, 170 27.5, 258 25" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M2 70.5 C 45 68.5, 95 71.5, 138 69" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
-                                    </svg>
-                                    <svg viewBox="0 0 300 88" preserveAspectRatio="none" fill="none" class="hero-strike hero-strike-en sm:hidden" style="inset: 0 auto 0 0; width: 300px;">
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M2 26.5 C 55 24.5, 130 27.5, 200 25" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M2 70.5 C 60 68.5, 140 71.5, 218 69" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
-                                    </svg>
                                     <!-- The check hangs off the end of the text and runs over the rule below -->
                                     <span class="hero-check-anchor">
                                         <PenCheck animate delay={CHECK_DELAY} duration="0.35s" class="hero-check" />
@@ -195,24 +200,7 @@ const CHECK_DELAY = '1.65s';
         }
     }
 
-    /* The strike covers the text box; its strokes sit at x-height */
-    .hero-strike {
-        position: absolute;
-        inset: 0 -2%;
-        width: 104%;
-        height: 100%;
-        overflow: visible;
-        pointer-events: none;
-    }
-    @media (max-width: 639px) {
-        .hero-strike-en,
-        :global(html[lang="en"]) .hero-strike-es {
-            display: none;
-        }
-        :global(html[lang="en"]) .hero-strike-en {
-            display: block;
-        }
-    }
+    /* The word by word strike lives in global.css (.hero-word, .hero-lang-*) */
 
     /* A zero-size anchor at the end of the text; the check hangs from it,
        about one and a half rules tall, and runs over the rule below */
