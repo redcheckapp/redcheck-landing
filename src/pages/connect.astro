@@ -21,8 +21,8 @@ const assistants = [
         name: 'Claude',
         note: { es: 'claude.ai o la app de escritorio', en: 'claude.ai or the desktop app' },
         steps: [
-            { es: 'Abre «Settings» → «Connectors».', en: 'Open «Settings» → «Connectors».' },
-            { es: 'Pulsa «Add custom connector», llámalo RedCheck y pega la URL de arriba.', en: 'Press «Add custom connector», name it RedCheck and paste the URL above.' },
+            { es: 'Abre "Settings" y entra en "Connectors".', en: 'Open "Settings" and go to "Connectors".' },
+            { es: 'Pulsa "Add custom connector", llámalo RedCheck y pega la URL de arriba.', en: 'Press "Add custom connector", name it RedCheck and paste the URL above.' },
             signIn,
             { es: 'En un chat, activa RedCheck en el menú de herramientas y pídele lo que necesites.', en: 'In a chat, turn RedCheck on from the tools menu and ask what you need.' },
         ],
@@ -32,8 +32,8 @@ const assistants = [
         name: 'ChatGPT',
         note: { es: 'chatgpt.com o la app de escritorio', en: 'chatgpt.com or the desktop app' },
         steps: [
-            { es: 'Abre «Settings» → «Apps & Connectors» → «Advanced settings» y activa «Developer mode».', en: 'Open «Settings» → «Apps & Connectors» → «Advanced settings» and turn on «Developer mode».' },
-            { es: 'Pulsa «Create», llámalo RedCheck, pega la URL de arriba y elige OAuth.', en: 'Press «Create», name it RedCheck, paste the URL above and choose OAuth.' },
+            { es: 'En "Settings", entra en "Apps & Connectors", luego en "Advanced settings", y activa "Developer mode".', en: 'In "Settings", go to "Apps & Connectors", then "Advanced settings", and turn on "Developer mode".' },
+            { es: 'Pulsa "Create", llámalo RedCheck, pega la URL de arriba y elige OAuth.', en: 'Press "Create", name it RedCheck, paste the URL above and choose OAuth.' },
             signIn,
             { es: 'En un chat, elige RedCheck en el menú + y pídele lo que necesites.', en: 'In a chat, pick RedCheck from the + menu and ask what you need.' },
         ],
@@ -43,10 +43,10 @@ const assistants = [
         name: 'Gemini',
         note: { es: 'la app de Gemini', en: 'the Gemini app' },
         steps: [
-            { es: 'Abre el menú lateral (☰) → «Customise» → «Connectors».', en: 'Open the side menu (☰) → «Customise» → «Connectors».' },
-            { es: 'Pulsa «+ Custom» y pega la URL de arriba en «MCP server URL».', en: 'Press «+ Custom» and paste the URL above into «MCP server URL».' },
+            { es: 'Abre el menú lateral (☰), pulsa "Customise" y entra en "Connectors".', en: 'Open the side menu (☰), press "Customise" and go to "Connectors".' },
+            { es: 'Pulsa "+ Custom" y pega la URL de arriba en "MCP server URL".', en: 'Press "+ Custom" and paste the URL above into "MCP server URL".' },
             signIn,
-            { es: 'En un chat, pídele lo que necesites, por ejemplo «¿Qué tengo pendiente hoy?».', en: 'In a chat, ask what you need, e.g. «What\'s pending today?».' },
+            { es: 'En un chat, pídele lo que necesites, por ejemplo "¿Qué tengo pendiente hoy?".', en: `In a chat, ask what you need, e.g. "What's pending today?".` },
         ],
     },
 ];
@@ -135,7 +135,7 @@ const copyButtonClass = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rou
                     <ul class="flex flex-col gap-2">
                         {examples.map((example) => (
                             <li class="text-sm text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#0b1120]/60 border border-gray-100 dark:border-gray-800">
-                                «<span data-es={example.es} data-en={example.en}>{example.es}</span>»
+                                "<span data-es={example.es} data-en={example.en}>{example.es}</span>"
                             </li>
                         ))}
                     </ul>
@@ -147,7 +147,7 @@ const copyButtonClass = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rou
                     <ul class="flex flex-col gap-3 text-sm text-gray-700 dark:text-gray-300">
                         <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><KeyRound size={16} /></span><span data-es="Entras con tu cuenta de RedCheck. La IA nunca ve tu contraseña." data-en="You sign in with your RedCheck account. The AI never sees your password.">Entras con tu cuenta de RedCheck. La IA nunca ve tu contraseña.</span></li>
                         <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><ShieldCheck size={16} /></span><span data-es="Puede hacer lo mismo que tú en la app, nada más: no puede cambiar tu contraseña ni borrar tu cuenta." data-en="It can do what you can do in the app, nothing more: it can't change your password or delete your account.">Puede hacer lo mismo que tú en la app, nada más: no puede cambiar tu contraseña ni borrar tu cuenta.</span></li>
-                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Unplug size={16} /></span><span data-es="Le quitas el acceso cuando quieras, en Ajustes → Apps conectadas." data-en="You can remove its access any time in Settings → Connected apps.">Le quitas el acceso cuando quieras, en Ajustes → Apps conectadas.</span></li>
+                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Unplug size={16} /></span><span data-es='Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".' data-en='You can remove its access any time in Settings, "Connected apps".'>Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".</span></li>
                         <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Clock size={16} /></span><span data-es="El acceso caduca a los 90 días; después solo tienes que volver a conectarlo." data-en="Access expires after 90 days; then you just connect it again.">El acceso caduca a los 90 días; después solo tienes que volver a conectarlo.</span></li>
                         <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Eye size={16} /></span><span data-es="Con una cuenta demo solo puede leer." data-en="With a demo account it can only read.">Con una cuenta demo solo puede leer.</span></li>
                     </ul>
