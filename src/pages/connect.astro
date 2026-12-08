@@ -1,0 +1,184 @@
+---
+// Public guide to connect RedCheck to an AI assistant (spec: specs/connect-ai.md).
+// The steps mirror redcheck-frontend's ConnectAiModal.tsx (STEPS) word for word:
+// a change in one needs the other, and both must be checked against each
+// product when its menus change.
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+import { Copy, KeyRound, ShieldCheck, Unplug, Clock, Eye, ExternalLink } from 'lucide-react';
+
+const MCP_URL = 'https://mcp.redcheckapp.com/mcp';
+const CLI_COMMAND = `gemini mcp add --transport http redcheck ${MCP_URL}`;
+
+const signIn = {
+    es: 'Inicia sesión con tu cuenta de RedCheck y permite el acceso.',
+    en: 'Sign in with your RedCheck account and allow access.',
+};
+
+const assistants = [
+    {
+        id: 'claude',
+        name: 'Claude',
+        note: { es: 'claude.ai o la app de escritorio', en: 'claude.ai or the desktop app' },
+        steps: [
+            { es: 'Abre «Settings» → «Connectors».', en: 'Open «Settings» → «Connectors».' },
+            { es: 'Pulsa «Add custom connector», llámalo RedCheck y pega la URL de arriba.', en: 'Press «Add custom connector», name it RedCheck and paste the URL above.' },
+            signIn,
+            { es: 'En un chat, activa RedCheck en el menú de herramientas y pídele lo que necesites.', en: 'In a chat, turn RedCheck on from the tools menu and ask what you need.' },
+        ],
+    },
+    {
+        id: 'chatgpt',
+        name: 'ChatGPT',
+        note: { es: 'chatgpt.com o la app de escritorio', en: 'chatgpt.com or the desktop app' },
+        steps: [
+            { es: 'Abre «Settings» → «Apps & Connectors» → «Advanced settings» y activa «Developer mode».', en: 'Open «Settings» → «Apps & Connectors» → «Advanced settings» and turn on «Developer mode».' },
+            { es: 'Pulsa «Create», llámalo RedCheck, pega la URL de arriba y elige OAuth.', en: 'Press «Create», name it RedCheck, paste the URL above and choose OAuth.' },
+            signIn,
+            { es: 'En un chat, elige RedCheck en el menú + y pídele lo que necesites.', en: 'In a chat, pick RedCheck from the + menu and ask what you need.' },
+        ],
+    },
+    {
+        id: 'gemini',
+        name: 'Gemini',
+        note: { es: 'la app de Gemini', en: 'the Gemini app' },
+        steps: [
+            { es: 'Abre el menú lateral (☰) → «Customise» → «Connectors».', en: 'Open the side menu (☰) → «Customise» → «Connectors».' },
+            { es: 'Pulsa «+ Custom» y pega la URL de arriba en «MCP server URL».', en: 'Press «+ Custom» and paste the URL above into «MCP server URL».' },
+            signIn,
+            { es: 'En un chat, pídele lo que necesites, por ejemplo «¿Qué tengo pendiente hoy?».', en: 'In a chat, ask what you need, e.g. «What\'s pending today?».' },
+        ],
+    },
+];
+
+const examples = [
+    { es: '¿Qué tengo pendiente hoy?', en: "What's pending today?" },
+    { es: 'Apúntame estas cinco tareas para la semana: …', en: 'Add these five tasks for the week: …' },
+    { es: 'Prepárame el plan del día con SmartCheck.', en: 'Prepare my plan for today with SmartCheck.' },
+    { es: 'Mueve el examen de Estadística al viernes a las 10.', en: 'Move the Statistics exam to Friday at 10.' },
+    { es: 'Guarda estas ideas en una nota y sácame tareas de ella.', en: 'Save these ideas in a note and turn it into tasks.' },
+];
+
+const cardClass = 'bg-white dark:bg-[#111827]/90 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl dark:shadow-sm backdrop-blur-sm';
+const copyButtonClass = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors';
+---
+
+<Layout
+    title="Conecta RedCheck con Claude, ChatGPT o Gemini · RedCheck"
+    description="Cómo usar RedCheck desde Claude, ChatGPT o Gemini: añade el conector, inicia sesión con tu cuenta y pídele que te organice el día."
+>
+    <main class="relative z-10 pt-32 pb-24">
+        <div class="max-w-6xl mx-auto px-6">
+
+            <!-- Header -->
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-4">
+                    <span data-es="Usa RedCheck" data-en="Use RedCheck">Usa RedCheck</span> <span class="text-[#cc2229]" data-es="desde tu IA" data-en="from your AI">desde tu IA</span>
+                </h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400 font-medium" data-es="Pídele a Claude, ChatGPT o Gemini que te organice la semana, cree tareas a partir de una lista o te prepare el plan del día." data-en="Ask Claude, ChatGPT or Gemini to plan your week, turn a list into tasks or prepare your day.">
+                    Pídele a Claude, ChatGPT o Gemini que te organice la semana, cree tareas a partir de una lista o te prepare el plan del día.
+                </p>
+            </div>
+
+            <!-- Connector URL -->
+            <div class={`${cardClass} max-w-2xl mx-auto p-5 mb-12`}>
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2" data-es="URL del conector" data-en="Connector URL">URL del conector</p>
+                <div class="flex items-center gap-2">
+                    <code class="flex-1 min-w-0 break-all px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#0b1120] border border-gray-200 dark:border-gray-700 text-sm text-gray-800 dark:text-gray-200 select-all">{MCP_URL}</code>
+                    <button type="button" class={copyButtonClass} data-copy={MCP_URL}>
+                        <Copy size={14} />
+                        <span data-copy-label data-es="Copiar" data-en="Copy">Copiar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- One card per assistant, same structure -->
+            <div class="grid md:grid-cols-3 gap-6 mb-6">
+                {assistants.map((assistant) => (
+                    <section id={assistant.id} class={`${cardClass} p-6 flex flex-col scroll-mt-28`}>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">{assistant.name}</h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-5" data-es={assistant.note.es} data-en={assistant.note.en}>{assistant.note.es}</p>
+                        <ol class="flex flex-col gap-3">
+                            {assistant.steps.map((step, index) => (
+                                <li class="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                                    <span class="shrink-0 w-6 h-6 rounded-full bg-[#cc2229]/10 text-[#cc2229] text-xs font-bold flex items-center justify-center">{index + 1}</span>
+                                    <span data-es={step.es} data-en={step.en}>{step.es}</span>
+                                </li>
+                            ))}
+                        </ol>
+
+                        {assistant.id === 'gemini' && (
+                            <div class="mt-5 p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-[#0b1120]/60">
+                                <p class="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2" data-es="¿Usas Gemini CLI?" data-en="Using Gemini CLI?">¿Usas Gemini CLI?</p>
+                                <div class="flex items-start gap-2">
+                                    <code class="flex-1 min-w-0 whitespace-normal break-all px-2 py-1.5 rounded-lg bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-700 text-xs text-gray-700 dark:text-gray-200">{CLI_COMMAND}</code>
+                                    <button type="button" class={copyButtonClass} data-copy={CLI_COMMAND}>
+                                        <Copy size={12} />
+                                        <span data-copy-label data-es="Copiar" data-en="Copy">Copiar</span>
+                                    </button>
+                                </div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2" data-es="Después ejecuta /mcp auth redcheck dentro de gemini para iniciar sesión." data-en="Then run /mcp auth redcheck inside gemini to sign in.">Después ejecuta /mcp auth redcheck dentro de gemini para iniciar sesión.</p>
+                            </div>
+                        )}
+                    </section>
+                ))}
+            </div>
+
+            <p class="text-center text-sm text-gray-500 dark:text-gray-400 mb-16" data-es="Depende de tu plan: no todos los planes de cada asistente permiten añadir conectores." data-en="Availability depends on your plan: not every plan of each assistant allows custom connectors.">
+                Depende de tu plan: no todos los planes de cada asistente permiten añadir conectores.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- What can I ask? -->
+                <section class={`${cardClass} p-6`}>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-es="¿Qué le puedo pedir?" data-en="What can I ask?">¿Qué le puedo pedir?</h2>
+                    <ul class="flex flex-col gap-2">
+                        {examples.map((example) => (
+                            <li class="text-sm text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#0b1120]/60 border border-gray-100 dark:border-gray-800">
+                                «<span data-es={example.es} data-en={example.en}>{example.es}</span>»
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <!-- Privacy and control -->
+                <section class={`${cardClass} p-6`}>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-es="Tú tienes el control" data-en="You're in control">Tú tienes el control</h2>
+                    <ul class="flex flex-col gap-3 text-sm text-gray-700 dark:text-gray-300">
+                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><KeyRound size={16} /></span><span data-es="Entras con tu cuenta de RedCheck. La IA nunca ve tu contraseña." data-en="You sign in with your RedCheck account. The AI never sees your password.">Entras con tu cuenta de RedCheck. La IA nunca ve tu contraseña.</span></li>
+                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><ShieldCheck size={16} /></span><span data-es="Puede hacer lo mismo que tú en la app, nada más: no puede cambiar tu contraseña ni borrar tu cuenta." data-en="It can do what you can do in the app, nothing more: it can't change your password or delete your account.">Puede hacer lo mismo que tú en la app, nada más: no puede cambiar tu contraseña ni borrar tu cuenta.</span></li>
+                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Unplug size={16} /></span><span data-es="Le quitas el acceso cuando quieras, en Ajustes → Apps conectadas." data-en="You can remove its access any time in Settings → Connected apps.">Le quitas el acceso cuando quieras, en Ajustes → Apps conectadas.</span></li>
+                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Clock size={16} /></span><span data-es="El acceso caduca a los 90 días; después solo tienes que volver a conectarlo." data-en="Access expires after 90 days; then you just connect it again.">El acceso caduca a los 90 días; después solo tienes que volver a conectarlo.</span></li>
+                        <li class="flex items-start gap-3"><span class="shrink-0 text-gray-500 dark:text-gray-400 pt-0.5"><Eye size={16} /></span><span data-es="Con una cuenta demo solo puede leer." data-en="With a demo account it can only read.">Con una cuenta demo solo puede leer.</span></li>
+                    </ul>
+                    <a href="https://github.com/redcheckapp/redcheck-mcp" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-[#cc2229] dark:hover:text-[#cc2229] transition-colors">
+                        <ExternalLink size={16} />
+                        <span data-es="El código es abierto: redcheckapp/redcheck-mcp" data-en="The code is open source: redcheckapp/redcheck-mcp">El código es abierto: redcheckapp/redcheck-mcp</span>
+                    </a>
+                </section>
+            </div>
+
+        </div>
+    </main>
+    <Footer />
+</Layout>
+
+<script is:inline>
+    (function () {
+        const lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'es'; };
+        document.querySelectorAll('[data-copy]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const label = button.querySelector('[data-copy-label]');
+                const text = button.getAttribute('data-copy');
+                if (!navigator.clipboard || !text) return;
+                navigator.clipboard.writeText(text).then(function () {
+                    if (!label) return;
+                    label.textContent = lang() === 'en' ? 'Copied' : 'Copiado';
+                    setTimeout(function () { label.textContent = label.getAttribute('data-' + lang()); }, 1500);
+                }).catch(function () {
+                    // Clipboard unavailable: the text is selectable on screen.
+                });
+            });
+        });
+    })();
+</script>
