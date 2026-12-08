@@ -1,13 +1,13 @@
 ---
-// Footer (spec specs/landing-sections.md): mesa in both themes, papel text,
-// grain like every band. The logo and its rounded icon stay.
+// Footer (spec specs/landing-sections.md): the tint in light mode, mesa in
+// dark, grain like every band. The logo and its rounded icon stay.
 import { APP_URL } from '../utils/appUrl';
 
 const currentYear = new Date().getFullYear();
-const link = 'text-[15px] text-papel/64 hover:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
-const icon = 'text-papel/64 hover:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
+const link = 'text-[15px] text-mesa/64 hover:text-mesa dark:text-papel/64 dark:hover:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
+const icon = 'text-mesa/64 hover:text-mesa dark:text-papel/64 dark:hover:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
 ---
-<footer class="band-grain-on-dark bg-mesa text-papel pt-20 pb-10 relative z-20">
+<footer class="band-grain bg-tinte text-mesa dark:bg-mesa dark:text-papel dark:border-t dark:border-papel/12 pt-20 pb-10 relative z-20">
     <div class="max-w-6xl mx-auto px-6">
 
         <div class="flex flex-col md:flex-row justify-between gap-12 mb-14">
@@ -18,7 +18,7 @@ const icon = 'text-papel/64 hover:text-papel transition-colors focus-visible:out
                     </div>
                     <span class="text-2xl font-extrabold tracking-tight">REDCHECK</span>
                 </div>
-                <p class="text-[15px] text-papel/64" data-es="Tu agenda, con una IA que ordena el día por ti." data-en="Your planner, with an AI that puts your day in order.">
+                <p class="text-[15px] text-mesa/64 dark:text-papel/64" data-es="Tu agenda, con una IA que ordena el día por ti." data-en="Your planner, with an AI that puts your day in order.">
                     Tu agenda, con una IA que ordena el día por ti.
                 </p>
             </div>
@@ -38,10 +38,10 @@ const icon = 'text-papel/64 hover:text-papel transition-colors focus-visible:out
             </div>
         </div>
 
-        <div class="h-px bg-papel/12 mb-8"></div>
+        <div class="h-px bg-mesa/12 dark:bg-papel/12 mb-8"></div>
 
         <div class="flex flex-col md:flex-row justify-between md:items-center gap-6">
-            <p class="text-[13px] text-papel/64">
+            <p class="text-[13px] text-mesa/64 dark:text-papel/64">
                 &copy; {currentYear} RedCheck. <span data-es="Desarrollado por Francisco Javier Molina Cuenca." data-en="Developed by Francisco Javier Molina Cuenca.">Desarrollado por Francisco Javier Molina Cuenca.</span><br/>
                 <span data-es="Todos los derechos reservados." data-en="All rights reserved.">Todos los derechos reservados.</span>
             </p>

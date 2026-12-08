@@ -6,7 +6,7 @@
 // global.css, and the script is inline, since the dev server can keep
 // serving a component's old <style> or <script> after it changes.
 //
-// Every screenshot sits in the same frame (mesa, about 4 to 3) at most at its
+// Every screenshot sits in the same frame (the tint in light mode, carpeta in dark, about 4 to 3) at most at its
 // own pixel size, so none is enlarged or cut. Each exists per language (and
 // per theme, except the night mode animation), all in the DOM at once; the
 // global style below hides the other language, dark: hides the other theme,
@@ -74,7 +74,7 @@ const features: Feature[] = [
 const isThemed = (s: Shot | Themed): s is Themed => 'light' in s;
 const img = 'block max-w-full max-h-full w-auto h-auto';
 ---
-<section id="features" class="band-grain bg-papel dark:bg-mesa dark:border-t dark:border-papel/12">
+<section id="features" class="band-grain bg-papel dark:bg-mesa border-t border-mesa/12 dark:border-papel/12">
     <div class="max-w-6xl mx-auto px-6 py-28 md:py-40">
         <h2
             class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
@@ -107,7 +107,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                         <h3 class="feature-title text-[26px] font-extrabold leading-[1.2]" data-es={f.es} data-en={f.en}>{f.es}</h3>
                         <p class="mt-3 md:mt-6 md:order-2 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
 
-                        <div class="feature-frame band-grain-on-dark mt-6 md:mt-0 md:order-1 bg-mesa rounded-[4px] border border-mesa/12 dark:border-papel/12">
+                        <div class="feature-frame band-grain mt-6 md:mt-0 md:order-1 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
                             {(['es', 'en'] as const).map((lang) => {
                                 const shot = f.shots[lang];
                                 return (

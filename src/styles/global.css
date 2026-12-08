@@ -43,6 +43,9 @@
     --color-papel: #ffffff;
     --color-boli: #cc2229;
     --color-hecho: #00b87c;
+    /* The tint: mesa at 6% over papel, for the light mode bands that are
+       carpeta in dark mode (spec specs/landing-sections.md) */
+    --color-tinte: #f0f1f2;
 
     --font-display: "Fraunces", Georgia, serif;
     --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;

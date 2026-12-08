@@ -1,5 +1,5 @@
 ---
-// Problem band (spec specs/landing-sections.md): a dark band whose background
+// Problem band (spec specs/landing-sections.md): a tinted band whose background
 // is a long list of student tasks, too many to read, under one heading. The
 // list is texture only, so it is aria-hidden, and at 6% so the text over it
 // stays easy to read; it follows the page's language like everything else.
@@ -34,8 +34,8 @@ const backlog = [
     ['Revisar el horario de exámenes', 'Check the exam timetable'],
 ];
 ---
-<section id="problem" class="band-grain-on-dark relative overflow-hidden bg-mesa text-papel dark:bg-carpeta dark:border-t dark:border-papel/12">
-    <ul class="absolute inset-0 px-6 py-6 columns-2 md:columns-3 gap-10 text-papel/6 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
+<section id="problem" class="band-grain relative overflow-hidden bg-tinte text-mesa border-t border-mesa/12 dark:bg-carpeta dark:text-papel dark:border-papel/12">
+    <ul class="absolute inset-0 px-6 py-6 columns-2 md:columns-3 gap-10 text-mesa/6 dark:text-papel/6 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
         {backlog.map(([es, en]) => <li class="break-inside-avoid" data-es={es} data-en={en}>{es}</li>)}
     </ul>
 
@@ -46,7 +46,7 @@ const backlog = [
             data-en="The endless list freezes you."
         >La lista infinita paraliza.</h2>
         <p
-            class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch] text-papel/64"
+            class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch] text-mesa/64 dark:text-papel/64"
             data-es="Decenas de entregas y repasos sin saber por dónde empezar agobian. RedCheck decide el orden y tú solo haces."
             data-en="Dozens of deadlines and reviews with no idea where to start is overwhelming. RedCheck picks the order and you just do the work."
         >Decenas de entregas y repasos sin saber por dónde empezar agobian. RedCheck decide el orden y tú solo haces.</p>
