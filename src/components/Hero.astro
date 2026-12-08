@@ -75,14 +75,23 @@ const CHECK_DELAY = '1.65s';
                             {i === 0 && (
                                 <>
                                     <!-- Desktop: the task fits one line, so two strokes cross it -->
-                                    <svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" class="hero-strike hidden sm:block">
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M0.5 6 C 25 4.5, 60 6.8, 99.5 4.6" pathLength="1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M2 7.6 C 30 6.2, 65 8.6, 98 6.4" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                    <!-- The viewBox is roughly the text box in pixels (one 56px line of
+                                         about 550px), so stroke widths and the ink filter's displacement
+                                         stay near one unit per pixel in either language -->
+                                    <svg viewBox="0 0 550 56" preserveAspectRatio="none" fill="none" class="hero-strike hidden sm:block">
+                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M3 34 C 140 31.5, 330 35.5, 547 32" pathLength="1" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M10 38 C 165 36, 360 39.5, 540 35.5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
                                     </svg>
-                                    <!-- Mobile: the task wraps to two lines, one stroke for each -->
-                                    <svg viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" class="hero-strike sm:hidden">
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M0.5 6 C 25 4.8, 60 6.6, 99.5 5" pathLength="1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M0.5 15.6 C 20 14.4, 45 16.2, 70 15" pathLength="1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                                    <!-- Mobile: the task wraps to two 44px lines, one stroke for each.
+                                         The box is the column's width, not the first line's, and the
+                                         lines break differently per language, so each has its own. -->
+                                    <svg viewBox="0 0 300 88" preserveAspectRatio="none" fill="none" class="hero-strike hero-strike-es sm:hidden">
+                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M2 26.5 C 70 24.5, 170 27.5, 258 25" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
+                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M2 70.5 C 45 68.5, 95 71.5, 138 69" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
+                                    </svg>
+                                    <svg viewBox="0 0 300 88" preserveAspectRatio="none" fill="none" class="hero-strike hero-strike-en sm:hidden">
+                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[0]}; --pen-duration: 0.3s;`} d="M2 26.5 C 55 24.5, 130 27.5, 200 25" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
+                                        <path class="pen-stroke pen-ink text-boli" style={`--pen-delay: ${STRIKE_DELAYS[1]}; --pen-duration: 0.25s;`} d="M2 70.5 C 60 68.5, 140 71.5, 218 69" pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" />
                                     </svg>
                                     <!-- The check hangs off the end of the text and runs over the rule below -->
                                     <span class="hero-check-anchor">
@@ -116,23 +125,25 @@ const CHECK_DELAY = '1.65s';
     }
 
     /* Ruled paper: one 1px rule per --rule, placed just under the text baseline
-       of each line box (y = 35 of 44 on phones, 47 of 56 from sm up). */
+       of each line box. Measured on screenshots, Atkinson's baseline sits at
+       about 33 of 44 (28px text) and 43.5 of 56 (40px text), so the rules go
+       at y = 34 and 45. */
     .hero-paper {
         --rule: 44px;
         padding-block: var(--rule);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='44'%3E%3Crect y='35' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='44'%3E%3Crect y='34' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
         background-size: 8px var(--rule);
     }
     :global(.dark) .hero-paper {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='44'%3E%3Crect y='35' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='44'%3E%3Crect y='34' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
     }
     @media (min-width: 640px) {
         .hero-paper {
             --rule: 56px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56'%3E%3Crect y='47' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56'%3E%3Crect y='45' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
         }
         :global(.dark) .hero-paper {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56'%3E%3Crect y='47' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56'%3E%3Crect y='45' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
         }
     }
 
@@ -143,11 +154,24 @@ const CHECK_DELAY = '1.65s';
     .hero-row + .hero-row {
         margin-top: var(--rule);
     }
+    /* Top-aligned, so the task's own line box is the row's and no strut from
+       the parent shifts it off the rules */
     .hero-task {
         font-size: 28px;
+        vertical-align: top;
     }
+    /* One rule tall, with the 16px text pushed down so its baseline (about
+       14px into its 16px line) meets the tasks' baseline */
     .hero-day {
-        line-height: var(--rule);
+        box-sizing: border-box;
+        height: var(--rule);
+        line-height: 16px;
+        padding-top: 19px;
+    }
+    @media (min-width: 640px) {
+        .hero-day {
+            padding-top: 29px;
+        }
     }
     @media (min-width: 640px) {
         .hero-task {
@@ -177,6 +201,15 @@ const CHECK_DELAY = '1.65s';
         height: 100%;
         overflow: visible;
         pointer-events: none;
+    }
+    @media (max-width: 639px) {
+        .hero-strike-en,
+        :global(html[lang="en"]) .hero-strike-es {
+            display: none;
+        }
+        :global(html[lang="en"]) .hero-strike-en {
+            display: block;
+        }
     }
 
     /* A zero-size anchor at the end of the text; the check hangs from it,
