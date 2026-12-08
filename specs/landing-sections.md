@@ -10,6 +10,8 @@ Part 1 was marked done without anyone looking at the page, and the dev server wa
 
 Amended after the first build, seen in screenshots. The Features rows read as ugly (empty space beside screenshots cut at the edge, each a different height, old screenshots enlarged past their size), the founder's photo in red duotone did not work, and the chat as plain type was hard to read as a conversation with an assistant. Features becomes an index with one framed screenshot, the photo goes back to its own colors, and the chat gets an elegant window. The Problem backlog drops to 6% and follows the page's language, as decided during review.
 
+Amended again after switching themes in the browser. In light mode the near-black bands (Problem, ConnectAI, the footer) and the screenshot frames broke the page too abruptly. They become a soft tint of mesa in light mode, so a band change reads by tone, rule and grain instead of a jump to black; dark mode keeps its bands, and the closing band stays boli in both as the one strong block.
+
 ## Requirements
 
 ### Bands
@@ -19,17 +21,17 @@ Each section is a full-width band with the page's column inside it (`max-w-6xl`,
 | Section | Light mode | Dark mode |
 |---|---|---|
 | Hero (part 1) | papel | mesa |
-| Problem | mesa, papel text | carpeta |
+| Problem | tint, mesa text | carpeta |
 | Features | papel | mesa |
 | HowItWorks | papel, on ruled paper | mesa, on ruled paper |
-| ConnectAI | mesa, papel text | carpeta |
+| ConnectAI | tint, mesa text | carpeta |
 | Story | papel | mesa |
 | FinalCTA | boli, papel text | boli, papel text |
-| Footer | mesa, papel text | mesa |
+| Footer | tint, mesa text | mesa |
 
-In dark mode mesa and carpeta are close, so every band boundary there carries a 1px rule (papel at 12%) and every band carries the grain; the bands read apart by rule and texture, not by color alone. Where two bands of the same color meet (Features and HowItWorks) the same rule separates them in both modes.
+The tint is mesa at 6% over papel, a soft gray of the brand's dark; never white, never near black. In light mode every band boundary between papel and tint carries a 1px rule (mesa at 12%); in dark mode mesa and carpeta are close, so every boundary there carries a 1px rule (papel at 12%). Every band carries the grain, so bands read apart by tone, rule and texture, not by a jump in color. Where two bands of the same color meet (Features and HowItWorks) the same rule separates them in both modes.
 
-The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+xml` URI, about 200px, 4 to 5%), defined once in `global.css` as a class the bands share; mesa specks on light bands, papel specks on dark ones. As in the hero, no CSS or SVG `filter` is applied to a band for it.
+The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+xml` URI, about 200px, 4 to 5%), defined once in `global.css` as a class the bands share; mesa specks on light bands and on the tint, papel specks on dark ones. As in the hero, no CSS or SVG `filter` is applied to a band for it.
 
 ### Type
 
@@ -40,14 +42,14 @@ The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+x
 ### Problem
 
 - Heading "La lista infinita paraliza." / "The endless list freezes you." and one line under it; "Decenas de entregas y repasos sin saber por dónde empezar agobian. RedCheck decide el orden y tú solo haces." / "Dozens of deadlines and reviews with no idea where to start is overwhelming. RedCheck picks the order and you just do the work."
-- Behind the text, a long list of made-up student tasks (twenty or more, in Atkinson, papel at 6%, so the text over it reads easily) fills the band as texture, cut off at its edges. The list is `aria-hidden="true"`, and each task carries `data-es`/`data-en` so it follows the page's language.
+- Behind the text, a long list of made-up student tasks (twenty or more, in Atkinson, at 6% of the text color, mesa in light mode and papel in dark, so the text over it reads easily) fills the band as texture, cut off at its edges. The list is `aria-hidden="true"`, and each task carries `data-es`/`data-en` so it follows the page's language.
 
 ### Features
 
 - Heading "Funciones pensadas para ti." / "Features built for you.", nothing accented.
 - An index from md up. On the left the four titles, stacked, in Atkinson 800 at about 28px; the selected one at full color with a short boli pen line under it (static, a drawn SVG path, not an animation), the others at 64%. On the right the selected feature's screenshot in its frame, and its text under the frame. Choosing a title shows its feature; the titles are buttons in a `tablist` with `aria-selected`, reachable by keyboard (Tab and the arrow keys), and the change is instant, with no transition. The first feature is selected on load. The script is small, inline and vanilla.
 - On phones there is no index; the four features stack, each its title, its text and its framed screenshot. Without the script, the desktop layout falls back to the same stack, so nothing is hidden. No carousel and no swipe hint.
-- The frame is the same for every feature; a mesa panel (in both themes) with the band grain, a 4px radius and a 1px border at 12%, one fixed aspect ratio (about 4 to 3), with the screenshot centered inside at most its own pixel size and a margin around it, never enlarged and never cut. No shadow, blur or tinted frame.
+- The frame is the same for every feature; a panel in the tint in light mode and carpeta in dark mode, never near black on a light page, with the grain, a 4px radius and a 1px border at 12%, one fixed aspect ratio (about 4 to 3), with the screenshot centered inside at most its own pixel size and a margin around it, never enlarged and never cut. No shadow, blur or tinted frame.
 - Screenshots keep the `<picture>` pattern in `AGENTS.md` (WebP plus fallback, width and height, lazy).
 - Feature 3 becomes the day history. Title "Vuelve a cualquier día" / "Go back to any day"; text "Abre un día pasado y mira qué tenías, qué hiciste y qué quedó pendiente." / "Open a past day and see what you had, what you did and what was left." The person adds its screenshots as `public/images/history-{es,en}-{light,dark}.{png,webp}`. If they are not there when the work starts, the row keeps the current night mode media with the new copy and the report says so.
 - No icon tiles above the titles.
@@ -62,7 +64,7 @@ The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+x
 ### ConnectAI
 
 - Heading "Tu agenda, desde tu IA." / "Your planner, from your AI.", nothing accented. The intro and the three points keep their words, without icon tiles. "Cómo conectarlo" becomes an underlined text link like the hero's "Crear cuenta", with no arrow, and the "Claude, ChatGPT, Gemini" line under it goes (the intro already names them).
-- The chat mock stays HTML and `aria-hidden`, in an elegant chat window that no one could mistake for a real assistant (no product's logo, name or colors). The window is a carpeta panel with a 1px border at 12% and a 4px radius. Inside, the person's message as a bubble on the right (papel at 8%, 4px radius); then the reply on the left, opened by a small sentence case line at 64% saying it is using RedCheck to create tasks, followed by the three created tasks drawn like the hero's list (Atkinson 800 task, its day at 64% on the right, a 12% rule between them); at the bottom an inactive input bar with the placeholder "Pregúntale lo que quieras" / "Ask it anything". No avatars, no middle dots.
+- The chat mock stays HTML and `aria-hidden`, in an elegant chat window that no one could mistake for a real assistant (no product's logo, name or colors). The window is a panel with a 1px border at 12% and a 4px radius, papel in light mode and mesa in dark (so it stands off the band in both). Inside, the person's message as a bubble on the right (mesa at 6% in light mode, papel at 8% in dark, 4px radius); then the reply on the left, opened by a small sentence case line at 64% saying it is using RedCheck to create tasks, followed by the three created tasks drawn like the hero's list (Atkinson 800 task, its day at 64% on the right, a 12% rule between them); at the bottom an inactive input bar with the placeholder "Pregúntale lo que quieras" / "Ask it anything". No avatars, no middle dots.
 - What `specs/connect-ai.md` requires of this section still holds.
 
 ### Story
@@ -77,7 +79,7 @@ The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+x
 
 ### Footer and floating controls
 
-- Footer on mesa; tokens instead of raw hex and `gray-*`, column labels in sentence case without `uppercase` or tracking, link hover in papel (not blue), rules at 12%. Tagline "Tu agenda, con una IA que ordena el día por ti." / "Your planner, with an AI that puts your day in order." The logo and its rounded icon stay.
+- Footer on the tint in light mode and mesa in dark; tokens instead of raw hex and `gray-*`, column labels in sentence case without `uppercase` or tracking, link hover in full text color (not blue), rules at 12%. Tagline "Tu agenda, con una IA que ordena el día por ti." / "Your planner, with an AI that puts your day in order." The logo and its rounded icon stay.
 - `FloatingControls.astro` loses the emoji flags; the language button shows the other language's code as text ("EN" in Spanish, "ES" in English). Both it and `ScrollToTop.astro` become flat squares with a 4px radius, papel or mesa with a 12% border, no shadow, no scaling on press, no `gray-*` or raw hex.
 
 ### Everywhere in this spec
