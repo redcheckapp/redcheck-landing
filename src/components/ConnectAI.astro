@@ -1,12 +1,12 @@
 ---
 // "RedCheck from your AI" band (specs connect-ai.md and landing-sections.md).
-// The chat on the right is a mock built in HTML, shown as plain type: no
-// product's logo, colors or bubbles, so it never passes for a real
-// assistant's interface.
+// The chat on the right is a mock built in HTML, in a window with no
+// product's logo, name or colors, so it never passes for a real assistant's
+// interface.
 import { KeyRound, ShieldCheck, Unplug } from 'lucide-react';
 ---
 <section id="connect-ai" class="band-grain-on-dark bg-mesa text-papel dark:bg-carpeta dark:border-t dark:border-papel/12">
-    <div class="max-w-6xl mx-auto px-6 py-28 md:py-40 grid md:grid-cols-2 gap-16 md:gap-20 items-start">
+    <div class="max-w-6xl mx-auto px-6 py-28 md:py-40 grid md:grid-cols-2 gap-16 md:gap-20 items-center">
 
         <div>
             <h2
@@ -39,22 +39,40 @@ import { KeyRound, ShieldCheck, Unplug } from 'lucide-react';
             ><span data-es="Cómo conectarlo" data-en="How to connect it">Cómo conectarlo</span></a>
         </div>
 
-        <!-- Mock chat: illustrative only -->
-        <div class="md:pt-4 text-[18px] leading-[1.5]" aria-hidden="true">
-            <p class="text-sm text-papel/64" data-es="Tú" data-en="You">Tú</p>
-            <p class="mt-2" data-es="Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés." data-en="Add this for the week: hand in the Networks lab on Thursday, study unit 4 of Statistics and review English.">
-                Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés.
-            </p>
+        <!-- Mock chat: illustrative only. A window of no real product; your
+             message on the right, the reply on the left with the tasks it
+             created drawn like the hero's list, an inactive input at the end. -->
+        <div class="rounded-[4px] border border-papel/12 bg-carpeta overflow-hidden" aria-hidden="true">
+            <div class="px-6 py-4 border-b border-papel/12 text-[14px] text-papel/64" data-es="Tu IA" data-en="Your AI">Tu IA</div>
 
-            <div class="my-8 h-px bg-papel/12"></div>
+            <div class="px-6 py-6 flex flex-col gap-6 text-[16px] leading-[1.5]">
+                <p class="self-end max-w-[85%] rounded-[4px] bg-papel/8 px-4 py-3" data-es="Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés." data-en="Add this for the week: hand in the Networks lab on Thursday, study unit 4 of Statistics and review English.">
+                    Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés.
+                </p>
 
-            <p class="text-sm text-papel/64" data-es="Tu IA, usando RedCheck" data-en="Your AI, using RedCheck">Tu IA, usando RedCheck</p>
-            <p class="mt-2" data-es="Hecho, he creado 3 tareas." data-en="Done, I created 3 tasks.">Hecho, he creado 3 tareas.</p>
-            <ul class="mt-4 flex flex-col gap-2 text-papel/64">
-                <li data-es="Entregar práctica de Redes, jueves" data-en="Hand in Networks lab, Thursday">Entregar práctica de Redes, jueves</li>
-                <li data-es="Estudiar tema 4, Estadística" data-en="Study unit 4, Statistics">Estudiar tema 4, Estadística</li>
-                <li data-es="Repasar inglés" data-en="Review English">Repasar inglés</li>
-            </ul>
+                <div class="max-w-[92%]">
+                    <p class="text-[14px] text-papel/64" data-es="Usando RedCheck para crear tareas" data-en="Using RedCheck to create tasks">Usando RedCheck para crear tareas</p>
+                    <p class="mt-2" data-es="Hecho, he creado 3 tareas en RedCheck." data-en="Done, I created 3 tasks in RedCheck.">Hecho, he creado 3 tareas en RedCheck.</p>
+                    <ul class="mt-4 border-t border-papel/12">
+                        <li class="flex items-baseline justify-between gap-4 py-3 border-b border-papel/12">
+                            <span class="font-extrabold" data-es="Entregar práctica de Redes" data-en="Hand in the Networks lab">Entregar práctica de Redes</span>
+                            <span class="shrink-0 text-papel/64" data-es="jueves" data-en="Thursday">jueves</span>
+                        </li>
+                        <li class="flex items-baseline justify-between gap-4 py-3 border-b border-papel/12">
+                            <span class="font-extrabold" data-es="Estudiar tema 4 de Estadística" data-en="Study unit 4 of Statistics">Estudiar tema 4 de Estadística</span>
+                            <span class="shrink-0 text-papel/64" data-es="viernes" data-en="Friday">viernes</span>
+                        </li>
+                        <li class="flex items-baseline justify-between gap-4 py-3 border-b border-papel/12">
+                            <span class="font-extrabold" data-es="Repasar inglés" data-en="Review English">Repasar inglés</span>
+                            <span class="shrink-0 text-papel/64" data-es="cuando puedas" data-en="whenever you can">cuando puedas</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="px-6 pb-6">
+                <div class="rounded-[4px] border border-papel/12 px-4 py-3 text-[16px] text-papel/64" data-es="Pregúntale lo que quieras" data-en="Ask it anything">Pregúntale lo que quieras</div>
+            </div>
         </div>
 
     </div>

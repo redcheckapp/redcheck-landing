@@ -1,29 +1,23 @@
 ---
-// Story band (spec specs/landing-sections.md): the founder's photo in
-// duotone beside the letter. The duotone is CSS over the original image: a
-// boli base, the photo in grayscale multiplied over it (highlights turn boli,
-// shadows go dark), then a mesa layer with lighten so the shadows stop at mesa
-// instead of black.
+// Story band (spec specs/landing-sections.md): the founder's photo, in its
+// own colors and with no filter, beside the letter.
 ---
 <section id="story" class="band-grain bg-papel dark:bg-mesa dark:border-t dark:border-papel/12">
     <div class="max-w-6xl mx-auto px-6 py-28 md:py-40 flex flex-col md:flex-row gap-12 md:gap-20 md:items-start">
 
         <figure class="order-2 md:order-1 w-full md:w-5/12 md:shrink-0">
-            <div class="relative isolate overflow-hidden rounded-[4px] bg-boli">
-                <picture>
-                    <source srcset="/images/paco-molina.webp" type="image/webp" />
-                    <img
-                        src="/images/paco-molina.jpg"
-                        alt="Paco Molina"
-                        width="899"
-                        height="1599"
-                        loading="lazy"
-                        decoding="async"
-                        class="block w-full h-auto aspect-[3/4] object-cover object-top grayscale contrast-125 mix-blend-multiply"
-                    />
-                </picture>
-                <div class="absolute inset-0 bg-mesa mix-blend-lighten" aria-hidden="true"></div>
-            </div>
+            <picture>
+                <source srcset="/images/paco-molina.webp" type="image/webp" />
+                <img
+                    src="/images/paco-molina.jpg"
+                    alt="Paco Molina"
+                    width="899"
+                    height="1599"
+                    loading="lazy"
+                    decoding="async"
+                    class="block w-full h-auto aspect-[3/4] object-cover object-top rounded-[4px]"
+                />
+            </picture>
             <figcaption class="mt-4 text-[16px] text-mesa/64 dark:text-papel/64" data-es="Paco Molina, creador de RedCheck" data-en="Paco Molina, creator of RedCheck">Paco Molina, creador de RedCheck</figcaption>
         </figure>
 
