@@ -107,6 +107,31 @@ const CHECKS = {
         const sources = read("src/components/PenCheck.astro") + read("src/components/Hero.astro");
         return sources.includes("prefers-reduced-motion") ? [] : ["the pen has no prefers-reduced-motion rule"];
     },
+
+    "hero-no-box": () => mentions("src/components/Hero.astro", [/hero-box/, /urgent/]),
+
+    "hero-one-serif": () => {
+        const count = read("src/components/Hero.astro").split("font-display").length - 1;
+        return count === 1 ? [] : [`src/components/Hero.astro uses font-display ${count} times, not once`];
+    },
+
+    "hero-paper": () => {
+        const hero = read("src/components/Hero.astro");
+        return [
+            ...(hero.includes("data:image/svg+xml") && hero.includes("feTurbulence")
+                ? []
+                : ["src/components/Hero.astro has no data:image/svg+xml background using feTurbulence"]),
+            ...(hero.includes("<filter") ? ["src/components/Hero.astro has a <filter element of its own"] : []),
+        ];
+    },
+
+    "pen-ink": () => {
+        const pen = read("src/components/PenCheck.astro");
+        return [
+            ...(/const INK\s*=/.test(pen) ? [] : ["src/components/PenCheck.astro has no INK constant"]),
+            ...(pen.includes("feDisplacementMap") ? [] : ["src/components/PenCheck.astro has no feDisplacementMap ink filter"]),
+        ];
+    },
 };
 
 const run = (id) => {
