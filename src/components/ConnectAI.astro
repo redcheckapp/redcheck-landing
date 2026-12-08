@@ -1,65 +1,77 @@
 ---
-// "RedCheck from your AI" section (spec: specs/connect-ai.md). The chat on
-// the right is a mock built in HTML, not a screenshot: no product's logo or
-// colors, so it never passes for a real assistant's interface.
-import { KeyRound, ShieldCheck, Unplug, ArrowRight, Bot, Check } from 'lucide-react';
+// "RedCheck from your AI" band (specs connect-ai.md and landing-sections.md).
+// The chat on the right is a mock built in HTML, in a window with no
+// product's logo, name or colors, so it never passes for a real assistant's
+// interface.
+import { KeyRound, ShieldCheck, Unplug } from 'lucide-react';
 ---
-<section id="connect-ai" class="py-24 bg-transparent transition-colors duration-300">
-    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+<section id="connect-ai" class="band-grain bg-tinte text-mesa border-t border-mesa/12 dark:bg-carpeta dark:text-papel dark:border-papel/12">
+    <div class="max-w-6xl mx-auto px-6 py-28 md:py-40 grid md:grid-cols-2 gap-16 md:gap-20 items-center">
 
         <div>
-            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white tracking-tight mb-4">
-                <span data-es="Tu agenda," data-en="Your planner,">Tu agenda,</span> <span class="text-[#cc2229]" data-es="desde tu IA." data-en="from your AI.">desde tu IA.</span>
-            </h2>
-            <p class="text-lg text-gray-600 dark:text-gray-400 font-medium mb-8" data-es='Conecta RedCheck con Claude, ChatGPT o Gemini y pídeles lo que harías tú: "¿qué tengo hoy?", "apúntame estas cinco tareas", "organízame la semana".' data-en={`Connect RedCheck to Claude, ChatGPT or Gemini and ask for what you'd do yourself: "what's on today?", "add these five tasks", "plan my week".`}>
+            <h2
+                class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
+                data-es="Tu agenda, desde tu IA."
+                data-en="Your planner, from your AI."
+            >Tu agenda, desde tu IA.</h2>
+            <p class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch] text-mesa/64 dark:text-papel/64" data-es='Conecta RedCheck con Claude, ChatGPT o Gemini y pídeles lo que harías tú: "¿qué tengo hoy?", "apúntame estas cinco tareas", "organízame la semana".' data-en={`Connect RedCheck to Claude, ChatGPT or Gemini and ask for what you'd do yourself: "what's on today?", "add these five tasks", "plan my week".`}>
                 Conecta RedCheck con Claude, ChatGPT o Gemini y pídeles lo que harías tú: "¿qué tengo hoy?", "apúntame estas cinco tareas", "organízame la semana".
             </p>
 
-            <ul class="flex flex-col gap-4 mb-8">
-                <li class="flex items-start gap-3">
-                    <span class="shrink-0 w-9 h-9 rounded-xl bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 flex items-center justify-center text-gray-700 dark:text-gray-300"><KeyRound size={18} /></span>
-                    <span class="text-gray-700 dark:text-gray-300 pt-1.5" data-es="Entras con tu cuenta de RedCheck, sin contraseñas nuevas." data-en="You sign in with your RedCheck account, no new passwords.">Entras con tu cuenta de RedCheck, sin contraseñas nuevas.</span>
+            <ul class="mt-10 flex flex-col gap-4 text-[18px] leading-[1.5]">
+                <li class="flex items-start gap-4">
+                    <span class="flex w-5 h-5 shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true"><KeyRound size={20} /></span>
+                    <span data-es="Entras con tu cuenta de RedCheck, sin contraseñas nuevas." data-en="You sign in with your RedCheck account, no new passwords.">Entras con tu cuenta de RedCheck, sin contraseñas nuevas.</span>
                 </li>
-                <li class="flex items-start gap-3">
-                    <span class="shrink-0 w-9 h-9 rounded-xl bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 flex items-center justify-center text-gray-700 dark:text-gray-300"><ShieldCheck size={18} /></span>
-                    <span class="text-gray-700 dark:text-gray-300 pt-1.5" data-es="Puede hacer lo mismo que tú en la app, nada más." data-en="It can do what you can do in the app, nothing more.">Puede hacer lo mismo que tú en la app, nada más.</span>
+                <li class="flex items-start gap-4">
+                    <span class="flex w-5 h-5 shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true"><ShieldCheck size={20} /></span>
+                    <span data-es="Puede hacer lo mismo que tú en la app, nada más." data-en="It can do what you can do in the app, nothing more.">Puede hacer lo mismo que tú en la app, nada más.</span>
                 </li>
-                <li class="flex items-start gap-3">
-                    <span class="shrink-0 w-9 h-9 rounded-xl bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-800 flex items-center justify-center text-gray-700 dark:text-gray-300"><Unplug size={18} /></span>
-                    <span class="text-gray-700 dark:text-gray-300 pt-1.5" data-es='Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".' data-en='You can remove its access any time in Settings, "Connected apps".'>Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".</span>
+                <li class="flex items-start gap-4">
+                    <span class="flex w-5 h-5 shrink-0 mt-1 text-mesa/64 dark:text-papel/64" aria-hidden="true"><Unplug size={20} /></span>
+                    <span data-es='Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".' data-en='You can remove its access any time in Settings, "Connected apps".'>Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".</span>
                 </li>
             </ul>
 
-            <div class="flex flex-wrap items-center gap-4">
-                <a href="/connect" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#cc2229] text-white font-bold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-[#cc2229]/20">
-                    <span data-es="Cómo conectarlo" data-en="How to connect it">Cómo conectarlo</span>
-                    <ArrowRight size={16} />
-                </a>
-                <span class="text-sm text-gray-500 dark:text-gray-400">Claude · ChatGPT · Gemini</span>
-            </div>
+            <a
+                href="/connect"
+                class="inline-block mt-10 font-bold underline underline-offset-4 decoration-mesa/30 dark:decoration-papel/30 hover:decoration-current transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-boli"
+            ><span data-es="Cómo conectarlo" data-en="How to connect it">Cómo conectarlo</span></a>
         </div>
 
-        <!-- Mock chat: illustrative only -->
-        <div class="relative" aria-hidden="true">
-            <div class="bg-white dark:bg-[#111827]/90 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl p-5 sm:p-6 flex flex-col gap-4 backdrop-blur-sm">
-                <div class="self-end max-w-[85%] rounded-2xl rounded-br-md bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-3 text-sm" data-es="Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés." data-en="Add this for the week: hand in the Networks lab on Thursday, study unit 4 of Statistics and review English.">
-                    Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés.
-                </div>
+        <!-- Mock chat: illustrative only. A window of no real product; your
+             message on the right, the reply on the left with the tasks it
+             created drawn like the hero's list, an inactive input at the end. -->
+        <div class="rounded-[4px] border border-mesa/12 dark:border-papel/12 bg-papel dark:bg-mesa overflow-hidden" aria-hidden="true">
+            <div class="px-4 sm:px-6 py-4 border-b border-mesa/12 dark:border-papel/12 text-[14px] text-mesa/64 dark:text-papel/64" data-es="Tu IA" data-en="Your AI">Tu IA</div>
 
-                <div class="flex items-start gap-3 max-w-[90%]">
-                    <span class="shrink-0 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400"><Bot size={16} /></span>
-                    <div class="flex flex-col gap-2">
-                        <span class="self-start text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500" data-es="Usando RedCheck" data-en="Using RedCheck">Usando RedCheck</span>
-                        <div class="rounded-2xl rounded-tl-md bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 px-4 py-3 text-sm">
-                            <p data-es="Hecho, he creado 3 tareas:" data-en="Done, I created 3 tasks:">Hecho, he creado 3 tareas:</p>
-                            <ul class="mt-2 flex flex-col gap-1.5">
-                                <li class="flex items-center gap-2"><span class="shrink-0 w-4 h-4 rounded bg-[#cc2229] flex items-center justify-center text-white"><Check size={11} strokeWidth={3} /></span><span data-es="Entregar práctica de Redes · jueves" data-en="Hand in Networks lab · Thursday">Entregar práctica de Redes · jueves</span></li>
-                                <li class="flex items-center gap-2"><span class="shrink-0 w-4 h-4 rounded bg-[#cc2229] flex items-center justify-center text-white"><Check size={11} strokeWidth={3} /></span><span data-es="Estudiar tema 4 · Estadística" data-en="Study unit 4 · Statistics">Estudiar tema 4 · Estadística</span></li>
-                                <li class="flex items-center gap-2"><span class="shrink-0 w-4 h-4 rounded bg-[#cc2229] flex items-center justify-center text-white"><Check size={11} strokeWidth={3} /></span><span data-es="Repasar inglés" data-en="Review English">Repasar inglés</span></li>
-                            </ul>
-                        </div>
-                    </div>
+            <div class="px-4 sm:px-6 py-6 flex flex-col gap-6 text-[16px] leading-[1.5]">
+                <p class="self-end max-w-[85%] rounded-[4px] bg-mesa/6 dark:bg-papel/8 px-4 py-3" data-es="Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés." data-en="Add this for the week: hand in the Networks lab on Thursday, study unit 4 of Statistics and review English.">
+                    Apúntame para esta semana: entregar la práctica de Redes el jueves, estudiar el tema 4 de Estadística y repasar inglés.
+                </p>
+
+                <div class="sm:max-w-[92%]">
+                    <p class="text-[14px] text-mesa/64 dark:text-papel/64" data-es="Usando RedCheck para crear tareas" data-en="Using RedCheck to create tasks">Usando RedCheck para crear tareas</p>
+                    <p class="mt-2" data-es="Hecho, he creado 3 tareas en RedCheck." data-en="Done, I created 3 tasks in RedCheck.">Hecho, he creado 3 tareas en RedCheck.</p>
+                    <ul class="mt-4 border-t border-mesa/12 dark:border-papel/12">
+                        <li class="flex items-baseline justify-between gap-4 py-3 border-b border-mesa/12 dark:border-papel/12">
+                            <span class="font-extrabold" data-es="Entregar práctica de Redes" data-en="Hand in the Networks lab">Entregar práctica de Redes</span>
+                            <span class="shrink-0 text-mesa/64 dark:text-papel/64" data-es="jueves" data-en="Thursday">jueves</span>
+                        </li>
+                        <li class="flex items-baseline justify-between gap-4 py-3 border-b border-mesa/12 dark:border-papel/12">
+                            <span class="font-extrabold" data-es="Estudiar tema 4 de Estadística" data-en="Study unit 4 of Statistics">Estudiar tema 4 de Estadística</span>
+                            <span class="shrink-0 text-mesa/64 dark:text-papel/64" data-es="viernes" data-en="Friday">viernes</span>
+                        </li>
+                        <li class="flex items-baseline justify-between gap-4 py-3 border-b border-mesa/12 dark:border-papel/12">
+                            <span class="font-extrabold" data-es="Repasar inglés" data-en="Review English">Repasar inglés</span>
+                            <span class="shrink-0 text-mesa/64 dark:text-papel/64" data-es="cuando puedas" data-en="whenever you can">cuando puedas</span>
+                        </li>
+                    </ul>
                 </div>
+            </div>
+
+            <div class="px-4 sm:px-6 pb-6">
+                <div class="rounded-[4px] border border-mesa/12 dark:border-papel/12 px-4 py-3 text-[16px] text-mesa/64 dark:text-papel/64" data-es="Pregúntale lo que quieras" data-en="Ask it anything">Pregúntale lo que quieras</div>
             </div>
         </div>
 

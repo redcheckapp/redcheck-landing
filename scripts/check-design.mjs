@@ -1,0 +1,156 @@
+// Design direction checks (spec: specs/landing-base-hero.md). Takes one check
+// id, runs it, prints "ok" and exits 0, or prints what failed and exits 1.
+// An unknown id exits 2. "all" runs every check in turn (npm run check:design).
+// The acceptance criteria call one id each, since the harness runs plain
+// commands with no shell. Part 2 of the redesign adds its ids here.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const path = (...parts) => join(ROOT, ...parts);
+const read = (...parts) => readFileSync(path(...parts), "utf8");
+
+const walk = (dir) =>
+    readdirSync(dir).flatMap((name) => {
+        const full = join(dir, name);
+        return statSync(full).isDirectory() ? walk(full) : [full];
+    });
+
+// Each check returns a list of problems; an empty list passes.
+const mentions = (file, patterns) => {
+    const source = read(file);
+    return patterns.filter((pattern) => pattern.test(source)).map((pattern) => `${file} has ${pattern}`);
+};
+
+const FONT_CAPS = [
+    ["public/fonts/fraunces-latin.woff2", 150000],
+    ["public/fonts/atkinson-hyperlegible-next-latin.woff2", 90000],
+];
+const LICENSES = ["public/fonts/OFL-Fraunces.txt", "public/fonts/OFL-Atkinson-Hyperlegible-Next.txt"];
+const TOKENS = {
+    mesa: "#0b1120",
+    carpeta: "#111827",
+    papel: "#ffffff",
+    boli: "#cc2229",
+    hecho: "#00b87c",
+};
+
+const CHECKS = {
+    tokens: () => {
+        const css = read("src/styles/global.css");
+        return Object.entries(TOKENS)
+            .filter(([name, hex]) => !new RegExp(`--color-${name}:\\s*${hex};`, "i").test(css))
+            .map(([name, hex]) => `src/styles/global.css lacks --color-${name} ${hex}`);
+    },
+
+    "no-google-fonts": () =>
+        walk(path("src"))
+            .filter((file) => /fonts\.(googleapis|gstatic)/.test(readFileSync(file, "utf8")))
+            .map((file) => `${relative(ROOT, file)} loads from Google Fonts`),
+
+    "no-inter": () =>
+        [...walk(path("src/styles")), ...walk(path("src/layouts"))]
+            .filter((file) => /\bInter\b/.test(readFileSync(file, "utf8")))
+            .map((file) => `${relative(ROOT, file)} names Inter`),
+
+    fonts: () => [
+        ...FONT_CAPS.flatMap(([file, cap]) => {
+            if (!existsSync(path(file))) return [`${file} is missing`];
+            const size = statSync(path(file)).size;
+            return size < cap ? [] : [`${file} is ${size} bytes, over its ${cap} cap`];
+        }),
+        ...LICENSES.filter((file) => !existsSync(path(file)) || statSync(path(file)).size === 0).map(
+            (file) => `${file} is missing or empty`,
+        ),
+    ],
+
+    "no-particles": () => [
+        ...["src/components/ScrollParticles.astro", "src/components/ScrollProgress.astro"]
+            .filter((file) => existsSync(path(file)))
+            .map((file) => `${file} still exists`),
+        ...mentions("src/layouts/Layout.astro", [/ScrollParticles/, /ScrollProgress/]),
+    ],
+
+    "no-tsparticles": () => {
+        const pkg = JSON.parse(read("package.json"));
+        return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+            .filter((name) => name.startsWith("@tsparticles/"))
+            .map((name) => `package.json still depends on ${name}`);
+    },
+
+    "light-papel": () => mentions("src/layouts/Layout.astro", [/bg-gray-50/]),
+
+    "navbar-flat": () => mentions("src/components/Navbar.astro", [/rounded-2xl/, /shadow-xl/, /backdrop-blur/]),
+
+    "hero-clean": () => [
+        ...(existsSync(path("src/components/QuickDemo.astro")) ? ["src/components/QuickDemo.astro still exists"] : []),
+        ...mentions("src/components/Hero.astro", [
+            /QuickDemo/,
+            /ArrowRight/,
+            /blur-/,
+            /linear-gradient/,
+            /bg-gradient/,
+            /hover:scale/,
+        ]),
+    ],
+
+    "hero-balance": () => {
+        const hero = read("src/components/Hero.astro");
+        return [
+            ...(hero.includes("text-balance") ? [] : ["src/components/Hero.astro doesn't use text-balance"]),
+            ...(hero.includes("<br") ? ["src/components/Hero.astro forces a <br"] : []),
+        ];
+    },
+
+    pen: () => {
+        if (!existsSync(path("src/components/PenCheck.astro"))) return ["src/components/PenCheck.astro is missing"];
+        const sources = read("src/components/PenCheck.astro") + read("src/components/Hero.astro");
+        return sources.includes("prefers-reduced-motion") ? [] : ["the pen has no prefers-reduced-motion rule"];
+    },
+
+    "hero-no-box": () => mentions("src/components/Hero.astro", [/hero-box/, /urgent/]),
+
+    "hero-one-serif": () => {
+        const count = read("src/components/Hero.astro").split("font-display").length - 1;
+        return count === 1 ? [] : [`src/components/Hero.astro uses font-display ${count} times, not once`];
+    },
+
+    "hero-paper": () => {
+        const hero = read("src/components/Hero.astro");
+        return [
+            ...(hero.includes("data:image/svg+xml") && hero.includes("feTurbulence")
+                ? []
+                : ["src/components/Hero.astro has no data:image/svg+xml background using feTurbulence"]),
+            ...(hero.includes("<filter") ? ["src/components/Hero.astro has a <filter element of its own"] : []),
+        ];
+    },
+
+    "pen-ink": () => {
+        const pen = read("src/components/PenCheck.astro");
+        return [
+            ...(/const INK\s*=/.test(pen) ? [] : ["src/components/PenCheck.astro has no INK constant"]),
+            ...(pen.includes("feDisplacementMap") ? [] : ["src/components/PenCheck.astro has no feDisplacementMap ink filter"]),
+        ];
+    },
+};
+
+const run = (id) => {
+    const problems = CHECKS[id]();
+    if (problems.length === 0) {
+        console.log(`${id}: ok`);
+        return true;
+    }
+    problems.forEach((problem) => console.error(`${id}: ${problem}`));
+    return false;
+};
+
+const id = process.argv[2];
+if (id === "all") {
+    const results = Object.keys(CHECKS).map(run);
+    process.exit(results.every(Boolean) ? 0 : 1);
+}
+if (!CHECKS[id]) {
+    console.error(`Unknown check "${id}". Known: all, ${Object.keys(CHECKS).join(", ")}`);
+    process.exit(2);
+}
+process.exit(run(id) ? 0 : 1);

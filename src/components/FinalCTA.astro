@@ -1,29 +1,24 @@
 ---
-import { ArrowRight } from 'lucide-react';
+// Closing band (spec specs/landing-sections.md): it stands out by being the
+// one boli band, not by size; the heading is section size like the others.
+// Papel on boli is 5.5 to 1, so every text here is papel at full opacity.
+import { APP_URL } from '../utils/appUrl';
 ---
-<!-- Aumentamos un poco el padding superior (pt-32) para separar bien las secciones -->
-<section class="pb-24 pt-32 md:pt-40 relative overflow-hidden z-10">
-    
-    <!-- SEPARADOR VISUAL: Línea muy sutil con gradiente (se desvanece a los lados) -->
-    <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent opacity-80 dark:opacity-40 transition-opacity duration-300"></div>
-
-    <!-- Fondo base transparente para dejar ver las partículas -->
-    <div class="absolute inset-0 bg-transparent transition-colors duration-300"></div>
-    
-    <!-- Brillo rojo degradado desde el centro para resaltar la zona del botón -->
-    <div class="absolute inset-0 bg-[#cc2229]/15 dark:bg-[#cc2229]/15 [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)] transition-colors duration-300"></div>
-
-    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
-        <h2 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-6 transition-colors duration-300" data-es="¿Listo para tomar el control de tu tiempo?" data-en="Ready to take control of your time?">
-            ¿Listo para tomar el control de tu tiempo?
-        </h2>
-        <p class="text-xl text-gray-600 dark:text-gray-300 font-medium mb-10 max-w-2xl mx-auto transition-colors duration-300" data-es="Únete a RedCheck y descubre cómo la inteligencia artificial puede transformar tu forma de organizarte." data-en="Join RedCheck and discover how artificial intelligence can transform the way you organize yourself.">
-            Únete a RedCheck y descubre cómo la inteligencia artificial puede transformar tu forma de organizarte.
-        </p>
-        
-        <a href="https://my.redcheckapp.com/register" class="group relative inline-flex items-center justify-center gap-2 px-10 py-5 bg-[#cc2229] hover:bg-[#a81a20] text-white text-lg font-bold rounded-xl overflow-hidden transition-all shadow-[0_0_30px_rgba(204,34,41,0.3)] hover:shadow-[0_0_40px_rgba(204,34,41,0.5)] hover:scale-105 active:scale-95">
-            <span data-es="Crear cuenta gratuita" data-en="Create free account">Crear cuenta gratuita</span>
-            <ArrowRight size={20} class="transition-transform group-hover:translate-x-1" />
-        </a>
+<section class="band-grain-on-dark bg-boli text-papel">
+    <div class="max-w-6xl mx-auto px-6 py-28 md:py-36">
+        <h2
+            class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
+            data-es="Empieza hoy."
+            data-en="Start today."
+        >Empieza hoy.</h2>
+        <p
+            class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch]"
+            data-es="Crea tu cuenta gratis y deja que RedCheck ordene tu día."
+            data-en="Create your free account and let RedCheck put your day in order."
+        >Crea tu cuenta gratis y deja que RedCheck ordene tu día.</p>
+        <a
+            href={`${APP_URL}/register`}
+            class="inline-flex items-center mt-10 px-6 py-3.5 rounded-[4px] bg-papel text-mesa font-bold hover:bg-papel/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-papel"
+        ><span data-es="Crear cuenta" data-en="Create account">Crear cuenta</span></a>
     </div>
 </section>

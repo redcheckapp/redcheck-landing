@@ -1,11 +1,223 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
 @import "tailwindcss";
 
 /* Esta línea activa el modo oscuro por botón en Tailwind v4 */
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Self-hosted fonts, cut from the full OFL files (Google Fonts' repo) kept in
+ * .fontwork/, which git ignores. To cut them again, from the repo root:
+ *
+ *   python3 -m fontTools.varLib.instancer .fontwork/Fraunces.ttf SOFT=0 WONK=0 -o .fontwork/Fraunces-wght-opsz.ttf
+ *   pyftsubset .fontwork/Fraunces-wght-opsz.ttf --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD" --layout-features="*" --flavor=woff2 --output-file=public/fonts/fraunces-latin.woff2
+ *   pyftsubset .fontwork/AtkinsonHyperlegibleNext.ttf --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD" --layout-features="*" --flavor=woff2 --output-file=public/fonts/atkinson-hyperlegible-next-latin.woff2
+ *
+ * Fraunces keeps only its wght and opsz axes; SOFT and WONK are pinned to 0.
+ */
+@font-face {
+    font-family: "Fraunces";
+    src: url("/fonts/fraunces-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+/*
+ * Design direction palette (CLAUDE.md). Grays come from mesa or papel with
+ * opacity (64% for secondary text, 12% for rules), never from a new hue.
+ * Contrast limits: boli on mesa is 3.4:1 (stroke and 24px+ text only);
+ * hecho on papel is 2.6:1 (never text in light mode).
+ */
+@theme {
+    --color-mesa: #0b1120;
+    --color-carpeta: #111827;
+    --color-papel: #ffffff;
+    --color-boli: #cc2229;
+    --color-hecho: #00b87c;
+    /* The tint: mesa at 6% over papel, for the light mode bands that are
+       carpeta in dark mode (spec specs/landing-sections.md) */
+    --color-tinte: #f0f1f2;
+
+    --font-display: "Fraunces", Georgia, serif;
+    --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+
+/*
+ * Grain for the bands below the hero (spec specs/landing-sections.md): the
+ * hero's 200px feTurbulence tile, repeated as a background image, never a
+ * filter on the band. .band-grain follows the theme (mesa specks on papel,
+ * papel specks on mesa); .band-grain-on-dark is for bands that stay dark or
+ * red in both themes, so its specks are always papel.
+ */
+.band-grain,
+.band-grain-on-dark {
+    background-size: 200px 200px;
+}
+.band-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .043 0 0 0 0 .067 0 0 0 0 .125 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+.dark .band-grain,
+.band-grain-on-dark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+
+/*
+ * The hero's struck task (see Hero.astro). Each word carries its own two
+ * strokes, an SVG one line tall (viewBox 56 units, so the strokes sit at the
+ * same x-height on the 44px and 56px rules) reaching into the space after it,
+ * so the pieces join into one line and follow the text however it wraps.
+ */
+.hero-word {
+    position: relative;
+    display: inline-block;
+}
+.hero-word-strike {
+    position: absolute;
+    top: 0;
+    left: -0.06em;
+    /* An SVG takes its width from its viewBox, not from left and right, so
+       it is set here: the word plus the space after it */
+    width: calc(100% + 0.36em);
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+/* Both languages are in the page so the pen never runs again on a language
+   change; the other one is laid aside, invisible, while its strokes still
+   play out with the rest. The task text itself is never swapped by script. */
+.hero-lang-en,
+html[lang="en"] .hero-lang-es {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+}
+html[lang="en"] .hero-lang-en {
+    position: static;
+    visibility: visible;
+}
+
+/* HowItWorks' ruled paper (see the comment in HowItWorks.astro). The rule's
+   y in its 32px tile was set from screenshots at 1440 wide, where the text
+   baselines land 21px into each line, so the rule goes at y = 23. */
+.hiw-paper {
+    --rule: 32px;
+    padding-top: var(--rule);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-size: 8px var(--rule);
+}
+.dark .hiw-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+}
+/* The number sits in the two rules above the title and stands on the second */
+.hiw-digit {
+    width: 36px;
+    height: 48px;
+    margin-top: 10px;
+}
+.hiw-title {
+    position: relative;
+    top: -3px;
+    font-size: 26px;
+    line-height: var(--rule);
+}
+.hiw-text {
+    font-size: 18px;
+    line-height: var(--rule);
+}
+
+/*
+ * Features (see Features.astro). Stacked by default, which is also the
+ * layout without the script; from md up, once the script adds .is-index, the
+ * titles become tabs on the left and only the chosen feature shows. Display
+ * of the pictures stays in Tailwind classes (flex, dark:hidden), since a rule
+ * here would outrank them.
+ */
+.features-tabs {
+    display: none;
+}
+.features-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+}
+.feature-frame {
+    aspect-ratio: 4 / 3;
+    padding: 20px;
+}
+.feature-shot,
+.feature-picture {
+    width: 100%;
+    height: 100%;
+}
+.feature-picture {
+    align-items: center;
+    justify-content: center;
+}
+.feature-tab {
+    text-align: left;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.feature-tab > span {
+    opacity: 0.64;
+    transition: opacity 150ms;
+}
+.feature-tab:hover > span,
+.feature-tab[aria-selected="true"] > span {
+    opacity: 1;
+}
+.feature-tab:focus-visible {
+    outline: 2px solid var(--color-boli);
+    outline-offset: 4px;
+}
+/* The static pen line under the chosen title */
+.feature-pen {
+    display: block;
+    width: 140px;
+    height: 10px;
+    margin-top: 8px;
+    color: var(--color-boli);
+    visibility: hidden;
+}
+.feature-tab[aria-selected="true"] .feature-pen {
+    visibility: visible;
+}
+@media (min-width: 768px) {
+    .feature-frame {
+        padding: 40px;
+    }
+    .is-index {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 64px;
+        align-items: start;
+    }
+    .is-index .features-tabs {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 28px;
+    }
+    .is-index .feature-panel:not([data-selected]),
+    .is-index .feature-title {
+        display: none;
+    }
+}
+
 html {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
     /* Evita el scroll/rebote horizontal en móvil cuando algún elemento
        decorativo (blur, glow) sobresale del viewport. overflow-x-hidden
        en <body> no es suficiente por sí solo en algunos navegadores móviles:

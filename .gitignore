@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# full font sources, downloaded only to cut the subsets in public/fonts/
+.fontwork/
+
+# screenshots taken to check a design change before reporting it done
+.screenshots/

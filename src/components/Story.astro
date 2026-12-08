@@ -1,72 +1,49 @@
 ---
-import { Terminal, Lightbulb } from 'lucide-react';
+// Story band (spec specs/landing-sections.md): the founder's photo, in its
+// own colors and with no filter, beside the letter.
 ---
-<section id="story" class="py-24 bg-transparent transition-colors duration-300 relative z-10">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="flex flex-col md:flex-row gap-16 items-center">
-            
-            <!-- Columna de Imagen / Visual: en móvil va debajo del texto, en desktop a la izquierda -->
-            <div class="order-2 md:order-1 w-full md:w-5/12 relative">
-                <div class="absolute -inset-4 bg-gradient-to-r from-[#cc2229]/20 to-[#00b87c]/20 blur-2xl rounded-[3rem] opacity-50 dark:opacity-30"></div>
-                
-                <div class="relative bg-white dark:bg-[#0b1120] border border-gray-200 dark:border-gray-800 rounded-3xl p-2 shadow-2xl overflow-hidden transform transition-transform hover:scale-[1.02] duration-500">
-                    <picture>
-                        <source srcset="/images/paco-molina.webp" type="image/webp"/>
-                        <img
-                            src="/images/paco-molina.jpg"
-                            alt="Paco Molina"
-                            width="899"
-                            height="1599"
-                            loading="lazy"
-                            decoding="async"
-                            class="w-full h-auto rounded-2xl object-cover object-top aspect-[3/4]"
-                        />
-                    </picture>
-                    <!-- Etiqueta flotante tipo perfil -->
-                    <div class="absolute bottom-6 left-6 right-6 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-lg flex items-center gap-3">
-                        <div class="bg-[#cc2229] p-2 rounded-lg text-white">
-                            <Terminal size={20} />
-                        </div>
-                        <div>
-                            <p class="text-sm font-bold text-gray-900 dark:text-white" data-es="Paco Molina" data-en="Paco Molina">Paco Molina</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400" data-es="Creador de RedCheck" data-en="Creator of RedCheck">Creador de RedCheck</p>
-                        </div>
-                    </div>
-                </div>
+<section id="story" class="band-grain bg-papel dark:bg-mesa border-t border-mesa/12 dark:border-papel/12">
+    <div class="max-w-6xl mx-auto px-6 py-28 md:py-40 flex flex-col md:flex-row gap-12 md:gap-20 md:items-start">
+
+        <figure class="order-2 md:order-1 w-full md:w-5/12 md:shrink-0">
+            <picture>
+                <source srcset="/images/paco-molina.webp" type="image/webp" />
+                <img
+                    src="/images/paco-molina.jpg"
+                    alt="Paco Molina"
+                    width="899"
+                    height="1599"
+                    loading="lazy"
+                    decoding="async"
+                    class="block w-full h-auto aspect-[3/4] object-cover object-top rounded-[4px]"
+                />
+            </picture>
+            <figcaption class="mt-4 text-[16px] text-mesa/64 dark:text-papel/64" data-es="Paco Molina, creador de RedCheck" data-en="Paco Molina, creator of RedCheck">Paco Molina, creador de RedCheck</figcaption>
+        </figure>
+
+        <div class="order-1 md:order-2 w-full md:w-7/12">
+            <h2
+                class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
+                data-es="De la hoja en blanco al código."
+                data-en="From a blank page to code."
+            >De la hoja en blanco al código.</h2>
+
+            <div class="mt-8 flex flex-col gap-5 text-[18px] md:text-[19px] leading-[1.6] max-w-[60ch]">
+                <p data-es="Hola, soy Paco Molina." data-en="Hi, I'm Paco Molina.">Hola, soy Paco Molina.</p>
+                <p data-es="Como estudiante, nunca me convencieron las apps de organización. Prefería planear mis tardes en una hoja en blanco, a mi manera, como un ritual antes de ponerme a estudiar." data-en="As a student, organization apps never worked for me. I'd rather plan my afternoons on a blank page, my own way, as a ritual before sitting down to study.">
+                    Como estudiante, nunca me convencieron las apps de organización. Prefería planear mis tardes en una hoja en blanco, a mi manera, como un ritual antes de ponerme a estudiar.
+                </p>
+                <p data-es="Pero reescribir cada día las tareas pendientes y las recurrentes me robaba media hora. Con el Doble Grado en Matemáticas e Ingeniería Informática, ese ritual se volvió un cuello de botella." data-en="But rewriting pending and recurring tasks every day stole half an hour. With the Double Degree in Mathematics and Computer Engineering, that ritual became a bottleneck.">
+                    Pero reescribir cada día las tareas pendientes y las recurrentes me robaba media hora. Con el Doble Grado en Matemáticas e Ingeniería Informática, ese ritual se volvió un cuello de botella.
+                </p>
+                <p data-es="Decidí aplicar lo que estaba aprendiendo y creé RedCheck para automatizar mi propio método. Quería eliminar la fricción de gestionar el atraso y las rutinas, permitiéndome ir directo al grano con la mente clara." data-en="I decided to apply what I was learning and built RedCheck to automate my own method. I wanted to eliminate the friction of managing backlogs and routines, letting me get straight to work with a clear mind.">
+                    Decidí aplicar lo que estaba aprendiendo y creé RedCheck para automatizar mi propio método. Quería eliminar la fricción de gestionar el atraso y las rutinas, permitiéndome ir directo al grano con la mente clara.
+                </p>
+                <p class="font-bold" data-es="No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para ayudarte a ti." data-en="It's not just a project; it's the tool I built to master my time, and now it's ready to help you.">
+                    No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para ayudarte a ti.
+                </p>
             </div>
-
-            <!-- Columna de Texto (Storytelling) -->
-            <div class="order-1 md:order-2 w-full md:w-7/12 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-2">
-                    <Lightbulb size={14} class="text-amber-500" />
-                    <span class="text-xs font-semibold tracking-wide text-gray-800 dark:text-gray-300" data-es="El origen" data-en="The origin">El origen</span>
-                </div>
-
-                <h2 class="text-3xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">
-                    <span class="block" data-es="De la hoja en blanco" data-en="From blank pages">De la hoja en blanco</span>
-                    <span class="block" data-es="al código:" data-en="to code:">al código:</span>
-                    <span class="block text-transparent bg-clip-text bg-gradient-to-r from-[#cc2229] to-red-500 mt-2" data-es="Por qué creé RedCheck" data-en="Why I built RedCheck">Por qué creé RedCheck</span>
-                </h2>
-
-                <div class="space-y-4 text-lg text-gray-600 dark:text-gray-400 font-medium leading-relaxed">
-                    <p data-es="Hola, soy Paco Molina." data-en="Hi, I'm Paco Molina.">
-                        Hola, soy Paco Molina.
-                    </p>
-                    <p data-es="Como estudiante, nunca me convencieron las apps de organización. Prefería planear mis tardes en una hoja en blanco, a mi manera, como un ritual antes de ponerme a estudiar." data-en="As a student, organization apps never worked for me. I'd rather plan my afternoons on a blank page, my own way, as a ritual before sitting down to study.">
-                        Como estudiante, nunca me convencieron las apps de organización. Prefería planear mis tardes en una hoja en blanco, a mi manera, como un ritual antes de ponerme a estudiar.
-                    </p>
-                    <p data-es="Pero reescribir cada día las tareas pendientes y las recurrentes me robaba media hora. Con el Doble Grado en Matemáticas e Ingeniería Informática, ese ritual se volvió un cuello de botella." data-en="But rewriting pending and recurring tasks every day stole half an hour. With the Double Degree in Mathematics and Computer Engineering, that ritual became a bottleneck.">
-                        Pero reescribir cada día las tareas pendientes y las recurrentes me robaba media hora. Con el Doble Grado en Matemáticas e Ingeniería Informática, ese ritual se volvió un cuello de botella.
-                    </p>
-                    <p data-es="Decidí aplicar lo que estaba aprendiendo y creé RedCheck para automatizar mi propio método. Quería eliminar la fricción de gestionar el atraso y las rutinas, permitiéndome ir directo al grano con la mente clara." data-en="I decided to apply what I was learning and built RedCheck to automate my own method. I wanted to eliminate the friction of managing backlogs and routines, letting me get straight to work with a clear mind.">
-                        Decidí aplicar lo que estaba aprendiendo y creé RedCheck para automatizar mi propio método. Quería eliminar la fricción de gestionar el atraso y las rutinas, permitiéndome ir directo al grano con la mente clara.
-                    </p>
-                    <p class="text-gray-900 dark:text-gray-200 font-bold border-l-4 border-[#00b87c] pl-4 py-1" data-es="No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para ayudarte a ti." data-en="It's not just a project; it's the tool I built to master my time, and now it's ready to help you.">
-                        No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para ayudarte a ti.
-                    </p>
-                </div>
-            </div>
-            
         </div>
+
     </div>
 </section>

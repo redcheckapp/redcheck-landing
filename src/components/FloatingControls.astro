@@ -4,19 +4,20 @@
 
 <div class="fixed z-50 flex flex-col gap-2" style="bottom: calc(1rem + env(safe-area-inset-bottom)); left: calc(1rem + env(safe-area-inset-left));">
     <!-- Botón de Idioma (Español / Inglés) -->
+    <!-- Shows the code of the language it switches to, as text (no flags) -->
     <button
         id="lang-toggle"
-        class="p-3 rounded-2xl bg-white dark:bg-gray-900 shadow-xl border border-gray-100 dark:border-gray-800 text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 active:scale-95 flex items-center justify-center text-lg leading-none"
+        class="w-11 h-11 rounded-[4px] bg-papel dark:bg-mesa border border-mesa/12 dark:border-papel/12 text-mesa dark:text-papel hover:bg-mesa/4 dark:hover:bg-papel/8 transition-colors flex items-center justify-center text-[14px] font-extrabold leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
         title="Cambiar idioma / Change language"
-        aria-label="Cambiar idioma"
+        aria-label="Cambiar idioma / Change language"
     >
-        <span id="lang-flag">🇪🇸</span>
+        <span id="lang-flag">EN</span>
     </button>
 
     <!-- Botón de Modo Noche -->
     <button
         id="theme-toggle"
-        class="p-3 rounded-2xl bg-white dark:bg-gray-900 shadow-xl border border-gray-100 dark:border-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300 active:scale-95"
+        class="w-11 h-11 rounded-[4px] bg-papel dark:bg-mesa border border-mesa/12 dark:border-papel/12 text-mesa/64 dark:text-papel/64 hover:text-mesa dark:hover:text-papel transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
         title="Cambiar tema"
         aria-label="Alternar modo de color"
     >
@@ -52,7 +53,7 @@
     const updateLanguageUI = (lang) => {
         const flagSpan = document.getElementById("lang-flag");
         if (flagSpan) {
-            flagSpan.textContent = lang === 'en' ? '🇪🇸' : '🇬🇧';
+            flagSpan.textContent = lang === 'en' ? 'ES' : 'EN';
         }
         
         // Traducir todos los elementos con data-es / data-en

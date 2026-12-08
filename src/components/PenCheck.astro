@@ -1,0 +1,75 @@
+---
+// The red pen check, the one memorable mark of the Design direction (CLAUDE.md).
+// redcheck-frontend's login mirrors this exact path: a change here needs the other repo.
+//
+// It also owns what every pen stroke on the page shares:
+// - the draw animation: any SVG path with pathLength="1" and the class
+//   "pen-stroke" draws itself once, after --pen-delay, over --pen-duration,
+//   and is simply drawn under prefers-reduced-motion;
+// - the ink: paths with the class "pen-ink" get uneven, inked edges from one
+//   SVG filter defined here. Render PenCheck once per page, since the filter
+//   has a fixed id.
+
+// The one switch for the ink texture. If the pen stutters on phones, set it
+// to false: neither the filter nor the rule that applies it is emitted, and
+// every stroke renders plain.
+const INK = true;
+
+interface Props {
+    animate?: boolean;
+    delay?: string;
+    duration?: string;
+    class?: string;
+}
+
+const { animate = false, delay = '0s', duration = '0.3s', class: className = '' } = Astro.props;
+---
+
+{INK && <Fragment set:html={'<style>.pen-ink{filter:url(#pen-ink)}</style>'} />}
+
+<svg
+    class={className}
+    viewBox="0 0 64 48"
+    fill="none"
+    aria-hidden="true"
+    overflow="visible"
+    style={`--pen-delay: ${delay}; --pen-duration: ${duration};`}
+>
+    {INK && (
+        <defs>
+            <filter id="pen-ink" x="-20%" y="-100%" width="140%" height="300%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="grain" />
+                <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    )}
+    <path
+        class:list={['text-boli pen-ink', { 'pen-stroke': animate }]}
+        d="M5 27 C 9 29.5, 14 34, 21 42.5 C 28 29, 40 14, 59 4.5"
+        pathLength="1"
+        stroke="currentColor"
+        stroke-width="5.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    />
+</svg>
+
+<style is:global>
+    @keyframes pen-draw {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+    }
+
+    .pen-stroke {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: pen-draw var(--pen-duration, 0.3s) cubic-bezier(0.55, 0, 0.35, 1) var(--pen-delay, 0s) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pen-stroke {
+            stroke-dashoffset: 0;
+            animation: none;
+        }
+    }
+</style>

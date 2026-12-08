@@ -1,47 +1,236 @@
 ---
-import { ArrowRight, Sparkles } from 'lucide-react';
-import QuickDemo from './QuickDemo.astro';
+// Hero (spec specs/landing-base-hero.md): the headline, the calls to action and
+// a task list on ruled paper that a red pen corrects once on load. It writes
+// the order in the margin, crosses out the first task with two strokes and
+// checks it. Every stroke uses PenCheck's shared "pen-stroke" animation, so
+// under prefers-reduced-motion the list simply loads already corrected.
+//
+// The paper: the rule spacing equals the tasks' line height (--rule), so every
+// line of text sits on a rule however the tasks wrap, and rows are one blank
+// line apart. Rules and grain are SVG tiles in data URIs (see the style block),
+// never a filter on the hero.
+import PenCheck from './PenCheck.astro';
+import { APP_URL } from '../utils/appUrl';
+
+const tasks = [
+    { es: 'Entregar práctica de Redes', en: 'Hand in the Networks lab', dayEs: 'jueves', dayEn: 'Thursday' },
+    { es: 'Estudiar tema 4 de Estadística', en: 'Study unit 4 of Statistics', dayEs: 'viernes', dayEn: 'Friday' },
+    { es: 'Repasar inglés', en: 'Review English', dayEs: 'cuando puedas', dayEn: 'whenever you can' },
+];
+
+// Handwritten 1, 2 and 3 for the margin, as pen strokes (viewBox 0 0 24 32)
+const digits = [
+    'M7 9 L13 4 L13 29',
+    'M4 10 C 5 3, 19 2, 18 11 C 17 17, 8 22, 4 29 L 20 28',
+    'M5 7 C 10 1, 20 4, 15 13 C 23 14, 22 29, 11 29 C 7 29, 5 27, 4 25',
+];
+
+// The one sequence, in seconds: numbers, the two strike strokes, then the check
+const digitDelay = (i: number) => `${0.3 + i * 0.25}s`;
+const CHECK_DELAY = '1.65s';
+
+// The strike is drawn word by word: a word never breaks across lines, so each
+// word's own two strokes follow the text at any width and in either language.
+// The pen runs through the words at an even speed, so the pieces read as two
+// continuous strokes: the first from 1.1s over 0.3s, the second from 1.35s
+// over 0.25s. Three slightly different curves keep it from looking stamped.
+const STRIKES = [
+    { start: 1.1, total: 0.3, width: 3.5, curves: ['M0 34 C 30 32.5, 70 35.5, 100 33.5', 'M0 33.5 C 35 35, 65 32, 100 34', 'M0 34 C 25 33, 75 35, 100 32.5'] },
+    { start: 1.35, total: 0.25, width: 3, curves: ['M0 38 C 35 36.5, 65 39.5, 100 37', 'M0 37 C 30 39, 70 36, 100 38.5', 'M0 38.5 C 40 37, 60 39, 100 36.5'] },
+];
+const strikeWords = (text: string) => {
+    const words = text.split(' ');
+    return words.map((word, j) => ({
+        word,
+        strokes: STRIKES.map((s) => ({
+            d: s.curves[j % s.curves.length],
+            width: s.width,
+            style: `--pen-delay: ${(s.start + (j * s.total) / words.length).toFixed(3)}s; --pen-duration: ${(s.total / words.length).toFixed(3)}s; animation-timing-function: linear;`,
+        })),
+    }));
+};
 ---
 
-<!-- Reducimos el padding vertical general (de pt-20/pb-32 a pt-12/pb-12) -->
-<section class="relative min-h-screen flex items-center justify-center pt-28 pb-12 md:pt-16">
-    
-    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-[#cc2229]/25 dark:bg-[#cc2229]/15 blur-[120px] rounded-full pointer-events-none transition-colors duration-300"></div>
-    
-    <div class="absolute bottom-0 left-1/4 w-[400px] h-[300px] bg-[#00b87c]/20 dark:bg-[#00b87c]/10 blur-[100px] rounded-full pointer-events-none transition-colors duration-300"></div>
-    
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:linear-gradient(to_bottom,black_40%,transparent_100%)] pointer-events-none"></div>
+<section class="hero-grain relative pt-28 pb-16 sm:pt-36 sm:pb-24">
+    <div class="max-w-6xl mx-auto px-6">
 
-    <div class="relative z-10 max-w-5xl mx-auto px-6 text-center flex flex-col items-center">
+        <h1
+            class="font-display font-semibold text-[clamp(4.5rem,9vw+1rem,9rem)] leading-[0.95] tracking-[-0.02em] max-w-[12ch] text-balance"
+            data-es="Tu día, en el orden correcto."
+            data-en="Your day, in the right order."
+        >Tu día, en el orden correcto.</h1>
 
-        <!-- Reducimos el margen inferior (mb-6 a mb-4) -->
-        <h1 class="text-5xl md:text-7xl font-black tracking-tight text-gray-900 dark:text-white mb-4 leading-[1.1]">
-            <span data-es="Tu día, organizado por" data-en="Your day, organized by">Tu día, organizado por</span> <br/>
-            <span class="text-[#cc2229]" data-es="Inteligencia Artificial." data-en="Artificial Intelligence.">
-                Inteligencia Artificial.
-            </span>
-        </h1>
+        <p
+            class="mt-8 text-[21px] leading-[1.5] max-w-[55ch] text-mesa/64 dark:text-papel/64"
+            data-es="Apunta tus tareas. SmartCheck AI las ordena por riesgo y tú solo vas tachando."
+            data-en="Write down your tasks. SmartCheck AI puts them in order by risk and you just cross them off."
+        >Apunta tus tareas. SmartCheck AI las ordena por riesgo y tú solo vas tachando.</p>
 
-        <!-- Reducimos el margen inferior (mb-10 a mb-7) -->
-        <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl font-medium leading-relaxed mb-7" data-es="Una agenda inteligente que analiza tus tareas, evalúa los riesgos y crea tu plan de ejecución ideal. Deja de planificar y empieza a hacer." data-en="A smart planner that analyzes your tasks, evaluates risks, and creates your ideal execution plan. Stop planning and start doing.">
-            Una agenda inteligente que analiza tus tareas, evalúa los riesgos y crea tu plan de ejecución ideal. Deja de planificar y empieza a hacer.
-        </p>
-
-        <!-- Reducimos ligeramente el padding de los botones (py-4 a py-3.5) -->
-        <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <a href="https://my.redcheckapp.com/login" class="group relative inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-[#00b87c] hover:bg-[#009c69] text-white font-bold rounded-xl overflow-hidden transition-all hover:shadow-[0_0_20px_rgba(0,184,124,0.4)] hover:scale-105 active:scale-95">
-                <span data-es="Probar Demo Gratis" data-en="Try Free Demo">Probar Demo Gratis</span>
-                <ArrowRight size={18} class="transition-transform group-hover:translate-x-1" />
-            </a>
-            
-            <a href="#features" class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-3.5 bg-white dark:bg-[#111827] hover:bg-gray-50 dark:hover:bg-[#1f2937] text-gray-900 dark:text-white font-semibold rounded-xl border border-gray-200 dark:border-gray-800 transition-all hover:scale-105 active:scale-95 shadow-sm dark:shadow-none">
-                <span data-es="Ver características" data-en="See features">Ver características</span>
-            </a>
-        </div>
-        
-        <!-- Reducimos drásticamente el espacio antes de la demo (mt-16 a mt-8) -->
-        <div class="mt-8 md:mt-10 w-full max-w-4xl mx-auto animate-fade-in-up transition-colors duration-300">
-            <QuickDemo />
+        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <a
+                href={`${APP_URL}/login`}
+                class="inline-flex items-center px-6 py-3.5 rounded-[4px] bg-boli text-papel font-bold hover:bg-boli/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
+            ><span data-es="Probar la demo" data-en="Try the demo">Probar la demo</span></a>
+            <a
+                href={`${APP_URL}/register`}
+                class="font-bold underline underline-offset-4 decoration-mesa/30 dark:decoration-papel/30 hover:decoration-current transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-boli"
+            ><span data-es="Crear cuenta" data-en="Create account">Crear cuenta</span></a>
         </div>
     </div>
+
+    <!-- The ruled paper runs the full width; the list keeps the page's column.
+         An illustration: the headline and the line above carry the meaning. -->
+    <div class="hero-paper mt-12 sm:mt-16" aria-hidden="true">
+        <ol class="max-w-6xl mx-auto px-6">
+            {tasks.map((task, i) => (
+                <li class="hero-row grid grid-cols-[2rem_1fr] sm:grid-cols-[3rem_1fr_auto] gap-x-4 sm:gap-x-6">
+
+                    <svg viewBox="0 0 24 32" fill="none" class="hero-digit" style={`--pen-delay: ${digitDelay(i)}; --pen-duration: 0.22s;`}>
+                        <path class="pen-stroke text-boli" d={digits[i]} pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+
+                    <span class="min-w-0">
+                        <span class="hero-task relative inline-block font-extrabold">
+                            {i === 0 ? (
+                                (['es', 'en'] as const).map((lang) => (
+                                    <span class={`hero-lang-${lang}`}>{strikeWords(lang === 'es' ? task.es : task.en).map((w, j) => (<>{j > 0 && ' '}<span class="hero-word"><span class="hero-done-text">{w.word}</span><svg viewBox="0 0 100 56" preserveAspectRatio="none" fill="none" class="hero-word-strike">{w.strokes.map((s) => (<path class="pen-stroke pen-ink text-boli" style={s.style} d={s.d} pathLength="1" stroke="currentColor" stroke-width={s.width} stroke-linecap="round" />))}</svg></span></>))}</span>
+                                ))
+                            ) : (
+                                <span data-es={task.es} data-en={task.en}>{task.es}</span>
+                            )}
+                            {i === 0 && (
+                                <>
+                                    <!-- The check hangs off the end of the text and runs over the rule below -->
+                                    <span class="hero-check-anchor">
+                                        <PenCheck animate delay={CHECK_DELAY} duration="0.35s" class="hero-check" />
+                                    </span>
+                                </>
+                            )}
+                        </span>
+                    </span>
+
+                    <span
+                        class="hero-day col-start-2 sm:col-start-auto text-base text-mesa/64 dark:text-papel/64 sm:text-right"
+                        data-es={task.dayEs}
+                        data-en={task.dayEn}
+                    >{task.dayEs}</span>
+                </li>
+            ))}
+        </ol>
+    </div>
 </section>
+
+<style>
+    /* Grain: a 200px tile of SVG noise, repeated. The noise is rendered once
+       into the tile, so nothing on the page is filtered or repainted for it. */
+    .hero-grain {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .043 0 0 0 0 .067 0 0 0 0 .125 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+        background-size: 200px 200px;
+    }
+    :global(.dark) .hero-grain {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+    }
+
+    /* Ruled paper: one 1px rule per --rule, placed just under the text baseline
+       of each line box. Measured on screenshots, Atkinson's baseline sits at
+       about 33 of 44 (28px text) and 43.5 of 56 (40px text), so the rules go
+       at y = 34 and 45. */
+    .hero-paper {
+        --rule: 44px;
+        padding-block: var(--rule);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='44'%3E%3Crect y='34' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+        background-size: 8px var(--rule);
+    }
+    :global(.dark) .hero-paper {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='44'%3E%3Crect y='34' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+    }
+    @media (min-width: 640px) {
+        .hero-paper {
+            --rule: 56px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56'%3E%3Crect y='45' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+        }
+        :global(.dark) .hero-paper {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56'%3E%3Crect y='45' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+        }
+    }
+
+    /* Every line in the list is one rule tall; rows are a blank line apart */
+    .hero-row {
+        line-height: var(--rule);
+    }
+    .hero-row + .hero-row {
+        margin-top: var(--rule);
+    }
+    /* Top-aligned, so the task's own line box is the row's and no strut from
+       the parent shifts it off the rules */
+    .hero-task {
+        font-size: 28px;
+        vertical-align: top;
+    }
+    /* One rule tall, with the 16px text pushed down so its baseline (about
+       14px into its 16px line) meets the tasks' baseline */
+    .hero-day {
+        box-sizing: border-box;
+        height: var(--rule);
+        line-height: 16px;
+        padding-top: 19px;
+    }
+    @media (min-width: 640px) {
+        .hero-day {
+            padding-top: 29px;
+        }
+    }
+    @media (min-width: 640px) {
+        .hero-task {
+            font-size: 40px;
+        }
+    }
+
+    /* Margin numbers stand on the rule of the first line */
+    .hero-digit {
+        width: 18px;
+        height: 26px;
+        margin-top: 9px;
+    }
+    @media (min-width: 640px) {
+        .hero-digit {
+            width: 26px;
+            height: 36px;
+            margin-top: 11px;
+        }
+    }
+
+    /* The word by word strike lives in global.css (.hero-word, .hero-lang-*) */
+
+    /* A zero-size anchor at the end of the text; the check hangs from it,
+       about one and a half rules tall, and runs over the rule below */
+    .hero-check-anchor {
+        position: relative;
+        display: inline-block;
+        width: 0;
+        height: 0;
+    }
+    .hero-check-anchor :global(.hero-check) {
+        position: absolute;
+        left: 0.25em;
+        bottom: calc(var(--rule) * -0.75);
+        height: calc(var(--rule) * 1.5);
+        width: calc(var(--rule) * 2);
+        overflow: visible;
+    }
+
+    /* Right after the check lands, the struck task drops to 64% */
+    @keyframes hero-text-dim {
+        to { opacity: 0.64; }
+    }
+    .hero-done-text {
+        animation: hero-text-dim 0.3s ease-out 2s forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-done-text {
+            animation: none;
+            opacity: 0.64;
+        }
+    }
+</style>

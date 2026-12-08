@@ -1,14 +1,56 @@
 ---
+// Problem band (spec specs/landing-sections.md): a tinted band whose background
+// is a long list of student tasks, too many to read, under one heading. The
+// list is texture only, so it is aria-hidden, and at 6% so the text over it
+// stays easy to read; it follows the page's language like everything else.
+const backlog = [
+    ['Entregar práctica de Redes', 'Hand in the Networks lab'],
+    ['Estudiar tema 4 de Estadística', 'Study unit 4 of Statistics'],
+    ['Repasar inglés', 'Review English'],
+    ['Leer capítulo 3 de Historia', 'Read chapter 3 of History'],
+    ['Hacer ejercicios de Cálculo', 'Do the Calculus exercises'],
+    ['Preparar exposición de Química', 'Prepare the Chemistry talk'],
+    ['Pasar apuntes a limpio', 'Write up my notes'],
+    ['Entregar ensayo de Filosofía', 'Hand in the Philosophy essay'],
+    ['Repasar tema 2 de Física', 'Review unit 2 of Physics'],
+    ['Resumen de Biología', 'Biology summary'],
+    ['Practicar listening', 'Practice listening'],
+    ['Revisar la memoria del TFG', 'Revise the thesis report'],
+    ['Estudiar el parcial de Álgebra', 'Study for the Algebra midterm'],
+    ['Mandar correo al tutor', 'Email my tutor'],
+    ['Hacer el test de Economía', 'Take the Economics quiz'],
+    ['Terminar maqueta de Dibujo', 'Finish the Drawing model'],
+    ['Vocabulario de francés', 'French vocabulary'],
+    ['Corregir la práctica 2', 'Fix lab 2'],
+    ['Preparar el examen oral', 'Prepare the oral exam'],
+    ['Leer el artículo de Sociología', 'Read the Sociology paper'],
+    ['Problemas de Termodinámica', 'Thermodynamics problems'],
+    ['Ordenar la carpeta de Programación', 'Sort the Programming folder'],
+    ['Repasar fórmulas', 'Review formulas'],
+    ['Imprimir apuntes de Derecho', 'Print the Law notes'],
+    ['Subir la práctica 3 al campus', 'Upload lab 3 to the campus site'],
+    ['Estudiar tema 5 de Estadística', 'Study unit 5 of Statistics'],
+    ['Quedar con el grupo', 'Meet the group'],
+    ['Revisar el horario de exámenes', 'Check the exam timetable'],
+];
 ---
-<section class="py-24 bg-transparent transition-colors duration-300">
-    <div class="max-w-4xl mx-auto px-6 text-center">
-        <h2 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-8">
-            <span data-es="La lista de tareas infinita" data-en="The endless to-do list">La lista de tareas infinita</span> <span class="text-[#cc2229]" data-es="paraliza." data-en="paralyzes you.">paraliza.</span>
-        </h2>
-        <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 leading-relaxed font-medium">
-            <span data-es="Sentarte frente al ordenador y ver decenas de entregas, repasos y proyectos pendientes sin saber por dónde empezar genera ansiedad." data-en="Sitting in front of the computer and seeing dozens of pending deliveries, reviews, and projects without knowing where to start generates anxiety.">Sentarte frente al ordenador y ver decenas de entregas, repasos y proyectos pendientes sin saber por dónde empezar genera ansiedad.</span> 
-            <br class="hidden md:block"/>
-            <span data-es="RedCheck elimina la carga mental de decidir para que puedas concentrarte en ejecutar." data-en="RedCheck eliminates the mental load of deciding so you can focus on executing.">RedCheck elimina la carga mental de decidir para que puedas concentrarte en ejecutar.</span>
-        </p>
+<section id="problem" class="band-grain relative overflow-hidden bg-tinte text-mesa border-t border-mesa/12 dark:bg-carpeta dark:text-papel dark:border-papel/12">
+    <!-- One line per task, cut at its column's edge, so the texture reads as
+         a list at any width instead of words wrapping into each other -->
+    <ul class="absolute inset-0 px-6 py-6 columns-1 sm:columns-2 md:columns-3 gap-10 text-mesa/6 dark:text-papel/6 font-extrabold text-[22px] md:text-[28px] leading-[1.6] select-none" aria-hidden="true">
+        {backlog.map(([es, en]) => <li class="whitespace-nowrap overflow-hidden" data-es={es} data-en={en}>{es}</li>)}
+    </ul>
+
+    <div class="relative max-w-6xl mx-auto px-6 py-32 md:py-44">
+        <h2
+            class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
+            data-es="La lista infinita paraliza."
+            data-en="The endless list freezes you."
+        >La lista infinita paraliza.</h2>
+        <p
+            class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch] text-mesa/64 dark:text-papel/64"
+            data-es="Decenas de entregas y repasos sin saber por dónde empezar agobian. RedCheck decide el orden y tú solo haces."
+            data-en="Dozens of deadlines and reviews with no idea where to start is overwhelming. RedCheck picks the order and you just do the work."
+        >Decenas de entregas y repasos sin saber por dónde empezar agobian. RedCheck decide el orden y tú solo haces.</p>
     </div>
 </section>
