@@ -9,6 +9,7 @@ RedCheck operates as a decoupled, self-hosted microservices environment. This si
 - **Web Application (SPA):** Built with React and Tailwind CSS, served at https://my.redcheckapp.com. Requires an authenticated session.
 - **Core API:** Built with Java 17, Spring Boot, and Spring Data JPA. Uses stateless JWT authentication and MySQL 8.0 for data persistence.
 - **AI Engine:** Integrates Google Gemini AI models asynchronously via the backend to process user workloads and output prioritized JSON execution strategies.
+- **MCP Server:** A Model Context Protocol server at https://mcp.redcheckapp.com/mcp (Streamable HTTP) that lets Claude, ChatGPT, Gemini or any MCP client use a user's RedCheck. It is a thin layer over the Core API: tools for an overview, tasks, subjects, routines, calendar events and series, Markdown notes and SmartCheck AI, plus a `redcheck://guide` resource and prompts such as `plan_my_day`. Users sign in with their own RedCheck account through OAuth (the server is its own authorization server and supports dynamic client registration). Access is a revocable token that lasts 90 days; demo accounts are read-only. Source: https://github.com/redcheckapp/redcheck-mcp (AGPLv3).
 
 ## Core Capabilities
 1. **SmartCheck AI:** Analyzes pending tasks (High/Medium/Low risk) and generates a daily execution order with automated priority reasoning.
@@ -24,9 +25,11 @@ RedCheck operates as a decoupled, self-hosted microservices environment. This si
 - [OpenAPI 3.0 spec](https://my.redcheckapp.com/v3/api-docs): Machine-readable description of every Core API endpoint.
 - [Swagger UI](https://my.redcheckapp.com/swagger-ui/index.html): Human/agent-browsable rendering of the same API.
 - [API catalog](https://redcheckapp.com/.well-known/api-catalog): RFC-9727-style well-known catalog linking to the API description above.
+- [Connect your AI](https://redcheckapp.com/connect): Step-by-step guide to connect RedCheck to Claude, ChatGPT or Gemini through the MCP server.
+- [MCP server](https://mcp.redcheckapp.com/mcp): Endpoint to add as a custom connector in an MCP client.
 
 ## Authentication for Agents
-- [Agent auth guide](https://redcheckapp.com/auth.md): How an agent authenticates to call the Core API programmatically.
+- [Agent auth guide](https://redcheckapp.com/auth.md): How an agent authenticates to call the Core API programmatically, and how an MCP client signs a user in.
 - [OAuth 2.0 Authorization Server Metadata](https://redcheckapp.com/.well-known/oauth-authorization-server): RFC 8414 metadata (issuer, token endpoint, supported grant types).
 - [OAuth 2.0 Protected Resource Metadata](https://redcheckapp.com/.well-known/oauth-protected-resource): RFC 9728 metadata for my.redcheckapp.com (supported scopes).
 
