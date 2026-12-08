@@ -8,6 +8,8 @@ The references (Lando Norris, Because Recollection, Hermes Agent, Awwwards winne
 
 Part 1 was marked done without anyone looking at the page, and the dev server was serving stale styles. So this spec also makes screenshots part of the work; nothing here is done until it has been seen.
 
+Amended after the first build, seen in screenshots. The Features rows read as ugly (empty space beside screenshots cut at the edge, each a different height, old screenshots enlarged past their size), the founder's photo in red duotone did not work, and the chat as plain type was hard to read as a conversation with an assistant. Features becomes an index with one framed screenshot, the photo goes back to its own colors, and the chat gets an elegant window. The Problem backlog drops to 6% and follows the page's language, as decided during review.
+
 ## Requirements
 
 ### Bands
@@ -38,13 +40,15 @@ The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+x
 ### Problem
 
 - Heading "La lista infinita paraliza." / "The endless list freezes you." and one line under it; "Decenas de entregas y repasos sin saber por dónde empezar agobian. RedCheck decide el orden y tú solo haces." / "Dozens of deadlines and reviews with no idea where to start is overwhelming. RedCheck picks the order and you just do the work."
-- Behind the text, a long list of made-up student tasks (twenty or more, in Atkinson, papel at 12%) fills the band as texture, cut off at its edges. The list is `aria-hidden="true"` and carries no `data-es`/`data-en`; it is texture, so it stays in Spanish.
+- Behind the text, a long list of made-up student tasks (twenty or more, in Atkinson, papel at 6%, so the text over it reads easily) fills the band as texture, cut off at its edges. The list is `aria-hidden="true"`, and each task carries `data-es`/`data-en` so it follows the page's language.
 
 ### Features
 
 - Heading "Funciones pensadas para ti." / "Features built for you.", nothing accented.
-- Four rows. From md up each row is a text column (title and two or three lines) beside a large screenshot that runs off the right edge of the viewport; on phones the rows stack, the screenshot under its text at the full column width. No carousel, no swipe hint and no script for them.
-- Screenshots keep the `<picture>` pattern in `AGENTS.md` (WebP plus fallback, width and height, lazy). They get a 4px radius and a 1px border at 12%, and no shadow, blur or tinted frame.
+- An index from md up. On the left the four titles, stacked, in Atkinson 800 at about 28px; the selected one at full color with a short boli pen line under it (static, a drawn SVG path, not an animation), the others at 64%. On the right the selected feature's screenshot in its frame, and its text under the frame. Choosing a title shows its feature; the titles are buttons in a `tablist` with `aria-selected`, reachable by keyboard (Tab and the arrow keys), and the change is instant, with no transition. The first feature is selected on load. The script is small, inline and vanilla.
+- On phones there is no index; the four features stack, each its title, its text and its framed screenshot. Without the script, the desktop layout falls back to the same stack, so nothing is hidden. No carousel and no swipe hint.
+- The frame is the same for every feature; a mesa panel (in both themes) with the band grain, a 4px radius and a 1px border at 12%, one fixed aspect ratio (about 4 to 3), with the screenshot centered inside at most its own pixel size and a margin around it, never enlarged and never cut. No shadow, blur or tinted frame.
+- Screenshots keep the `<picture>` pattern in `AGENTS.md` (WebP plus fallback, width and height, lazy).
 - Feature 3 becomes the day history. Title "Vuelve a cualquier día" / "Go back to any day"; text "Abre un día pasado y mira qué tenías, qué hiciste y qué quedó pendiente." / "Open a past day and see what you had, what you did and what was left." The person adds its screenshots as `public/images/history-{es,en}-{light,dark}.{png,webp}`. If they are not there when the work starts, the row keeps the current night mode media with the new copy and the report says so.
 - No icon tiles above the titles.
 
@@ -58,12 +62,12 @@ The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+x
 ### ConnectAI
 
 - Heading "Tu agenda, desde tu IA." / "Your planner, from your AI.", nothing accented. The intro and the three points keep their words, without icon tiles. "Cómo conectarlo" becomes an underlined text link like the hero's "Crear cuenta", with no arrow, and the "Claude, ChatGPT, Gemini" line under it goes (the intro already names them).
-- The chat mock stays HTML and `aria-hidden`, shown as plain type with no bubbles, avatars or icons; the request, a 12% rule, then the reply. The label over the reply is sentence case at 64%. Its task list uses commas instead of middle dots.
+- The chat mock stays HTML and `aria-hidden`, in an elegant chat window that no one could mistake for a real assistant (no product's logo, name or colors). The window is a carpeta panel with a 1px border at 12% and a 4px radius. Inside, the person's message as a bubble on the right (papel at 8%, 4px radius); then the reply on the left, opened by a small sentence case line at 64% saying it is using RedCheck to create tasks, followed by the three created tasks drawn like the hero's list (Atkinson 800 task, its day at 64% on the right, a 12% rule between them); at the bottom an inactive input bar with the placeholder "Pregúntale lo que quieras" / "Ask it anything". No avatars, no middle dots.
 - What `specs/connect-ai.md` requires of this section still holds.
 
 ### Story
 
-- The photo, large, in duotone (mesa shadows, boli highlights), made in CSS from the existing image (grayscale under a boli layer with a blend mode); no glow, floating profile card, hover scaling or border frame. Under it, in plain text, "Paco Molina, creador de RedCheck" / "Paco Molina, creator of RedCheck".
+- The photo, large, in its own colors as it is, with no duotone, tint or filter; a 4px radius, and no glow, floating profile card, hover scaling or border frame. Under it, in plain text, "Paco Molina, creador de RedCheck" / "Paco Molina, creator of RedCheck".
 - Heading "De la hoja en blanco al código." / "From a blank page to code."; the pill label and the gradient line go. The letter keeps its words; its last paragraph is weight 700, without the green side border.
 
 ### FinalCTA
@@ -78,7 +82,7 @@ The grain is the hero's tile (the same `feTurbulence` SVG in a `data:image/svg+x
 
 ### Everywhere in this spec
 
-In the files it touches there are no `rounded-xl`, `rounded-2xl` or `rounded-3xl` (except the logo icon), no `shadow-*`, `blur`, `backdrop-blur`, `bg-gradient` or radial masks, no `hover:scale` or `active:scale`, no `ArrowRight`, no `uppercase`, no middle dots, no raw hex and no `gray-*`, `amber-*`, `purple-*`, `blue-*` or `emerald-*`. No section animates on scroll or on load; the hero's pen is the page's only motion.
+In the files it touches there are no `rounded-xl`, `rounded-2xl` or `rounded-3xl` (except the logo icon), no `shadow-*`, `blur`, `backdrop-blur`, `bg-gradient` or radial masks, no `hover:scale` or `active:scale`, no `ArrowRight`, no `uppercase`, no middle dots, no raw hex and no `gray-*`, `amber-*`, `purple-*`, `blue-*` or `emerald-*`. No section animates on scroll or on load; the hero's pen is the page's only motion, and the Features index only changes when someone chooses a title.
 
 ### The hero
 
@@ -95,7 +99,7 @@ Dark mode is set with Playwright's color scheme option, which the theme script f
 
 ### Docs
 
-`AGENTS.md` gets a short note on the bands (the table above, the grain class and the rule between dark bands) and on screenshots being required before a design change is reported done. The "Palette tokens" note drops its line about sections still using raw hex.
+`AGENTS.md` gets a short note on the bands (the table above, the grain class and the rule between dark bands) and on screenshots being required before a design change is reported done. The "Palette tokens" note drops its line about sections still using raw hex. Styles a component needs go in `global.css` rather than a component `<style>` block when the dev server keeps serving the old block, and `AGENTS.md` says why.
 
 ## Acceptance criteria
 
