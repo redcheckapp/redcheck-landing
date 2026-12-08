@@ -48,6 +48,54 @@
     --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 }
 
+/*
+ * Grain for the bands below the hero (spec specs/landing-sections.md): the
+ * hero's 200px feTurbulence tile, repeated as a background image, never a
+ * filter on the band. .band-grain follows the theme (mesa specks on papel,
+ * papel specks on mesa); .band-grain-on-dark is for bands that stay dark or
+ * red in both themes, so its specks are always papel.
+ */
+.band-grain,
+.band-grain-on-dark {
+    background-size: 200px 200px;
+}
+.band-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .043 0 0 0 0 .067 0 0 0 0 .125 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+.dark .band-grain,
+.band-grain-on-dark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+
+/* HowItWorks' ruled paper (see the comment in HowItWorks.astro). The rule's
+   y in its 32px tile was set from screenshots, where the text baselines land
+   2px above y = 3. */
+.hiw-paper {
+    --rule: 32px;
+    padding-top: var(--rule);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='3' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-size: 8px var(--rule);
+}
+.dark .hiw-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='3' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+}
+/* Two rules tall; the number stands on the second rule */
+.hiw-digit {
+    width: 36px;
+    height: 48px;
+    margin-top: 20px;
+}
+.hiw-title {
+    position: relative;
+    top: -3px;
+    font-size: 26px;
+    line-height: var(--rule);
+}
+.hiw-text {
+    font-size: 18px;
+    line-height: var(--rule);
+}
+
 html {
     font-family: var(--font-sans);
     /* Evita el scroll/rebote horizontal en móvil cuando algún elemento
