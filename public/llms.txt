@@ -2,7 +2,7 @@
 
 > An interactive time and task management ecosystem designed to prioritize daily workloads using artificial intelligence.
 
-RedCheck operates as a decoupled, self-hosted microservices environment. This site (redcheckapp.com) is the public, unauthenticated marketing landing page: it is fully crawlable and safe to read and cite. The product itself lives on a separate authenticated subdomain (my.redcheckapp.com).
+RedCheck operates as a decoupled, self-hosted microservices environment. This site (redcheckapp.com) is the public, unauthenticated marketing landing page. It is fully crawlable and safe to read and cite. The product itself lives on a separate authenticated subdomain (my.redcheckapp.com).
 
 ## System Architecture
 - **Landing Page (Static, this site):** Built with Astro, served at https://redcheckapp.com. No login required.
