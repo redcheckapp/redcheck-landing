@@ -1,0 +1,54 @@
+---
+// The red pen check, the one memorable mark of the Design direction (CLAUDE.md).
+// redcheck-frontend's login mirrors this exact path: a change here needs the other repo.
+//
+// It also owns the pen animation every stroke on the page shares. Any SVG path
+// with pathLength="1" and the class "pen-stroke" draws itself once, after
+// --pen-delay, over --pen-duration. Under prefers-reduced-motion it is simply drawn.
+interface Props {
+    animate?: boolean;
+    delay?: string;
+    duration?: string;
+    class?: string;
+}
+
+const { animate = false, delay = '0s', duration = '0.3s', class: className = '' } = Astro.props;
+---
+
+<svg
+    class={className}
+    viewBox="0 0 64 48"
+    fill="none"
+    aria-hidden="true"
+    style={`--pen-delay: ${delay}; --pen-duration: ${duration};`}
+>
+    <path
+        class:list={['text-boli', { 'pen-stroke': animate }]}
+        d="M5 27 C 9 29.5, 14 34, 21 42.5 C 28 29, 40 14, 59 4.5"
+        pathLength="1"
+        stroke="currentColor"
+        stroke-width="5.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    />
+</svg>
+
+<style is:global>
+    @keyframes pen-draw {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+    }
+
+    .pen-stroke {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: pen-draw var(--pen-duration, 0.3s) cubic-bezier(0.55, 0, 0.35, 1) var(--pen-delay, 0s) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pen-stroke {
+            stroke-dashoffset: 0;
+            animation: none;
+        }
+    }
+</style>
