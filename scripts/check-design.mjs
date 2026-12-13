@@ -132,6 +132,14 @@ const CHECKS = {
             ...(pen.includes("feDisplacementMap") ? [] : ["src/components/PenCheck.astro has no feDisplacementMap ink filter"]),
         ];
     },
+
+    // Part 10 (specs/landing-pen-check-plain.md): the check's path has no ink
+    "check-plain": () => {
+        const pen = read("src/components/PenCheck.astro");
+        const path = pen.match(/<path\b[^>]*?d="M5 27[^>]*>/)?.[0];
+        if (!path) return ["src/components/PenCheck.astro has no check path (d=\"M5 27\")"];
+        return path.includes("pen-ink") ? ["src/components/PenCheck.astro's check path has pen-ink"] : [];
+    },
 };
 
 const run = (id) => {

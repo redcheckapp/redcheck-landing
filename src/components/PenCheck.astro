@@ -9,6 +9,11 @@
 // - the ink: paths with the class "pen-ink" get uneven, inked edges from one
 //   SVG filter defined here. Render PenCheck once per page, since the filter
 //   has a fixed id.
+//
+// The check itself stays plain (spec specs/landing-pen-check-plain.md). The
+// filter displaces in the SVG's own units, and the check is drawn at almost
+// twice its viewBox, so on it the grain doubled and its edges looked torn;
+// the ink is for the thin strokes drawn near their own size.
 
 // The one switch for the ink texture. If the pen stutters on phones, set it
 // to false: neither the filter nor the rule that applies it is emitted, and
@@ -44,7 +49,7 @@ const { animate = false, delay = '0s', duration = '0.3s', class: className = '' 
         </defs>
     )}
     <path
-        class:list={['text-boli pen-ink', { 'pen-stroke': animate }]}
+        class:list={['text-boli', { 'pen-stroke': animate }]}
         d="M5 27 C 9 29.5, 14 34, 21 42.5 C 28 29, 40 14, 59 4.5"
         pathLength="1"
         stroke="currentColor"
