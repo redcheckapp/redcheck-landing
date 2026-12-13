@@ -268,7 +268,11 @@ const CHECKS = {
         const css = read("src/styles/global.css");
         const blocks = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]);
         const split = blocks.some((b) => /\.feature-panel\s*\{[^}]*grid-template-columns/.test(b));
+        // specs/landing-features-center-mid.md: centred while stacked; the
+        // first .is-slides .features-panels rule is the one outside any query
+        const base = css.match(/\.is-slides \.features-panels\s*\{([^}]*)\}/)?.[1] ?? "";
         return [
+            ...(/margin-inline:\s*auto/.test(base) ? [] : ["src/styles/global.css's .is-slides .features-panels rule is not margin-inline: auto"]),
             ...mentions("src/components/Features.astro", [/features-count/]),
             ...(split ? [] : ["src/styles/global.css has no .feature-panel rule with grid-template-columns inside a min-width: 1024px media query"]),
         ];

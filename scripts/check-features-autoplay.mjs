@@ -198,6 +198,21 @@ try {
         await context.close();
     }
 
+    // Half a desktop screen (spec specs/landing-features-center-mid.md); the
+    // stacked slide and its controls centred in the column, at most 600px
+    {
+        const { context, page } = await open(browser, { viewport: { width: 950, height: 900 } });
+        const size = await slideSize(page);
+        const mid = (r) => r.left + r.width / 2;
+        const frameOff = mid(size.frame) - mid(size.column);
+        const controlsOff = mid(size.controls) - mid(size.column);
+        if (Math.abs(frameOff) > 1) fail(`950; the frame is ${frameOff.toFixed(1)}px off the column's centre`);
+        if (Math.abs(controlsOff) > 1) fail(`950; the controls are ${controlsOff.toFixed(1)}px off the column's centre`);
+        if (size.frame.width > 600.5) fail(`950; the frame is ${size.frame.width.toFixed(1)}px wide, over 600`);
+        if (Math.abs(size.name.left - size.frame.left) > 1) fail(`950; the name starts ${(size.name.left - size.frame.left).toFixed(1)}px from the frame's left edge`);
+        await context.close();
+    }
+
     // Desktop; once a slide has passed, the old one is gone (the movement
     // takes 400ms), by click and on its own
     {
