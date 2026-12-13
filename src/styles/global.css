@@ -714,7 +714,6 @@ html[lang="en"] .hero-lang-en {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
 }
 .connect-paper .connect-panel-name,
-.connect-paper .connect-note,
 .connect-paper .connect-step,
 .connect-paper .connect-plan {
     line-height: var(--rule);
@@ -726,6 +725,12 @@ html[lang="en"] .hero-lang-en {
 .connect-steps,
 .connect-plan {
     margin-top: var(--rule);
+}
+/* As a picker the name is hidden and there is no note above the steps (spec
+   specs/landing-connect-no-notes.md), so they start on the paper's first line */
+.is-picker .connect-steps,
+.is-picker .connect-panel + .connect-panel {
+    margin-top: 0;
 }
 /* The number stands on the rule of the step's first line */
 .connect-digit {

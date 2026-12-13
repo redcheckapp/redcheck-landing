@@ -79,6 +79,9 @@ async function expectNotebook(page, label) {
         if (c !== 'rgb(204, 34, 41)') fail(`${label}; digit ${i + 1} is ${c}, not boli`);
     });
     if (!n.shown.every(Boolean)) fail(`${label}; not every digit is drawn 1.5s after the panel shows`);
+    // No note above the steps (spec specs/landing-connect-no-notes.md), so the
+    // first step is on the paper's first line, one rule in
+    if (n.steps[0] && Math.abs(n.steps[0].offset - 1) * n.rule > 1) fail(`${label}; the first step starts ${(n.steps[0].offset * n.rule).toFixed(1)}px into the paper, not on its first line (${n.rule}px)`);
     n.steps.forEach((s, i) => {
         if (Math.abs(s.lineHeight - n.rule) > 0.5) fail(`${label}; step ${i + 1}'s line height is ${s.lineHeight}px, not the ${n.rule}px rule`);
         if (Math.abs(s.offset - Math.round(s.offset)) * n.rule > 1) fail(`${label}; step ${i + 1} starts ${(s.offset * n.rule).toFixed(1)}px into the paper, off its rule`);

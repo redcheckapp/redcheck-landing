@@ -385,6 +385,11 @@ const CHECKS = {
         });
     },
 
+    // specs/landing-connect-no-notes.md: no "where to use it" notes on /connect
+    "connect-no-notes": () =>
+        ["src/pages/connect.astro", "src/styles/global.css"].flatMap((file) =>
+            mentions(file, [/connect-note(?!book)/, /app de escritorio/, /desktop app/, /app de Gemini/])),
+
     // specs/landing-features-no-paused.md: no "En pausa" label in Features
     "features-no-paused": () =>
         ["src/components/Features.astro", "src/styles/global.css"].flatMap((file) =>

@@ -20,7 +20,6 @@ const assistants = [
     {
         id: 'claude',
         name: 'Claude',
-        note: { es: 'claude.ai o la app de escritorio', en: 'claude.ai or the desktop app' },
         steps: [
             { es: 'Abre "Settings" y entra en "Connectors".', en: 'Open "Settings" and go to "Connectors".' },
             { es: 'Pulsa "Add custom connector", llámalo RedCheck y pega la URL de arriba.', en: 'Press "Add custom connector", name it RedCheck and paste the URL above.' },
@@ -31,7 +30,6 @@ const assistants = [
     {
         id: 'chatgpt',
         name: 'ChatGPT',
-        note: { es: 'chatgpt.com o la app de escritorio', en: 'chatgpt.com or the desktop app' },
         steps: [
             { es: 'En "Settings", entra en "Apps & Connectors", luego en "Advanced settings", y activa "Developer mode".', en: 'In "Settings", go to "Apps & Connectors", then "Advanced settings", and turn on "Developer mode".' },
             { es: 'Pulsa "Create", llámalo RedCheck, pega la URL de arriba y elige OAuth.', en: 'Press "Create", name it RedCheck, paste the URL above and choose OAuth.' },
@@ -42,7 +40,6 @@ const assistants = [
     {
         id: 'gemini',
         name: 'Gemini',
-        note: { es: 'la app de Gemini', en: 'the Gemini app' },
         steps: [
             { es: 'Abre el menú lateral (☰), pulsa "Customise" y entra en "Connectors".', en: 'Open the side menu (☰), press "Customise" and go to "Connectors".' },
             { es: 'Pulsa "+ Custom" y pega la URL de arriba en "MCP server URL".', en: 'Press "+ Custom" and paste the URL above into "MCP server URL".' },
@@ -154,7 +151,6 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
                         {assistants.map((assistant) => (
                             <section id={assistant.id} class="connect-panel scroll-mt-28">
                                 <h3 class="connect-panel-name text-[24px] md:text-[28px] font-extrabold">{assistant.name}</h3>
-                                <p class={`connect-note text-[16px] ${muted}`} data-es={assistant.note.es} data-en={assistant.note.en}>{assistant.note.es}</p>
                                 <ol class="connect-steps max-w-[60ch] lg:max-w-none">
                                     {assistant.steps.map((step, index) => (
                                         <li class="connect-step grid grid-cols-[1.5rem_1fr] gap-x-3 text-[18px]">
