@@ -141,6 +141,26 @@ const CHECKS = {
         return path.includes("pen-ink") ? ["src/components/PenCheck.astro's check path has pen-ink"] : [];
     },
 
+    // Part 13 (specs/landing-connect-page.md): /connect in the landing's bands
+    "connect-page": () => {
+        const file = "src/pages/connect.astro";
+        const page = read(file);
+        return [
+            ...mentions(file, [
+                /\brounded-(lg|xl|2xl|3xl|full)\b/,
+                /\bshadow-/,
+                /\bblur\b|backdrop-blur/,
+                /\buppercase\b/,
+                /#[0-9a-fA-F]{3,8}\b/,
+                /\bgray-\d/,
+                /ExternalLink/,
+                /Gemini CLI/,
+            ]),
+            ...(page.includes("band-grain") ? [] : [`${file} has no band-grain`]),
+            ...(page.includes("font-display") ? [] : [`${file} has no font-display heading`]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
