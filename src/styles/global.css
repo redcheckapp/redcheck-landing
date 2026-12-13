@@ -183,30 +183,50 @@ html.nav-open {
         padding-inline: 24px;
     }
 }
+/* From 1024px the group fills the bar after the logo (spec
+   specs/landing-nav-desktop.md); the links first, then the controls and both
+   account buttons pushed to the right */
 @media (min-width: 1024px) {
     .nav-menu,
     .nav-menu.is-open {
         display: flex;
         position: static;
+        flex: 1;
+        min-width: 0;
         height: auto;
         overflow: visible;
         flex-direction: row;
         align-items: center;
         gap: 8px;
+        margin-left: 24px;
         padding: 0;
+        background: none;
+    }
+    /* The bar has no grain; .dark .band-grain would win over .nav-menu */
+    .dark .nav-menu {
         background: none;
     }
     .nav-menu-links {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 0;
     }
-    .nav-menu-controls,
+    .nav-menu-controls {
+        margin-top: 0;
+        margin-left: auto;
+    }
     .nav-menu-account {
+        gap: 8px;
         margin-top: 0;
     }
-    .nav-menu-only {
-        display: none;
+}
+@media (min-width: 1280px) {
+    .nav-menu,
+    .nav-menu.is-open {
+        margin-left: 40px;
+    }
+    .nav-menu-links {
+        gap: 4px;
     }
 }
 

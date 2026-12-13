@@ -2,9 +2,9 @@
 // 1440, in both languages. Below 1024px (spec specs/landing-nav-menu.md) the
 // bar is the logo and the menu button, and the menu opens as a panel with the
 // four links, the language and theme buttons and the two account buttons,
-// closing on Escape and on a link. From 1024px the bar is one line as before
-// (specs specs/landing-nav-controls.md and specs/landing-about-page.md), and
-// nothing is fixed in the bottom left corner. Also saves screenshots into
+// closing on Escape and on a link. From 1024px the bar holds all of it in one
+// line, in order, with aria-current on the page's link (spec
+// specs/landing-nav-desktop.md), and nothing is fixed in the bottom left corner. Also saves screenshots into
 // .screenshots/. Serves dist/ itself, like the other checks (run `npm run
 // build` first), and drives the page in Playwright's Chromium. Prints one
 // line per failure and exits 1, or prints "ok" and exits 0.
@@ -55,7 +55,9 @@ const SHOTS = {
     '/ 360 light': ['.screenshots/nav-360-light.png', '.screenshots/nav-360-light-open.png'],
     '/ 360 dark': ['.screenshots/nav-360-dark.png', '.screenshots/nav-360-dark-open.png'],
     '/ 768 light': ['.screenshots/nav-768-light.png', '.screenshots/nav-768-light-open.png'],
+    '/ 1024 light': ['.screenshots/nav-1024-light.png'],
     '/ 1440 light': ['.screenshots/nav-1440-light.png'],
+    '/ 1440 dark': ['.screenshots/nav-1440-dark.png'],
 };
 
 // Every item the navbar can show, with its box when shown (null when not)
@@ -92,6 +94,8 @@ const measure = (page) =>
             login: shown(document.querySelector('#smart-auth-btn')),
             register: shown([...menu.querySelectorAll('a')].find((a) => a.href.endsWith('/register'))),
             authText: document.querySelector('#smart-auth-text').textContent.trim(),
+            linkIcons: menu.querySelectorAll('.nav-menu-links a svg, .nav-menu-links a img').length,
+            current: [...menu.querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute('href')),
             navScroll: nav.scrollWidth,
             navClient: nav.clientWidth,
             focused: document.activeElement?.id ?? '',
@@ -122,7 +126,7 @@ try {
     }
 
     for (const path of ['/', '/connect/', '/about/']) {
-        for (const width of [360, 390, 430, 768, 1024, 1440]) {
+        for (const width of [360, 390, 430, 768, 1024, 1280, 1440]) {
             for (const scheme of ['light', 'dark']) {
                 const label = `${path} ${width} ${scheme}`;
                 if (scheme === 'dark' && !SHOTS[label]) continue;
@@ -221,18 +225,23 @@ try {
                         m = await measure(page);
                         if (m.panel || m.expanded !== 'false') fail(`${l}; a link in the menu did not close it`);
                     } else {
-                        // From 1024px: one line, as before, and no menu items
-                        for (const item of ['button', 'features', 'how', 'register']) {
-                            if (m[item]) fail(`${l}; the ${item} shows from 1024px`);
-                        }
-                        const items = ['logo', 'about', 'connect', 'lang', 'theme', 'login'];
+                        // From 1024px (spec specs/landing-nav-desktop.md): the
+                        // whole menu in one line, in order, and no menu button
+                        if (m.button) fail(`${l}; the menu button shows from 1024px`);
+                        const items = ['logo', 'features', 'how', 'connect', 'about', 'lang', 'theme', 'login', 'register'];
                         for (const item of items) {
                             if (!m[item]) { fail(`${l}; the navbar has no ${item}`); continue; }
-                            if (m[item].left < 0 || m[item].right > m.viewport.w) fail(`${l}; the ${item} is outside the viewport`);
+                            if (!inside(m[item], m.viewport)) fail(`${l}; the ${item} is outside the viewport`);
                             if (m[item].height > 44) fail(`${l}; the ${item} is ${m[item].height.toFixed(0)}px tall, more than one line`);
                         }
                         noOverlap(l, m, items);
-                        if (m.about && m.connect && m.about.left > m.connect.left) fail(`${l}; "Sobre RedCheck" is not before "Conecta tu IA"`);
+                        const shownItems = items.filter((item) => m[item]);
+                        shownItems.slice(1).forEach((item, i) => {
+                            if (m[item].left < m[shownItems[i]].left) fail(`${l}; the ${item} is not after the ${shownItems[i]}`);
+                        });
+                        if (m.linkIcons) fail(`${l}; the links hold ${m.linkIcons} icons`);
+                        const want = { '/connect/': ['/connect'], '/about/': ['/about'] }[path] ?? [];
+                        if (m.current.join() !== want.join()) fail(`${l}; aria-current="page" is on [${m.current.join(', ')}], not [${want.join(', ')}]`);
                         if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
                         if (lang === 'es') {
                             const before = await page.evaluate(() => document.documentElement.classList.contains('dark'));

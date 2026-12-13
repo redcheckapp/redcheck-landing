@@ -1,19 +1,24 @@
 ---
 // The navbar. Below 1024px the bar is the logo and a two line menu button,
 // and the menu opens as a panel under it (spec specs/landing-nav-menu.md);
-// from 1024px up the same group is the bar's right group, as before (specs
-// specs/landing-nav-controls.md and specs/landing-about-page.md). Every element
-// exists once, so the ids the language, theme and session scripts use stay;
-// CSS alone decides where the group sits (.nav-menu in global.css).
-import { LogIn, LayoutDashboard, Plug, BookOpen } from 'lucide-react';
+// from 1024px up the same group fills the bar, the four links after the logo
+// and the controls and both account buttons on the right (spec
+// specs/landing-nav-desktop.md). Every element exists once, so the ids the
+// language, theme and session scripts use stay; CSS alone decides where the
+// group sits (.nav-menu in global.css).
 import { APP_URL } from '../utils/appUrl';
 import NavControls from './NavControls.astro';
 
 const dashboardUrl = `${APP_URL}/dashboard`;
 
-// A row in the menu below 1024px; from 1024px a quiet link with its icon
-const link = 'flex items-center gap-1.5 min-h-14 py-4 border-b border-mesa/12 dark:border-papel/12 text-[20px] font-bold text-mesa dark:text-papel lg:min-h-0 lg:py-2 lg:px-3 lg:border-0 lg:rounded-[4px] lg:text-sm lg:font-medium lg:text-mesa/64 lg:dark:text-papel/64 lg:hover:text-mesa lg:dark:hover:text-papel lg:hover:bg-mesa/4 lg:dark:hover:bg-papel/8 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
-const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px] font-bold text-[16px] whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
+// The link to the page being shown carries aria-current
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const current = (href: string) => (path === href ? 'page' : undefined);
+
+// A row in the menu below 1024px; from 1024px a quiet text link, full ink
+// on hover and on the current page
+const link = 'flex items-center min-h-14 py-4 border-b border-mesa/12 dark:border-papel/12 text-[20px] font-bold text-mesa dark:text-papel lg:min-h-0 lg:py-2 lg:px-2 xl:px-3 lg:border-0 lg:rounded-[4px] lg:text-[14px] xl:text-[15px] lg:font-medium lg:text-mesa/64 lg:dark:text-papel/64 lg:hover:text-mesa lg:dark:hover:text-papel lg:aria-[current=page]:text-mesa lg:dark:aria-[current=page]:text-papel transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
+const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px] font-bold text-[16px] whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli lg:flex-none lg:h-10 lg:px-4 lg:text-[14px]';
 ---
 
 <div id="smart-navbar-container" class="fixed top-0 inset-x-0 z-50 bg-papel dark:bg-mesa border-b border-mesa/12 dark:border-papel/12 transition-transform duration-300 ease-in-out translate-y-0">
@@ -44,21 +49,10 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
 
         <div id="nav-menu" class="nav-menu band-grain bg-papel dark:bg-mesa">
             <ul class="nav-menu-links">
-                <li class="nav-menu-only nav-menu-item" style="--i: 0"><a href="/#features" class={link}><span data-es="Funciones" data-en="Features">Funciones</span></a></li>
-                <li class="nav-menu-only nav-menu-item" style="--i: 1"><a href="/#how-it-works" class={link}><span data-es="Cómo funciona" data-en="How it works">Cómo funciona</span></a></li>
-                <li class="nav-menu-item" style="--i: 2">
-                    <a href="/connect" class={link}>
-                        <span class="hidden lg:flex" aria-hidden="true"><Plug size={14} /></span>
-                        <span data-es="Conecta tu IA" data-en="Connect your AI">Conecta tu IA</span>
-                    </a>
-                </li>
-                <!-- Before "Conecta tu IA" in the bar from 1024px, as before -->
-                <li class="lg:-order-1 nav-menu-item" style="--i: 3">
-                    <a href="/about" class={link}>
-                        <span class="hidden lg:flex" aria-hidden="true"><BookOpen size={14} /></span>
-                        <span data-es="Sobre RedCheck" data-en="About">Sobre RedCheck</span>
-                    </a>
-                </li>
+                <li class="nav-menu-item" style="--i: 0"><a href="/#features" class={link}><span data-es="Funciones" data-en="Features">Funciones</span></a></li>
+                <li class="nav-menu-item" style="--i: 1"><a href="/#how-it-works" class={link}><span data-es="Cómo funciona" data-en="How it works">Cómo funciona</span></a></li>
+                <li class="nav-menu-item" style="--i: 2"><a href="/connect" class={link} aria-current={current('/connect')}><span data-es="Conecta tu IA" data-en="Connect your AI">Conecta tu IA</span></a></li>
+                <li class="nav-menu-item" style="--i: 3"><a href="/about" class={link} aria-current={current('/about')}><span data-es="Sobre RedCheck" data-en="About">Sobre RedCheck</span></a></li>
             </ul>
 
             <div class="nav-menu-controls nav-menu-item" style="--i: 4">
@@ -66,20 +60,16 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
             </div>
 
             <div class="nav-menu-account nav-menu-item" style="--i: 5">
-                <!-- Log in, or the dashboard with a session: bordered in the
-                     menu, solid in the bar from 1024px -->
+                <!-- Log in, or the dashboard with a session; bordered, beside
+                     the solid "Crear cuenta", in the menu and in the bar -->
                 <a
                     id="smart-auth-btn"
                     href={`${APP_URL}/login`}
-                    class={`${button} border border-mesa/12 dark:border-papel/12 text-mesa dark:text-papel lg:flex-none lg:h-auto lg:py-2 lg:px-4 lg:text-sm lg:border-transparent lg:dark:border-transparent lg:bg-mesa lg:text-papel lg:dark:bg-papel lg:dark:text-mesa`}
+                    class={`${button} border border-mesa/12 dark:border-papel/12 text-mesa dark:text-papel`}
                 >
-                    <span class="hidden lg:flex" aria-hidden="true">
-                        <span id="auth-icon-login" class="block"><LogIn size={14} /></span>
-                        <span id="auth-icon-dash" class="hidden"><LayoutDashboard size={14} /></span>
-                    </span>
                     <span id="smart-auth-text" data-es="Iniciar sesión" data-en="Log in">Iniciar sesión</span>
                 </a>
-                <a href={`${APP_URL}/register`} class={`nav-menu-only ${button} bg-mesa text-papel dark:bg-papel dark:text-mesa`}>
+                <a href={`${APP_URL}/register`} class={`${button} bg-mesa text-papel dark:bg-papel dark:text-mesa`}>
                     <span data-es="Crear cuenta" data-en="Create account">Crear cuenta</span>
                 </a>
             </div>
@@ -93,8 +83,6 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
         // 1. Session: the login becomes the dashboard link
         const authBtn = document.getElementById('smart-auth-btn');
         const authText = document.getElementById('smart-auth-text');
-        const iconLogin = document.getElementById('auth-icon-login');
-        const iconDash = document.getElementById('auth-icon-dash');
 
         const isSessionActive = document.cookie.includes('redcheck_session=active');
         const lang = document.documentElement.lang || 'es';
@@ -104,11 +92,6 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
             authText.setAttribute('data-es', 'Ir a mi panel');
             authText.setAttribute('data-en', 'Go to dashboard');
             authText.textContent = lang === 'en' ? 'Go to dashboard' : 'Ir a mi panel';
-
-            iconLogin.classList.add('hidden');
-            iconLogin.classList.remove('block');
-            iconDash.classList.remove('hidden');
-            iconDash.classList.add('block');
         }
 
         // 2. The menu below 1024px (spec specs/landing-nav-menu.md)
