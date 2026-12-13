@@ -10,15 +10,22 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:copy": "node scripts/check-copy.mjs",
+    "check:design": "node scripts/check-design.mjs all",
+    "check:hero-fit": "node scripts/check-hero-fit.mjs",
+    "check:features-autoplay": "node scripts/check-features-autoplay.mjs",
+    "check:connect-chat": "node scripts/check-connect-chat.mjs",
+    "check:connect-picker": "node scripts/check-connect-picker.mjs",
+    "check:hiw-draw": "node scripts/check-hiw-draw.mjs",
+    "check:hero-phone": "node scripts/check-hero-phone.mjs",
+    "check:navbar": "node scripts/check-navbar.mjs",
+    "check:story": "node scripts/check-story.mjs",
+    "check:prefs": "node scripts/check-prefs.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.4",
     "@astrojs/sitemap": "^3.7.3",
     "@tailwindcss/vite": "^4.3.3",
-    "@tsparticles/engine": "^4.3.2",
-    "@tsparticles/react": "^4.3.2",
-    "@tsparticles/slim": "^4.3.2",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "astro": "^7.2.4",
@@ -26,5 +33,8 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
   }
 }

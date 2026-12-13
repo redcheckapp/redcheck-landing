@@ -1,242 +1,379 @@
 ---
-import { Sparkles, CalendarDays, Moon, Repeat, MoveHorizontal } from 'lucide-react';
+// Features band (spec specs/landing-sections.md). With the script it shows one
+// feature at a time as a slide; its name with the pen line, its text, its
+// screenshot and the controls (spec specs/landing-features-slides.md). From
+// 1024px up the slide is split, the feature and its text on the left and the
+// picture on the right; there is no counter, and phones have no "Anterior"
+// and "Siguiente", since they swipe (spec specs/landing-features-split.md).
+// Without the script the four features stack, each with its title. The
+// layout rules (.features-*, .is-slides) live in
+// global.css, and the script is inline, since the dev server can keep
+// serving a component's old <style> or <script> after it changes.
+//
+// Every screenshot sits in the same frame (the tint in light mode, carpeta in dark, about 4 to 3) at most at its
+// own pixel size, so none is enlarged or cut. Each exists per language (and
+// per theme, except the night mode animation), all in the DOM at once; the
+// global style below hides the other language, dark: hides the other theme,
+// and loading="lazy" keeps the hidden ones from loading until shown.
+//
+// Feature 3 is the day history; until its screenshots are added as
+// public/images/history-{es,en}-{light,dark}.{png,webp}, it keeps the night
+// mode animation.
+//
+// The first slide is connecting your AI (spec specs/landing-connect-feature.md):
+// its picture is the looping mock chat (ConnectChat.astro), it carries a link
+// to /connect, and its time is 14s, enough for the whole conversation; the
+// others take 7s. Each slide's time is its pen line's duration (--slide-time).
+import ConnectChat from './ConnectChat.astro';
+
+type Shot = { src: string; webp: string; alt: string };
+type Themed = { light: Shot; dark: Shot };
+type Feature = {
+    id: string; es: string; en: string; textEs: string; textEn: string;
+    width: number; height: number;
+    shots: { es: Shot | Themed; en: Shot | Themed };
+};
+type ChatFeature = {
+    id: string; es: string; en: string; textEs: string; textEn: string;
+    chat: true; seconds: number;
+    link: { href: string; es: string; en: string };
+};
+
+const connect: ChatFeature = {
+    id: 'connect', es: 'Tu agenda, desde tu IA', en: 'Your planner, from your AI',
+    textEs: 'Conecta RedCheck con Claude, ChatGPT o Gemini y pídeles lo que harías tú: "¿qué tengo hoy?", "apúntame estas cinco tareas", "organízame la semana".',
+    textEn: `Connect RedCheck to Claude, ChatGPT or Gemini and ask for what you'd do yourself: "what's on today?", "add these five tasks", "plan my week".`,
+    chat: true, seconds: 14,
+    link: { href: '/connect', es: 'Cómo conectarlo', en: 'How to connect it' },
+};
+
+const themed = (name: string, lang: 'es' | 'en', v: string, altLight: string, altDark: string): Themed => ({
+    light: { src: `/images/${name}-${lang}-light.png${v}`, webp: `/images/${name}-${lang}-light.webp${v}`, alt: altLight },
+    dark: { src: `/images/${name}-${lang}-dark.png${v}`, webp: `/images/${name}-${lang}-dark.webp${v}`, alt: altDark },
+});
+
+const features: Feature[] = [
+    {
+        id: 'smartcheck', es: 'SmartCheck AI', en: 'SmartCheck AI',
+        textEs: 'El motor inteligente evalúa tus fechas de entrega y carga de trabajo para clasificar el riesgo en Alto, Medio o Bajo. No pienses qué hacer, deja que el asistente te guíe con un plan diario razonado.',
+        textEn: "The intelligent engine evaluates your deadlines and workload to classify the risk as High, Medium, or Low. Don't think about what to do, let the assistant guide you with a reasoned daily plan.",
+        width: 1341, height: 923,
+        shots: {
+            es: themed('f1', 'es', '?v=2', 'Plan diario de SmartCheck AI, tema claro', 'Plan diario de SmartCheck AI, tema oscuro'),
+            en: themed('f1', 'en', '?v=2', 'SmartCheck AI daily plan, light theme', 'SmartCheck AI daily plan, dark theme'),
+        },
+    },
+    {
+        id: 'progress', es: 'Progreso visual constante', en: 'Constant visual progress',
+        textEs: 'Mantén la motivación en todo lo alto. El mapa de calor interactivo te muestra tu constancia diaria de un solo vistazo. Visualiza tus rachas y equilibra tu esfuerzo entre asignaturas.',
+        textEn: 'Keep your motivation high. The interactive heatmap shows your daily consistency at a single glance. Visualize your streaks and balance your effort across subjects.',
+        width: 1076, height: 672,
+        shots: {
+            es: themed('f2', 'es', '?v=2', 'Mapa de calor del progreso, tema claro', 'Mapa de calor del progreso, tema oscuro'),
+            en: themed('f2', 'en', '?v=2', 'Progress heatmap, light theme', 'Progress heatmap, dark theme'),
+        },
+    },
+    {
+        id: 'history', es: 'Vuelve a cualquier día', en: 'Go back to any day',
+        textEs: 'Abre un día pasado y mira qué tenías, qué hiciste y qué quedó pendiente.',
+        textEn: 'Open a past day and see what you had, what you did and what was left.',
+        width: 800, height: 388,
+        shots: {
+            es: { src: '/images/f3-es.gif?v=3', webp: '/images/f3-es.webp?v=3', alt: 'La app pasando del tema claro al oscuro' },
+            en: { src: '/images/f3-en.gif?v=3', webp: '/images/f3-en.webp?v=3', alt: 'The app switching from light to dark theme' },
+        },
+    },
+    {
+        id: 'routines', es: 'Rutinas recurrentes', en: 'Recurring routines',
+        textEs: 'Automatiza tu flujo de trabajo. Configura patrones de repetición personalizados (diarios, semanales o mensuales) y deja que RedCheck instancie tus tareas automáticamente para que no olvides nada.',
+        textEn: 'Automate your workflow. Set up custom repetition patterns (daily, weekly, or monthly) and let RedCheck automatically instantiate your tasks so you never forget a thing.',
+        width: 503, height: 357,
+        shots: {
+            es: themed('f4', 'es', '', 'Rutinas recurrentes, tema claro', 'Rutinas recurrentes, tema oscuro'),
+            en: themed('f4', 'en', '', 'Recurring routines, light theme', 'Recurring routines, dark theme'),
+        },
+    },
+];
+
+const slides: (ChatFeature | Feature)[] = [connect, ...features];
+const isChat = (f: ChatFeature | Feature): f is ChatFeature => 'chat' in f;
+const isThemed = (s: Shot | Themed): s is Themed => 'light' in s;
+const img = 'block max-w-full max-h-full w-auto h-auto';
 ---
-<section id="features" class="py-24 relative z-10 bg-transparent transition-colors duration-300">
-    
-    <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent opacity-80 dark:opacity-30 transition-opacity duration-300"></div>
+<section id="features" class="band-grain bg-papel dark:bg-mesa border-t border-mesa/12 dark:border-papel/12">
+    <!-- The shared band spacing (spec specs/landing-band-spacing.md), first
+         set here (spec specs/landing-features-spacing.md) -->
+    <div class="max-w-6xl mx-auto px-6 band-y">
+        <h2
+            class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
+            data-es="Funciones pensadas para ti."
+            data-en="Features built for you."
+        >Funciones pensadas para ti.</h2>
+        <p
+            class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch] text-mesa/64 dark:text-papel/64"
+            data-es="Cada herramienta de RedCheck está pensada para quitarte trabajo de encima, no para dártelo."
+            data-en="Every RedCheck tool is designed to take work off your plate, not add to it."
+        >Cada herramienta de RedCheck está pensada para quitarte trabajo de encima, no para dártelo.</p>
 
-    <div class="max-w-4xl mx-auto px-6 text-center mb-16">
-        <h2 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-4">
-            <span data-es="Funciones pensadas para" data-en="Features built for">Funciones pensadas para</span> <span class="text-[#cc2229]" data-es="ti." data-en="you.">ti.</span>
-        </h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400 font-medium max-w-2xl mx-auto" data-es="Cada herramienta de RedCheck está pensada para quitarte trabajo de encima, no para dártelo." data-en="Every RedCheck tool is designed to take work off your plate, not add to it.">
-            Cada herramienta de RedCheck está pensada para quitarte trabajo de encima, no para dártelo.
-        </p>
-    </div>
+        <div id="features-index" class="features-layout mt-10 md:mt-12">
 
-    <div id="features-carousel" class="max-w-6xl mx-auto px-6 flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-pl-6 pb-4 features-scrollbar-hide md:block md:space-y-32 md:gap-0 md:overflow-visible md:snap-none md:scroll-pl-0 md:pb-0">
+            <div id="features-slides" class="features-panels">
+                {slides.map((f) => (
+                    <article id={`feature-${f.id}`} class="feature-panel flex flex-col" style={isChat(f) ? `--slide-time: ${f.seconds}s;` : undefined}>
+                        <h3 class="feature-title text-[22px] md:text-[28px] font-extrabold leading-[1.2]" data-es={f.es} data-en={f.en}>{f.es}</h3>
+                        <!-- The time left before the next slide (only as slides) -->
+                        <svg class="feature-pen" viewBox="0 0 140 10" fill="none" aria-hidden="true">
+                            <path d="M2 6.5 C 35 3.5, 85 8, 138 4" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                        <p class="feature-text mt-3 md:mt-4 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
 
-        <!-- ========================================== -->
-        <!-- FEATURE 1: SmartCheck AI                   -->
-        <!-- ========================================== -->
-        <div class="w-[85%] shrink-0 snap-start md:w-auto bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl p-6 md:bg-transparent md:dark:bg-transparent md:border-0 md:shadow-none md:p-0 md:rounded-none flex flex-col md:flex-row items-center gap-6 md:gap-12">
-            <div class="flex-1 flex flex-col items-center text-center md:items-start md:text-left space-y-4 md:space-y-6">
-                <div class="w-12 h-12 rounded-xl bg-[#cc2229]/10 flex items-center justify-center text-[#cc2229]">
-                    <Sparkles size={24} />
-                </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight" data-es="SmartCheck AI" data-en="SmartCheck AI">SmartCheck AI</h3>
-                <p class="text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed" data-es="El motor inteligente evalúa tus fechas de entrega y carga de trabajo para clasificar el riesgo en Alto, Medio o Bajo. No pienses qué hacer, deja que el asistente te guíe con un plan diario razonado." data-en="The intelligent engine evaluates your deadlines and workload to classify the risk as High, Medium, or Low. Don't think about what to do, let the assistant guide you with a reasoned daily plan.">
-                    El motor inteligente evalúa tus fechas de entrega y carga de trabajo para clasificar el riesgo en Alto, Medio o Bajo. No pienses qué hacer, deja que el asistente te guíe con un plan diario razonado.
-                </p>
+                        {isChat(f) ? (
+                            <>
+                                <a href={f.link.href} class="feature-link-connect self-start mt-3 font-bold underline underline-offset-4 decoration-mesa/30 dark:decoration-papel/30 hover:decoration-current transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-boli"><span data-es={f.link.es} data-en={f.link.en}>{f.link.es}</span></a>
+                                <div class="feature-frame feature-frame-chat band-grain mt-6 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
+                                    <ConnectChat />
+                                </div>
+                            </>
+                        ) : (
+                        <div class="feature-frame band-grain mt-6 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
+                            {(['es', 'en'] as const).map((lang) => {
+                                const shot = f.shots[lang];
+                                return (
+                                    <div class={`lang-${lang}-wrapper feature-shot`}>
+                                        {isThemed(shot) ? (
+                                            <>
+                                                <picture class="feature-picture flex dark:hidden">
+                                                    <source srcset={shot.light.webp} type="image/webp" />
+                                                    <img src={shot.light.src} alt={shot.light.alt} width={f.width} height={f.height} loading="lazy" decoding="async" class={img} />
+                                                </picture>
+                                                <picture class="feature-picture hidden dark:flex">
+                                                    <source srcset={shot.dark.webp} type="image/webp" />
+                                                    <img src={shot.dark.src} alt={shot.dark.alt} width={f.width} height={f.height} loading="lazy" decoding="async" class={img} />
+                                                </picture>
+                                            </>
+                                        ) : (
+                                            <picture class="feature-picture flex">
+                                                <source srcset={shot.webp} type="image/webp" />
+                                                <img src={shot.src} alt={shot.alt} width={f.width} height={f.height} loading="lazy" decoding="async" class={img} />
+                                            </picture>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        )}
+                    </article>
+                ))}
             </div>
 
-            <div class="w-full md:flex-1 rounded-2xl overflow-hidden md:bg-white md:dark:bg-[#0b1120] md:border md:border-gray-200 md:dark:border-gray-800 md:shadow-xl">
-                
-                <!-- Contenedor ESPAÑOL -->
-                <div class="lang-es-wrapper w-full h-full">
-                    <!-- Claro -->
-                    <picture class="block dark:hidden">
-                        <source srcset="/images/f1-es-light.webp?v=2" type="image/webp"/>
-                        <img src="/images/f1-es-light.png?v=2" alt="SmartCheck AI Claro" width="1341" height="923" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                    <!-- Oscuro -->
-                    <picture class="hidden dark:block">
-                        <source srcset="/images/f1-es-dark.webp?v=2" type="image/webp"/>
-                        <img src="/images/f1-es-dark.png?v=2" alt="SmartCheck AI Oscuro" width="1341" height="923" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
+            <!-- Only as slides; no counter (spec specs/landing-features-split.md),
+                 and the links only from 768px up, since phones swipe -->
+            <div class="features-controls">
+                <div class="features-links">
+                    <button type="button" class="features-link features-prev" aria-controls="features-slides" data-es="Anterior" data-en="Previous">Anterior</button>
+                    <button type="button" class="features-link features-next" aria-controls="features-slides" data-es="Siguiente" data-en="Next">Siguiente</button>
                 </div>
-
-                <!-- Contenedor INGLÉS -->
-                <div class="lang-en-wrapper w-full h-full">
-                    <!-- Claro -->
-                    <picture class="block dark:hidden">
-                        <source srcset="/images/f1-en-light.webp?v=2" type="image/webp"/>
-                        <img src="/images/f1-en-light.png?v=2" alt="SmartCheck AI Light" width="1341" height="923" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                    <!-- Oscuro -->
-                    <picture class="hidden dark:block">
-                        <source srcset="/images/f1-en-dark.webp?v=2" type="image/webp"/>
-                        <img src="/images/f1-en-dark.png?v=2" alt="SmartCheck AI Dark" width="1341" height="923" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                </div>
-
-            </div>
-        </div>
-        
-        <!-- ========================================== -->
-        <!-- FEATURE 2: Progreso Visual Constante       -->
-        <!-- ========================================== -->
-        <div class="w-[85%] shrink-0 snap-start md:w-auto bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl p-6 md:bg-transparent md:dark:bg-transparent md:border-0 md:shadow-none md:p-0 md:rounded-none flex flex-col md:flex-row-reverse items-center gap-6 md:gap-12">
-            <div class="flex-1 flex flex-col items-center text-center md:items-start md:text-left space-y-4 md:space-y-6">
-                <div class="w-12 h-12 rounded-xl bg-[#00b87c]/10 flex items-center justify-center text-[#00b87c]">
-                    <CalendarDays size={24} />
-                </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight" data-es="Progreso Visual Constante" data-en="Constant Visual Progress">Progreso Visual Constante</h3>
-                <p class="text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed" data-es="Mantén la motivación en todo lo alto. El mapa de calor interactivo te muestra tu constancia diaria de un solo vistazo. Visualiza tus rachas y equilibra tu esfuerzo entre asignaturas." data-en="Keep your motivation high. The interactive heatmap shows your daily consistency at a single glance. Visualize your streaks and balance your effort across subjects.">
-                    Mantén la motivación en todo lo alto. El mapa de calor interactivo te muestra tu constancia diaria de un solo vistazo. Visualiza tus rachas y equilibra tu esfuerzo entre asignaturas.
-                </p>
-            </div>
-
-            <div class="w-full md:flex-1 rounded-2xl overflow-hidden md:bg-white md:dark:bg-[#0b1120] md:border md:border-gray-200 md:dark:border-gray-800 md:shadow-xl">
-                
-                <!-- Contenedor ESPAÑOL -->
-                <div class="lang-es-wrapper w-full h-full">
-                    <!-- Claro -->
-                    <picture class="block dark:hidden">
-                        <source srcset="/images/f2-es-light.webp?v=2" type="image/webp"/>
-                        <img src="/images/f2-es-light.png?v=2" alt="Progreso Claro" width="1076" height="672" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                    <!-- Oscuro -->
-                    <picture class="hidden dark:block">
-                        <source srcset="/images/f2-es-dark.webp?v=2" type="image/webp"/>
-                        <img src="/images/f2-es-dark.png?v=2" alt="Progreso Oscuro" width="1076" height="672" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                </div>
-
-                <!-- Contenedor INGLÉS -->
-                <div class="lang-en-wrapper w-full h-full">
-                    <!-- Claro -->
-                    <picture class="block dark:hidden">
-                        <source srcset="/images/f2-en-light.webp?v=2" type="image/webp"/>
-                        <img src="/images/f2-en-light.png?v=2" alt="Progress Light" width="1076" height="672" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                    <!-- Oscuro -->
-                    <picture class="hidden dark:block">
-                        <source srcset="/images/f2-en-dark.webp?v=2" type="image/webp"/>
-                        <img src="/images/f2-en-dark.png?v=2" alt="Progress Dark" width="1076" height="672" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                </div>
-
             </div>
         </div>
-
-        <!-- ========================================== -->
-        <!-- FEATURE 3: Experiencia sin fricciones      -->
-        <!-- ========================================== -->
-        <div class="w-[85%] shrink-0 snap-start md:w-auto bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl p-6 md:bg-transparent md:dark:bg-transparent md:border-0 md:shadow-none md:p-0 md:rounded-none flex flex-col md:flex-row items-center gap-6 md:gap-12">
-            <div class="flex-1 flex flex-col items-center text-center md:items-start md:text-left space-y-4 md:space-y-6">
-                <div class="w-12 h-12 rounded-xl bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-gray-700 dark:text-gray-300">
-                    <Moon size={24} />
-                </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight" data-es="Experiencia sin fricciones" data-en="Frictionless experience">Experiencia sin fricciones</h3>
-                <p class="text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed" data-es="Una herramienta que no da pereza usar. Disfruta de un modo noche nativo que cuida tu vista, un diseño adaptativo y animaciones fluidas que hacen de la productividad un placer." data-en="A tool that isn't a chore to use. Enjoy a native night mode that protects your eyes, an adaptive design, and fluid animations that make productivity a pleasure.">
-                    Una herramienta que no da pereza usar. Disfruta de un modo noche nativo que cuida tu vista, un diseño adaptativo y animaciones fluidas que hacen de la productividad un placer.
-                </p>
-            </div>
-
-            <div class="w-full md:flex-1 rounded-2xl overflow-hidden md:bg-white md:dark:bg-[#0b1120] md:border md:border-gray-200 md:dark:border-gray-800 md:shadow-xl">
-                
-                <!-- Contenedor ESPAÑOL (Usando GIF dinámico) -->
-                <div class="lang-es-wrapper w-full h-full">
-                    <picture>
-                        <source srcset="/images/f3-es.webp?v=3" type="image/webp"/>
-                        <img src="/images/f3-es.gif?v=3" alt="Transición Modo Noche" width="800" height="388" loading="lazy" decoding="async" class="w-full h-auto block"/>
-                    </picture>
-                </div>
-
-                <!-- Contenedor INGLÉS (Usando GIF dinámico) -->
-                <div class="lang-en-wrapper w-full h-full">
-                    <picture>
-                        <source srcset="/images/f3-en.webp?v=3" type="image/webp"/>
-                        <img src="/images/f3-en.gif?v=3" alt="Dark Mode Transition" width="800" height="388" loading="lazy" decoding="async" class="w-full h-auto block"/>
-                    </picture>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- FEATURE 4: Rutinas Recurrentes             -->
-        <!-- ========================================== -->
-        <div class="w-[85%] shrink-0 snap-start md:w-auto bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl p-6 md:bg-transparent md:dark:bg-transparent md:border-0 md:shadow-none md:p-0 md:rounded-none flex flex-col md:flex-row-reverse items-center gap-6 md:gap-12">
-            <div class="flex-1 flex flex-col items-center text-center md:items-start md:text-left space-y-4 md:space-y-6">
-                <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
-                    <Repeat size={24} />
-                </div>
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight" data-es="Rutinas Recurrentes" data-en="Recurring Routines">Rutinas Recurrentes</h3>
-                <p class="text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed" data-es="Automatiza tu flujo de trabajo. Configura patrones de repetición personalizados (diarios, semanales o mensuales) y deja que RedCheck instancie tus tareas automáticamente para que no olvides nada." data-en="Automate your workflow. Set up custom repetition patterns (daily, weekly, or monthly) and let RedCheck automatically instantiate your tasks so you never forget a thing.">
-                    Automatiza tu flujo de trabajo. Configura patrones de repetición personalizados (diarios, semanales o mensuales) y deja que RedCheck instancie tus tareas automáticamente para que no olvides nada.
-                </p>
-            </div>
-
-            <div class="w-full md:flex-1 rounded-2xl overflow-hidden md:bg-white md:dark:bg-[#0b1120] md:border md:border-gray-200 md:dark:border-gray-800 md:shadow-xl">
-                
-                <!-- Contenedor ESPAÑOL -->
-                <div class="lang-es-wrapper w-full h-full">
-                    <!-- Claro -->
-                    <picture class="block dark:hidden">
-                        <source srcset="/images/f4-es-light.webp" type="image/webp"/>
-                        <img src="/images/f4-es-light.png" alt="Rutinas Recurrentes Claro" width="503" height="357" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                    <!-- Oscuro -->
-                    <picture class="hidden dark:block">
-                        <source srcset="/images/f4-es-dark.webp" type="image/webp"/>
-                        <img src="/images/f4-es-dark.png" alt="Rutinas Recurrentes Oscuro" width="503" height="357" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                </div>
-
-                <!-- Contenedor INGLÉS -->
-                <div class="lang-en-wrapper w-full h-full">
-                    <!-- Claro -->
-                    <picture class="block dark:hidden">
-                        <source srcset="/images/f4-en-light.webp" type="image/webp"/>
-                        <img src="/images/f4-en-light.png" alt="Recurring Routines Light" width="503" height="357" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                    <!-- Oscuro -->
-                    <picture class="hidden dark:block">
-                        <source srcset="/images/f4-en-dark.webp" type="image/webp"/>
-                        <img src="/images/f4-en-dark.png" alt="Recurring Routines Dark" width="503" height="357" loading="lazy" decoding="async" class="w-full h-auto"/>
-                    </picture>
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Pista de swipe (solo móvil) -->
-    <div class="flex md:hidden items-center justify-center gap-2 mt-2 text-xs font-semibold text-gray-400 dark:text-gray-500">
-        <MoveHorizontal size={14} class="features-swipe-icon" />
-        <span data-es="Desliza para ver todas las características" data-en="Swipe to see all the features">Desliza para ver todas las características</span>
     </div>
 </section>
 
-<!-- LA MAGIA MULTI-IDIOMA EN CSS PURO -->
+<!-- Only the page's language shows its screenshots -->
 <style is:global>
-    /* Cuando el idioma es español, ocultamos el bloque de imágenes en inglés */
     html[lang="es"] .lang-en-wrapper {
         display: none !important;
     }
-
-    /* Cuando el idioma es inglés, ocultamos el bloque de imágenes en español */
     html[lang="en"] .lang-es-wrapper {
         display: none !important;
     }
 </style>
 
-<style>
-    /* Oculta la barra de scroll nativa del carrusel de features en móvil
-       (el swipe con el dedo sigue funcionando igual, solo se oculta el indicador visual) */
-    #features-carousel.features-scrollbar-hide {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-    #features-carousel.features-scrollbar-hide::-webkit-scrollbar {
-        display: none;
-    }
+<!-- Turns the stack into slides (spec specs/landing-features-slides.md). The
+     timer is the shown slide's pen line, a CSS animation in global.css of
+     the slide's --slide-time (7s, or the connect slide's 14s):
+     when it ends the next slide comes in, and pausing is animation-play-state.
+     Anterior, Siguiente, a swipe, a drag or the arrow keys change it by hand,
+     and the timer starts again on the new slide. The pointer over the frame
+     and keyboard focus pause it; a tap or click on the frame holds it until
+     the next one. Under reduced motion it never plays and changes are instant. -->
+<script is:inline>
+    (function () {
+        var root = document.getElementById('features-index');
+        if (!root) return;
+        var slidesBox = document.getElementById('features-slides');
+        var panels = Array.prototype.slice.call(root.querySelectorAll('.feature-panel'));
+        var n = panels.length;
+        var current = 0;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'es'; };
 
-    /* Pequeño balanceo horizontal en el icono de la pista de swipe */
-    @keyframes featuresSwipeNudge {
-        0%, 100% { transform: translateX(-3px); opacity: 0.6; }
-        50% { transform: translateX(3px); opacity: 1; }
-    }
-    .features-swipe-icon {
-        animation: featuresSwipeNudge 1.6s ease-in-out infinite;
-    }
+        // The slides' accessible labels ("1 de 5") in the page's language;
+        // there is no visible counter (spec specs/landing-features-split.md)
+        var labelOf = function (i) {
+            return { es: (i + 1) + ' de ' + n, en: (i + 1) + ' of ' + n };
+        };
+        var writeLabels = function () {
+            var l = lang();
+            slidesBox.setAttribute('aria-label', l === 'en' ? 'Features' : 'Funciones');
+            panels.forEach(function (panel, i) { panel.setAttribute('aria-label', labelOf(i)[l]); });
+        };
 
-    @media (prefers-reduced-motion: reduce) {
-        .features-swipe-icon {
-            animation: none;
+        slidesBox.setAttribute('role', 'region');
+        slidesBox.setAttribute('aria-roledescription', 'carousel');
+        panels.forEach(function (panel) {
+            panel.setAttribute('role', 'group');
+            panel.setAttribute('aria-roledescription', 'slide');
+        });
+
+        // Fetches a slide's screenshot in the page's language and theme
+        // before its turn, so the frame never shows empty
+        var preload = function (index) {
+            var pics = panels[index].querySelectorAll('.lang-' + lang() + '-wrapper picture');
+            var dark = document.documentElement.classList.contains('dark');
+            var pic = pics.length > 1 ? pics[dark ? 1 : 0] : pics[0];
+            var image = pic && pic.querySelector('img');
+            if (image) image.loading = 'eager';
+        };
+
+        // Tells the slides' contents which one is shown (the chat restarts
+        // with its slide and stops when another comes in)
+        var announce = function () {
+            window.dispatchEvent(new CustomEvent('feature-shown', { detail: { id: panels[current].id } }));
+        };
+
+        var leaveTimer = null;
+        var ANIMS = ['slide-in-right', 'slide-in-left', 'slide-out-left', 'slide-out-right', 'is-leaving'];
+        var clear = function (panel) {
+            ANIMS.forEach(function (c) { panel.classList.remove(c); });
+        };
+
+        // Shows slide index; dir 1 comes in from the right, -1 from the left
+        var show = function (index, dir) {
+            index = (index + n) % n;
+            if (index === current) return;
+            var old = panels[current];
+            var next = panels[index];
+            panels.forEach(clear);
+            old.removeAttribute('data-selected');
+            old.inert = true;
+            next.setAttribute('data-selected', '');
+            next.inert = false;
+            if (!reduce) {
+                old.classList.add('is-leaving', dir > 0 ? 'slide-out-left' : 'slide-out-right');
+                next.classList.add(dir > 0 ? 'slide-in-right' : 'slide-in-left');
+                // The movement takes 400ms; never leave the old slide behind,
+                // even if its animationend does not come
+                clearTimeout(leaveTimer);
+                leaveTimer = setTimeout(function () {
+                    panels.forEach(function (p) { if (!p.hasAttribute('data-selected')) clear(p); });
+                }, 450);
+            }
+            current = index;
+            announce();
+            writeLabels();
+            preload((index + 1) % n);
+            preload((index - 1 + n) % n);
+        };
+
+        panels.forEach(function (panel, i) {
+            panel.addEventListener('animationend', function (e) {
+                // Only the slide's own movement; the pen line's end bubbles too
+                if (e.target === panel) clear(panel);
+            });
+            panel.querySelector('.feature-pen path').addEventListener('animationend', function () {
+                if (i === current) show(current + 1, 1);
+            });
+        });
+
+        root.querySelector('.features-prev').addEventListener('click', function () { show(current - 1, -1); });
+        root.querySelector('.features-next').addEventListener('click', function () { show(current + 1, 1); });
+        root.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1, 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1, -1); }
+        });
+
+        // What pauses it
+        var reasons = { view: true, hover: false, focus: false, hidden: document.hidden, held: false };
+        var update = function () {
+            var paused = reasons.view || reasons.hover || reasons.focus || reasons.hidden || reasons.held;
+            root.classList.toggle('is-paused', paused);
+        };
+
+        // The frame: hover pauses (a finger down counts, since a touch
+        // pointer leaves on lift), a tap or click holds, a swipe or drag passes
+        var start = null;
+        panels.forEach(function (panel) {
+            var frame = panel.querySelector('.feature-frame');
+            frame.addEventListener('pointerenter', function () { reasons.hover = true; update(); });
+            frame.addEventListener('pointerleave', function () { reasons.hover = false; update(); });
+            frame.addEventListener('pointerdown', function (e) {
+                if (e.button !== 0) return;
+                start = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, id: e.pointerId };
+                try { frame.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+            });
+            frame.addEventListener('pointermove', function (e) {
+                if (!start || e.pointerId !== start.id) return;
+                start.lastX = e.clientX;
+                start.lastY = e.clientY;
+            });
+            // Decides on release, or when the browser takes the pointer over
+            // (a cancel, or losing the capture), from the last known position
+            var finish = function (x, y, canTap) {
+                if (!start) return;
+                var dx = x - start.x;
+                var dy = y - start.y;
+                start = null;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    show(dx < 0 ? current + 1 : current - 1, dx < 0 ? 1 : -1);
+                } else if (canTap && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+                    reasons.held = !reasons.held;
+                    update();
+                }
+            };
+            frame.addEventListener('pointerup', function (e) {
+                if (start && e.pointerId === start.id) finish(e.clientX, e.clientY, true);
+            });
+            frame.addEventListener('pointercancel', function (e) {
+                if (start && e.pointerId === start.id) finish(start.lastX, start.lastY, false);
+            });
+            frame.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        });
+
+        // Keyboard focus pauses it; a mouse click on a link does not
+        root.addEventListener('focusin', function (e) {
+            reasons.focus = e.target.matches(':focus-visible');
+            update();
+        });
+        root.addEventListener('focusout', function (e) {
+            if (!root.contains(e.relatedTarget)) { reasons.focus = false; update(); }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            reasons.hidden = document.hidden;
+            update();
+        });
+        window.addEventListener('language-change', writeLabels);
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                reasons.view = entries[0].intersectionRatio < 0.5;
+                update();
+            }, { threshold: 0.5 }).observe(slidesBox);
+        } else {
+            reasons.view = false;
         }
-    }
-</style>
+
+        panels.forEach(function (panel, i) {
+            panel.toggleAttribute('data-selected', i === 0);
+            panel.inert = i !== 0;
+        });
+        writeLabels();
+        root.classList.add('is-slides');
+        if (!reduce) {
+            root.classList.add('is-playing');
+            preload(1);
+        }
+        update();
+        announce();
+    })();
+</script>

@@ -1,47 +1,78 @@
 ---
-import { LogIn, LayoutDashboard, Plug } from 'lucide-react';
+// The navbar. Below 1024px the bar is the logo and a two line menu button,
+// and the menu opens as a panel under it (spec specs/landing-nav-menu.md);
+// from 1024px up the same group fills the bar, the four links after the logo
+// and the controls and both account buttons on the right (spec
+// specs/landing-nav-desktop.md). Every element exists once, so the ids the
+// language, theme and session scripts use stay; CSS alone decides where the
+// group sits (.nav-menu in global.css).
+import { APP_URL } from '../utils/appUrl';
+import NavControls from './NavControls.astro';
 
-// The web app's base URL, used by both states of the auth button.
-const APP_URL = 'https://my.redcheckapp.com';
 const dashboardUrl = `${APP_URL}/dashboard`;
+
+// The link to the page being shown carries aria-current
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const current = (href: string) => (path === href ? 'page' : undefined);
+
+// A row in the menu below 1024px; from 1024px a quiet text link, full ink
+// on hover and on the current page
+const link = 'flex items-center min-h-14 py-4 border-b border-mesa/12 dark:border-papel/12 text-[20px] font-bold text-mesa dark:text-papel lg:min-h-0 lg:py-2 lg:px-2 xl:px-3 lg:border-0 lg:rounded-[4px] lg:text-[14px] xl:text-[15px] lg:font-medium lg:text-mesa/64 lg:dark:text-papel/64 lg:hover:text-mesa lg:dark:hover:text-papel lg:aria-[current=page]:text-mesa lg:dark:aria-[current=page]:text-papel transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
+const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px] font-bold text-[16px] whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli lg:flex-none lg:h-10 lg:px-4 lg:text-[14px]';
 ---
 
-<!-- Añadimos un ID y clases de transición (transition-transform duration-300 translate-y-0) -->
-<div id="smart-navbar-container" class="fixed top-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-transform duration-300 ease-in-out translate-y-0">
-    
-    <nav class="pointer-events-auto h-14 sm:h-16 w-full max-w-5xl bg-white/70 dark:bg-[#0b1120]/70 backdrop-blur-lg border border-gray-200/80 dark:border-gray-700/80 rounded-2xl flex items-center justify-between px-3 sm:px-4 shadow-xl">
+<div id="smart-navbar-container" class="fixed top-0 inset-x-0 z-50 bg-papel dark:bg-mesa border-b border-mesa/12 dark:border-papel/12 transition-transform duration-300 ease-in-out translate-y-0">
 
-        <!-- Logo: "/" rather than "#", so it also leads home from /connect -->
-        <a href="/" class="flex items-center gap-2 sm:gap-3 transition-opacity hover:opacity-90 min-w-0">
-            <div class="bg-[#cc2229] w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shadow-sm flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white sm:w-5 sm:h-5">
+    <nav class="h-14 sm:h-16 w-full max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6">
+
+        <!-- Logo: "/" rather than "#", so it also leads home from the other pages -->
+        <a href="/" aria-label="RedCheck" class="nav-logo flex items-center gap-2 sm:gap-3 transition-opacity hover:opacity-90 min-w-0">
+            <div class="bg-boli w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="text-white sm:w-5 sm:h-5" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
             </div>
-            <span class="text-base sm:text-xl font-black text-gray-900 dark:text-white tracking-tight whitespace-nowrap">REDCHECK</span>
+            <span class="nav-wordmark text-base sm:text-xl font-extrabold text-mesa dark:text-papel tracking-tight whitespace-nowrap">REDCHECK</span>
         </a>
 
-        <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-        <a
-            href="/connect"
-            class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-xl text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-gray-800/80 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap"
+        <!-- Two lines, an X while open; only below 1024px -->
+        <button
+            id="nav-menu-button"
+            type="button"
+            class="nav-menu-button lg:hidden flex items-center justify-center w-10 h-10 -mr-2 rounded-[4px] text-mesa dark:text-papel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
+            aria-expanded="false"
+            aria-controls="nav-menu"
+            aria-label="Menú / Menu"
         >
-            <Plug size={14} />
-            <!-- Icon only on narrow phones: the logo and the login button need the room -->
-            <span class="hidden sm:inline" data-es="Conecta tu IA" data-en="Connect your AI">Conecta tu IA</span>
-            <span class="sr-only sm:hidden">Conecta tu IA / Connect your AI</span>
-        </a>
+            <span class="nav-menu-lines" aria-hidden="true"><span></span><span></span></span>
+        </button>
 
-        <!-- Botón Dinámico -->
-        <a
-            id="smart-auth-btn"
-            href={`${APP_URL}/login`}
-            class="flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium text-xs sm:text-sm hover:opacity-90 transition-opacity flex-shrink-0 whitespace-nowrap"
-        >
-            <span id="auth-icon-login" class="block"><LogIn size={14} /></span>
-            <span id="auth-icon-dash" class="hidden"><LayoutDashboard size={14} /></span>
-            <span id="smart-auth-text" data-es="Iniciar Sesión" data-en="Log In">Iniciar Sesión</span>
-        </a>
+        <div id="nav-menu" class="nav-menu band-grain bg-papel dark:bg-mesa">
+            <ul class="nav-menu-links">
+                <li class="nav-menu-item" style="--i: 0"><a href="/#features" class={link}><span data-es="Funciones" data-en="Features">Funciones</span></a></li>
+                <li class="nav-menu-item" style="--i: 1"><a href="/#how-it-works" class={link}><span data-es="Cómo funciona" data-en="How it works">Cómo funciona</span></a></li>
+                <li class="nav-menu-item" style="--i: 2"><a href="/connect" class={link} aria-current={current('/connect')}><span data-es="Conecta tu IA" data-en="Connect your AI">Conecta tu IA</span></a></li>
+                <li class="nav-menu-item" style="--i: 3"><a href="/about" class={link} aria-current={current('/about')}><span data-es="Sobre RedCheck" data-en="About">Sobre RedCheck</span></a></li>
+            </ul>
+
+            <div class="nav-menu-controls nav-menu-item" style="--i: 4">
+                <NavControls />
+            </div>
+
+            <div class="nav-menu-account nav-menu-item" style="--i: 5">
+                <!-- Log in, or the dashboard with a session; bordered, beside
+                     the solid "Crear cuenta", in the menu and in the bar -->
+                <a
+                    id="smart-auth-btn"
+                    href={`${APP_URL}/login`}
+                    class={`${button} border border-mesa/12 dark:border-papel/12 text-mesa dark:text-papel`}
+                >
+                    <span id="smart-auth-text" data-es="Iniciar sesión" data-en="Log in">Iniciar sesión</span>
+                </a>
+                <a href={`${APP_URL}/register`} class={`${button} bg-mesa text-papel dark:bg-papel dark:text-mesa`}>
+                    <span data-es="Crear cuenta" data-en="Create account">Crear cuenta</span>
+                </a>
+            </div>
         </div>
 
     </nav>
@@ -49,56 +80,87 @@ const dashboardUrl = `${APP_URL}/dashboard`;
 
 <script is:inline define:vars={{ dashboardUrl }}>
     document.addEventListener('DOMContentLoaded', () => {
-        // ==========================================
-        // 1. LÓGICA DE SESIÓN (Salto Invisible)
-        // ==========================================
+        // 1. Session: the login becomes the dashboard link
         const authBtn = document.getElementById('smart-auth-btn');
         const authText = document.getElementById('smart-auth-text');
-        const iconLogin = document.getElementById('auth-icon-login');
-        const iconDash = document.getElementById('auth-icon-dash');
 
         const isSessionActive = document.cookie.includes('redcheck_session=active');
         const lang = document.documentElement.lang || 'es';
 
         if (isSessionActive) {
             authBtn.href = dashboardUrl;
-            authText.setAttribute('data-es', 'Ir a mi Panel');
-            authText.setAttribute('data-en', 'Go to Dashboard');
-            authText.textContent = lang === 'en' ? 'Go to Dashboard' : 'Ir a mi Panel';
-            
-            iconLogin.classList.add('hidden');
-            iconLogin.classList.remove('block');
-            iconDash.classList.remove('hidden');
-            iconDash.classList.add('block');
+            authText.setAttribute('data-es', 'Ir a mi panel');
+            authText.setAttribute('data-en', 'Go to dashboard');
+            authText.textContent = lang === 'en' ? 'Go to dashboard' : 'Ir a mi panel';
         }
 
-        // ==========================================
-        // 2. LÓGICA DE AUTO-HIDE AL HACER SCROLL
-        // ==========================================
+        // 2. The menu below 1024px (spec specs/landing-nav-menu.md)
         const navbarContainer = document.getElementById('smart-navbar-container');
+        const menu = document.getElementById('nav-menu');
+        const menuButton = document.getElementById('nav-menu-button');
+        const wide = matchMedia('(min-width: 1024px)');
+        const isOpen = () => menu.classList.contains('is-open');
+
+        // Closing rolls the panel back up first (spec
+        // specs/landing-nav-menu-motion.md); at once under reduced motion or
+        // from 1024px, and a fallback timer in case animationend never comes
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        let closeTimer = 0;
+        const finishClose = () => {
+            clearTimeout(closeTimer);
+            menu.classList.remove('is-closing');
+        };
+        menu.addEventListener('animationend', (e) => {
+            if (e.target === menu && e.animationName === 'nav-roll') finishClose();
+        });
+
+        const setOpen = (open, refocus) => {
+            if (open) {
+                finishClose();
+            } else if (isOpen() && !still.matches && !wide.matches) {
+                menu.classList.add('is-closing');
+                closeTimer = setTimeout(finishClose, 300);
+            }
+            menu.classList.toggle('is-open', open);
+            menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.documentElement.classList.toggle('nav-open', open);
+            if (open) {
+                navbarContainer.classList.add('translate-y-0');
+                navbarContainer.classList.remove('-translate-y-full');
+            }
+            if (!open && refocus) menuButton.focus();
+        };
+
+        menuButton.addEventListener('click', () => setOpen(!isOpen(), true));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen()) setOpen(false, true);
+        });
+        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+            if (isOpen()) setOpen(false, false);
+        }));
+        wide.addEventListener('change', (e) => {
+            if (e.matches && isOpen()) setOpen(false, false);
+        });
+
+        // 3. Hide on scroll down, show on scroll up; never while the menu is open
         let lastScrollY = window.scrollY;
 
         window.addEventListener('scroll', () => {
             const currentScrollY = window.scrollY;
-            
-            // Si hacemos scroll hacia abajo y hemos pasado los primeros 100px
-            if (currentScrollY > lastScrollY && currentScrollY > 100) {
-                // Escondemos la barra trasladándola fuera de la pantalla
-                navbarContainer.classList.add('-translate-y-[150%]');
-                navbarContainer.classList.remove('translate-y-0');
-            } else {
-                // Si hacemos scroll hacia arriba, la devolvemos a su sitio
-                navbarContainer.classList.add('translate-y-0');
-                navbarContainer.classList.remove('-translate-y-[150%]');
+            if (!isOpen()) {
+                if (currentScrollY > lastScrollY && currentScrollY > 100) {
+                    navbarContainer.classList.add('-translate-y-full');
+                    navbarContainer.classList.remove('translate-y-0');
+                } else {
+                    navbarContainer.classList.add('translate-y-0');
+                    navbarContainer.classList.remove('-translate-y-full');
+                }
             }
-            
             lastScrollY = currentScrollY;
         }, { passive: true });
     });
 
-    // ==========================================
-    // 3. CAMBIO DE IDIOMA DINÁMICO
-    // ==========================================
+    // 4. The session's login text follows the language
     window.addEventListener('language-change', () => {
         const authText = document.getElementById('smart-auth-text');
         const lang = document.documentElement.lang || 'es';

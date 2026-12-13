@@ -1,11 +1,834 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
 @import "tailwindcss";
 
 /* Esta línea activa el modo oscuro por botón en Tailwind v4 */
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Self-hosted fonts, cut from the full OFL files (Google Fonts' repo) kept in
+ * .fontwork/, which git ignores. To cut them again, from the repo root:
+ *
+ *   python3 -m fontTools.varLib.instancer .fontwork/Fraunces.ttf SOFT=0 WONK=0 -o .fontwork/Fraunces-wght-opsz.ttf
+ *   pyftsubset .fontwork/Fraunces-wght-opsz.ttf --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD" --layout-features="*" --flavor=woff2 --output-file=public/fonts/fraunces-latin.woff2
+ *   pyftsubset .fontwork/AtkinsonHyperlegibleNext.ttf --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD" --layout-features="*" --flavor=woff2 --output-file=public/fonts/atkinson-hyperlegible-next-latin.woff2
+ *
+ * Fraunces keeps only its wght and opsz axes; SOFT and WONK are pinned to 0.
+ */
+@font-face {
+    font-family: "Fraunces";
+    src: url("/fonts/fraunces-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+/*
+ * Design direction palette (CLAUDE.md). Grays come from mesa or papel with
+ * opacity (64% for secondary text, 12% for rules), never from a new hue.
+ * Contrast limits: boli on mesa is 3.4:1 (stroke and 24px+ text only);
+ * hecho on papel is 2.6:1 (never text in light mode).
+ */
+@theme {
+    --color-mesa: #0b1120;
+    --color-carpeta: #111827;
+    --color-papel: #ffffff;
+    --color-boli: #cc2229;
+    --color-hecho: #00b87c;
+    /* The tint: mesa at 6% over papel, for the light mode bands that are
+       carpeta in dark mode (spec specs/landing-sections.md) */
+    --color-tinte: #f0f1f2;
+
+    --font-display: "Fraunces", Georgia, serif;
+    --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+
+/*
+ * Grain for the bands below the hero (spec specs/landing-sections.md): the
+ * hero's 200px feTurbulence tile, repeated as a background image, never a
+ * filter on the band. .band-grain follows the theme (mesa specks on papel,
+ * papel specks on mesa); .band-grain-on-dark is for bands that stay dark or
+ * red in both themes, so its specks are always papel.
+ */
+.band-grain,
+.band-grain-on-dark {
+    background-size: 200px 200px;
+}
+.band-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .043 0 0 0 0 .067 0 0 0 0 .125 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+.dark .band-grain,
+.band-grain-on-dark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+}
+
+/*
+ * A band's vertical padding (spec specs/landing-band-spacing.md), the one
+ * place its value lives: 80px on phones, 96px from md. band-t and band-b are
+ * for bands whose content splits, like a ruled paper that must reach the
+ * band's bottom edge. The hero keeps its own sizing.
+ */
+@utility band-y {
+    padding-block: 80px;
+    @media (width >= 48rem) {
+        padding-block: 96px;
+    }
+}
+@utility band-t {
+    padding-top: 80px;
+    @media (width >= 48rem) {
+        padding-top: 96px;
+    }
+}
+@utility band-b {
+    padding-bottom: 80px;
+    @media (width >= 48rem) {
+        padding-bottom: 96px;
+    }
+}
+
+/*
+ * The navbar's menu (see Navbar.astro; spec specs/landing-nav-menu.md). Below
+ * 1024px a panel under the bar, shown only while open; from 1024px the bar's
+ * right group, as before. The bar is fixed and transformed (it hides on
+ * scroll), so the panel is absolute to it, its height the rest of the screen.
+ */
+.nav-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100dvh - 57px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    padding: 8px 16px 32px;
+}
+.nav-menu.is-open {
+    display: flex;
+}
+html.nav-open {
+    overflow: hidden;
+}
+.nav-menu-controls {
+    margin-top: 24px;
+}
+.nav-menu-account {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+/* Language and theme as segmented toggles in the menu (spec
+   specs/landing-nav-settings-toggle.md); the current segment filled */
+.nav-settings {
+    display: flex;
+    gap: 12px;
+}
+/* Together as wide as the login (half the row less half the account
+   buttons' 12px gap), each toggle half of that (spec
+   specs/landing-nav-toggles-align.md) */
+@media (max-width: 1023.98px) {
+    .nav-settings {
+        width: calc(50% - 6px);
+    }
+    .nav-set {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .nav-opt {
+        flex: 1 1 0;
+        width: auto;
+    }
+}
+.nav-set-segs {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+.nav-set-bar {
+    display: none;
+}
+html:not([lang="en"]) .nav-opt-es,
+html[lang="en"] .nav-opt-en,
+html:not(.dark) .nav-opt-light {
+    background: var(--color-mesa);
+    color: var(--color-papel);
+}
+html.dark:not([lang="en"]) .nav-opt-es,
+html.dark[lang="en"] .nav-opt-en,
+html.dark .nav-opt-dark {
+    background: var(--color-papel);
+    color: var(--color-mesa);
+}
+/* Two lines, 6px apart; open, an X */
+.nav-menu-lines {
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 8px;
+}
+.nav-menu-lines > span {
+    position: absolute;
+    left: 0;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+}
+.nav-menu-lines > span:first-child { top: 0; }
+.nav-menu-lines > span:last-child { bottom: 0; }
+[aria-expanded="true"] .nav-menu-lines > span:first-child { top: 3px; transform: rotate(45deg); }
+[aria-expanded="true"] .nav-menu-lines > span:last-child { bottom: 3px; transform: rotate(-45deg); }
+/* The motion (spec specs/landing-nav-menu-motion.md), below 1024px and only
+   when motion is welcome: the lines turn into the X, the panel unrolls from
+   the bar and its contents come in one after another (each sets --i); closing
+   rolls it back up, and the script hides it once that ends (.is-closing) */
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+    .nav-menu-lines > span {
+        transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1), bottom 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-menu.is-open {
+        animation: nav-unroll 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nav-menu.is-open .nav-menu-item {
+        animation: nav-item-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(40ms + var(--i, 0) * 35ms);
+    }
+    .nav-menu.is-closing {
+        display: flex;
+        animation: nav-roll 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+}
+@keyframes nav-unroll {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+}
+@keyframes nav-roll {
+    from { clip-path: inset(0); }
+    to { clip-path: inset(0 0 100% 0); }
+}
+@keyframes nav-item-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+@media (min-width: 640px) {
+    .nav-menu {
+        height: calc(100dvh - 65px);
+        padding-inline: 24px;
+    }
+}
+/* From 1024px the group fills the bar after the logo (spec
+   specs/landing-nav-desktop.md); the links first, then the controls and both
+   account buttons pushed to the right */
+@media (min-width: 1024px) {
+    .nav-menu,
+    .nav-menu.is-open {
+        display: flex;
+        position: static;
+        flex: 1;
+        min-width: 0;
+        height: auto;
+        overflow: visible;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        margin-left: 24px;
+        padding: 0;
+        background: none;
+    }
+    /* The bar has no grain; .dark .band-grain would win over .nav-menu */
+    .dark .nav-menu {
+        background: none;
+    }
+    .nav-menu-links {
+        display: flex;
+        align-items: center;
+        gap: 0;
+    }
+    .nav-menu-controls {
+        margin-top: 0;
+        margin-left: auto;
+    }
+    .nav-menu-account {
+        align-items: center;
+        gap: 8px;
+        margin-top: 0;
+    }
+    /* A 1px rule, 20px tall, between the controls and the account buttons */
+    .nav-menu-account::before {
+        content: "";
+        width: 1px;
+        height: 20px;
+        margin: 0 8px 0 4px;
+        background: color-mix(in srgb, var(--color-mesa) 12%, transparent);
+    }
+    .dark .nav-menu-account::before {
+        background: color-mix(in srgb, var(--color-papel) 12%, transparent);
+    }
+    /* The controls without a box; only the code and the moon or sun */
+    .nav-settings {
+        gap: 0;
+    }
+    .nav-set {
+        justify-content: center;
+        width: 36px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+    }
+    .nav-set-segs {
+        display: none;
+    }
+    .nav-set-bar {
+        display: flex;
+    }
+}
+@media (min-width: 1280px) {
+    .nav-menu,
+    .nav-menu.is-open {
+        margin-left: 40px;
+    }
+    .nav-menu-links {
+        gap: 4px;
+    }
+}
+
+/*
+ * The hero's struck task (see Hero.astro). Each word carries its own two
+ * strokes, an SVG one line tall (viewBox 56 units, so the strokes sit at the
+ * same x-height on the 44px and 56px rules) reaching into the space after it,
+ * so the pieces join into one line and follow the text however it wraps.
+ */
+.hero-word {
+    position: relative;
+    display: inline-block;
+}
+.hero-word-strike {
+    position: absolute;
+    top: 0;
+    left: -0.06em;
+    /* An SVG takes its width from its viewBox, not from left and right, so
+       it is set here: the word plus the space after it */
+    width: calc(100% + 0.36em);
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+/* Both languages are in the page so the pen never runs again on a language
+   change; the other one is laid aside, invisible, while its strokes still
+   play out with the rest. The task text itself is never swapped by script. */
+.hero-lang-en,
+html[lang="en"] .hero-lang-es {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+}
+html[lang="en"] .hero-lang-en {
+    position: static;
+    visibility: visible;
+}
+/* Below 640px each task shows its short text (spec
+   specs/landing-hero-phone.md). The other one is display none, so neither its
+   text nor its strokes take space or show. */
+.hero-len-full {
+    display: none;
+}
+@media (min-width: 640px) {
+    .hero-len-full {
+        display: inline;
+    }
+    .hero-len-short {
+        display: none;
+    }
+}
+
+/* HowItWorks' ruled paper (see the comment in HowItWorks.astro). The rule's
+   y in its 32px tile was set from screenshots at 1440 wide, where the text
+   baselines land 21px into each line, so the rule goes at y = 23. */
+.hiw-paper {
+    --rule: 32px;
+    padding-top: var(--rule);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-size: 8px var(--rule);
+}
+.dark .hiw-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+}
+/* The number sits in the two rules above the title and stands on the second */
+.hiw-digit {
+    width: 36px;
+    height: 48px;
+    margin-top: 10px;
+}
+.hiw-title {
+    position: relative;
+    top: -3px;
+    font-size: 26px;
+    line-height: var(--rule);
+}
+.hiw-text {
+    font-size: 18px;
+    line-height: var(--rule);
+}
+/* On phones the steps are one row passed with a swipe (spec
+   specs/landing-hiw-swipe.md): each 80% of the column, so the next one peeks
+   in, snapping to the start; the ol's 24px padding stays at both ends */
+@media (max-width: 767.98px) {
+    .hiw-steps {
+        grid-auto-flow: column;
+        grid-auto-columns: 80%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 24px;
+        scrollbar-width: none;
+    }
+    .hiw-steps::-webkit-scrollbar {
+        display: none;
+    }
+    .hiw-steps > li {
+        scroll-snap-align: start;
+    }
+}
+/* The arrow to the next number (spec specs/landing-hiw-draw.md):
+   in the two rules above the title, from just right of this number across
+   the 48px column gap to 8px before the next one. An SVG takes its width
+   from its viewBox, not from left and right, so it is set here. */
+.hiw-arrow {
+    left: 44px;
+    width: calc(100% - 44px + 3rem - 8px);
+    height: 64px;
+    overflow: visible;
+}
+/* The pen draws the numbers and arrows in order once the steps come into
+   view. The script arms them (hidden until each stroke starts, as in part 11)
+   and then starts them; each path sets its own --d (delay) and --t
+   (duration). connect-draw is the keyframes of /connect's numbers, below. */
+.hiw-steps.is-armed .hiw-stroke {
+    visibility: hidden;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+.hiw-steps.is-drawing .hiw-stroke {
+    animation: connect-draw var(--t, 0.22s) cubic-bezier(0.55, 0, 0.35, 1) var(--d, 0s) forwards;
+}
+/* On phones the arrow from 2 to 3 and the 3 wait, hidden, until the script
+   sees step 2 snapped (spec specs/landing-hiw-swipe-draw.md), then draw from
+   there after their own --d2 */
+@media (max-width: 767.98px) {
+    .hiw-steps.is-drawing .hiw-later {
+        animation: none;
+    }
+    .hiw-steps.is-drawing.is-drawing-2 .hiw-later {
+        animation: connect-draw var(--t, 0.22s) cubic-bezier(0.55, 0, 0.35, 1) var(--d2, 0s) forwards;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hiw-steps.is-armed .hiw-stroke,
+    .hiw-steps.is-drawing .hiw-stroke {
+        visibility: visible;
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+}
+
+/*
+ * Features (see Features.astro). Stacked by default, which is also the
+ * layout without the script; once the script adds .is-slides, it shows one
+ * feature at a time as a slide (spec specs/landing-features-slides.md).
+ * Display of the pictures stays in Tailwind classes (flex, dark:hidden),
+ * since a rule here would outrank them.
+ */
+.features-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+}
+.feature-frame {
+    aspect-ratio: 4 / 3;
+    padding: 20px;
+}
+.feature-shot,
+.feature-picture {
+    width: 100%;
+    height: 100%;
+}
+.feature-picture {
+    align-items: center;
+    justify-content: center;
+}
+/* The pen line under a slide's name, and the controls, only exist as slides */
+.feature-pen,
+.features-controls {
+    display: none;
+}
+@media (min-width: 768px) {
+    .feature-frame {
+        padding: 32px;
+    }
+}
+
+/*
+ * The slides. They share one grid cell, so the band is as tall as the
+ * tallest and nothing below it moves; the ones not shown are hidden (and
+ * inert, from the script), not removed. The band clips them sideways while
+ * they slide.
+ */
+#features {
+    overflow-x: clip;
+}
+/* Stacked below 1024px, at most 600px wide and centred (spec
+   specs/landing-features-center-mid.md); split and left aligned from there,
+   across the whole column (spec specs/landing-features-split.md) */
+.is-slides .features-panels {
+    display: grid;
+    gap: 0;
+    max-width: 600px;
+    margin-inline: auto;
+}
+/* From 1024px up each feature is split; its name, pen line, text and link on
+   the left from the top, its frame on the right at most 600px wide. The last
+   row takes the frame's spare height, so the left side stays together. */
+@media (min-width: 1024px) {
+    .is-slides .features-panels {
+        max-width: none;
+        margin-inline: 0;
+    }
+    .feature-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+        grid-template-rows: auto auto auto auto 1fr;
+        column-gap: 64px;
+    }
+    .feature-panel > * {
+        grid-column: 1;
+        justify-self: start;
+    }
+    .feature-panel > .feature-frame {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        justify-self: stretch;
+        margin-top: 0;
+    }
+}
+.is-slides .feature-panel {
+    grid-area: 1 / 1;
+}
+.is-slides .feature-panel:not([data-selected]):not(.is-leaving) {
+    visibility: hidden;
+}
+/* The connect slide's frame holds the chat (spec
+   specs/landing-connect-feature.md), centred; on phones it grows from 4 to 3
+   to the chat's height, and the band keeps the tallest slide's height */
+.feature-frame-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+@media (max-width: 767.98px) {
+    .feature-frame-chat {
+        aspect-ratio: auto;
+        min-height: 0;
+    }
+}
+.is-slides .feature-frame {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+.is-slides .feature-frame img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/*
+ * The pen line, the time left. While it plays, the shown slide's line draws
+ * over its --slide-time (7s, the connect slide 14s) and its animationend
+ * brings the next slide, so this duration is the interval; paused, it holds where it is. Not playing (reduced motion), it is
+ * drawn whole.
+ */
+.is-slides .feature-pen {
+    display: block;
+    width: 140px;
+    height: 10px;
+    margin-top: 8px;
+    color: var(--color-boli);
+}
+.is-slides .feature-panel:not([data-selected]) .feature-pen {
+    visibility: hidden;
+}
+@keyframes feature-progress {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+.is-playing .feature-panel[data-selected] .feature-pen path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: feature-progress var(--slide-time, 7s) linear forwards;
+}
+.is-playing.is-paused .feature-panel[data-selected] .feature-pen path {
+    animation-play-state: paused;
+}
+
+/* The slide: in from one side while the other leaves to the opposite one.
+   Both fade as they move, so the one leaving is gone at the end however far
+   it travels; the script also hides it after 450ms in case animationend
+   never comes. */
+@keyframes slide-in-right {
+    from { transform: translateX(40%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+@keyframes slide-in-left {
+    from { transform: translateX(-40%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+@keyframes slide-out-left {
+    to { transform: translateX(-40%); opacity: 0; }
+}
+@keyframes slide-out-right {
+    to { transform: translateX(40%); opacity: 0; }
+}
+.slide-in-right { animation: slide-in-right 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-in-left { animation: slide-in-left 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-out-left { animation: slide-out-left 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-out-right { animation: slide-out-right 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* Under the slide, as wide as it and centred while stacked, left aligned once
+   split; the links only, since the stopped pen line already shows a hold
+   (spec specs/landing-features-no-paused.md) */
+.is-slides .features-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 12px 24px;
+    max-width: 600px;
+    margin: 24px auto 0;
+}
+@media (min-width: 1024px) {
+    .is-slides .features-controls {
+        max-width: none;
+        margin-inline: 0;
+    }
+}
+.features-links {
+    display: flex;
+    gap: 24px;
+}
+.features-link {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    cursor: pointer;
+}
+.features-link:hover {
+    text-decoration-color: currentColor;
+}
+.features-link:focus-visible {
+    outline: 2px solid var(--color-boli);
+    outline-offset: 4px;
+}
+/* Phones swipe, so they have no "Anterior" and "Siguiente" */
+@media (max-width: 767.98px) {
+    .features-links {
+        display: none;
+    }
+}
+
+/*
+ * The AI picker on /connect (see connect.astro; spec
+ * specs/landing-connect-picker.md). Without the script the names row is
+ * hidden and each panel shows its own name; as a picker, the reverse.
+ */
+.connect-tabs {
+    display: none;
+}
+.is-picker .connect-tabs {
+    display: flex;
+    flex-wrap: wrap;
+}
+.is-picker .connect-panel-name {
+    display: none;
+}
+/* Under the name, out of the flow, so the button is only as wide as the name */
+.connect-tab {
+    position: relative;
+    padding-bottom: 14px;
+}
+.connect-tab-pen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 8px;
+    color: var(--color-boli);
+}
+.connect-tab[aria-selected="false"] .connect-tab-pen {
+    visibility: hidden;
+}
+/* The chosen name's line draws from left to right (spec
+   specs/landing-connect-tab-pen.md). The rule only starts to match when the
+   name is chosen, so the animation runs then, and not again on a second
+   click; hidden until its stroke starts, as in part 11. connect-draw is the
+   numbers' keyframes, below. */
+.connect-tab[aria-selected="true"] .connect-tab-pen path {
+    visibility: hidden;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: connect-draw 0.3s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .connect-tab[aria-selected="true"] .connect-tab-pen path {
+        visibility: visible;
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+}
+
+/*
+ * The picker's notebook (spec specs/landing-connect-notebook.md). The rule
+ * tile is HowItWorks' (.hiw-paper): one line per 32px rule at y = 23, under
+ * the baseline of 16 to 18px text on a 32px line. Every line on it is one
+ * rule tall and the gaps are whole rules, so all text sits on a rule.
+ */
+.connect-paper {
+    --rule: 32px;
+    padding-top: var(--rule);
+    padding-bottom: calc(var(--rule) * 2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-size: 8px var(--rule);
+}
+.dark .connect-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+}
+.connect-paper .connect-panel-name,
+.connect-paper .connect-step,
+.connect-paper .connect-plan {
+    line-height: var(--rule);
+}
+/* Stacked without the script, the panels are a blank rule apart */
+.connect-panel + .connect-panel {
+    margin-top: var(--rule);
+}
+.connect-steps,
+.connect-plan {
+    margin-top: var(--rule);
+}
+/* As a picker the name is hidden and there is no note above the steps (spec
+   specs/landing-connect-no-notes.md), so they start on the paper's first line */
+.is-picker .connect-steps,
+.is-picker .connect-panel + .connect-panel {
+    margin-top: 0;
+}
+/* The number stands on the rule of the step's first line */
+.connect-digit {
+    width: 18px;
+    height: 24px;
+    margin-top: 1px;
+}
+/* Drawn by the pen each time its panel shows (display none to shown starts
+   the animation again); hidden until its stroke starts, as in part 11 */
+@keyframes connect-draw {
+    from { stroke-dashoffset: 1; visibility: visible; }
+    to { stroke-dashoffset: 0; visibility: visible; }
+}
+.connect-digit path {
+    visibility: hidden;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: connect-draw 0.22s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .connect-digit path {
+        visibility: visible;
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+}
+
+/*
+ * The Connect AI chat's loop (see ConnectAI.astro; spec
+ * specs/landing-connect-chat-loop.md). What is not shown yet keeps its place,
+ * hidden, so the chat never changes size. Partial text goes in a ghost laid
+ * over its element, whose own text stays in place, transparent.
+ */
+#connect-chat .chat-off {
+    visibility: hidden;
+}
+#connect-chat .chat-convo {
+    transition: opacity 400ms ease;
+}
+#connect-chat.is-fading .chat-convo {
+    opacity: 0;
+}
+.chat-text {
+    position: relative;
+}
+.chat-text.is-ghosted {
+    -webkit-text-fill-color: transparent;
+}
+.chat-ghost {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    -webkit-text-fill-color: currentColor;
+    pointer-events: none;
+}
+/* The input while typing: one line in full ink, the end always in view */
+.chat-input.is-typing .chat-ghost {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    white-space: pre;
+    overflow: hidden;
+    color: var(--color-mesa);
+}
+.dark .chat-input.is-typing .chat-ghost {
+    color: var(--color-papel);
+}
+.chat-caret {
+    flex: none;
+    width: 1.5px;
+    height: 1.2em;
+    margin-left: 1px;
+    background: currentColor;
+    animation: chat-blink 1s steps(1) infinite;
+}
+@keyframes chat-blink {
+    50% { opacity: 0; }
+}
+/* The tool call: a wave of light, each letter a little after the one before */
+.chat-wave span {
+    white-space: pre;
+    animation: chat-wave 900ms ease-in-out 2 both;
+}
+.dark .chat-wave span {
+    animation-name: chat-wave-dark;
+}
+@keyframes chat-wave {
+    50% { color: var(--color-mesa); }
+}
+@keyframes chat-wave-dark {
+    50% { color: var(--color-papel); }
+}
+#connect-chat.chat-paused * {
+    animation-play-state: paused;
+}
+
 html {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
     /* Evita el scroll/rebote horizontal en móvil cuando algún elemento
        decorativo (blur, glow) sobresale del viewport. overflow-x-hidden
        en <body> no es suficiente por sí solo en algunos navegadores móviles:
