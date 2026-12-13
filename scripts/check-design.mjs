@@ -343,14 +343,17 @@ const CHECKS = {
         ];
     },
 
-    // specs/landing-footer-rule-menu-cover.md: the footer's top rule in both themes
+    // specs/landing-footer-rule-menu-cover.md: the footer's top rule in both
+    // themes; specs/landing-footer-padding-fix.md: and its top padding, with
+    // no two utilities joined into one class
     "footer-rule": () => {
         const file = "src/components/Footer.astro";
         const tag = read(file).match(/<footer\b[^>]*>/)?.[0] ?? "";
         const classes = (tag.match(/class="([^"]*)"/)?.[1] ?? "").split(/\s+/);
+        const need = ["border-t", "border-mesa/12", "dark:border-papel/12", "pt-16"];
         return [
-            ...(classes.includes("border-t") ? [] : [`${file}'s <footer> has no border-t outside dark:`]),
-            ...(classes.includes("border-mesa/12") ? [] : [`${file}'s <footer> has no border-mesa/12`]),
+            ...need.filter((c) => !classes.includes(c)).map((c) => `${file}'s <footer> has no ${c}`),
+            ...classes.filter((c) => /\/\d+[a-z]/.test(c)).map((c) => `${file}'s <footer> joins two classes in "${c}"`),
         ];
     },
 
