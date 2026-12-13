@@ -136,10 +136,11 @@ html[lang="en"] .hero-lang-en {
 }
 /* From md up, the arrow to the next number (spec specs/landing-hiw-draw.md):
    in the two rules above the title, from just right of this number across
-   the 48px column gap to 8px before the next one */
+   the 48px column gap to 8px before the next one. An SVG takes its width
+   from its viewBox, not from left and right, so it is set here. */
 .hiw-arrow {
     left: 44px;
-    right: -40px;
+    width: calc(100% - 44px + 3rem - 8px);
     height: 64px;
     overflow: visible;
 }

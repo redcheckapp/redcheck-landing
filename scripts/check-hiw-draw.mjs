@@ -111,6 +111,26 @@ try {
         await context.close();
     }
 
+    // From md up each arrow starts after its own number and ends before the
+    // next one, at every width (an absolute SVG once kept its viewBox width
+    // and ran through the numbers on narrow screens)
+    for (const width of [768, 930, 1024, 1440]) {
+        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(base, { waitUntil: 'load' });
+        const boxes = await page.evaluate(() => ({
+            digits: [...document.querySelectorAll('.hiw-digit')].map((d) => d.getBoundingClientRect().toJSON()),
+            arrows: [...document.querySelectorAll('.hiw-arrow')].map((a) => a.getBoundingClientRect().toJSON()),
+        }));
+        boxes.arrows.forEach((a, i) => {
+            const own = boxes.digits[i];
+            const next = boxes.digits[i + 1];
+            if (a.left < own.right) fail(`${width}; arrow ${i + 1} starts at ${a.left.toFixed(0)}px, over its number (ends ${own.right.toFixed(0)}px)`);
+            if (a.right > next.left) fail(`${width}; arrow ${i + 1} ends at ${a.right.toFixed(0)}px, over the next number (starts ${next.left.toFixed(0)}px)`);
+        });
+        await context.close();
+    }
+
     // Under reduced motion everything is drawn without scrolling
     {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
