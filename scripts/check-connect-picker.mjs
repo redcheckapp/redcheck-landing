@@ -177,6 +177,56 @@ try {
         await context.close();
     }
 
+    // The connector URL on one line, the copy button only its icon (spec
+    // specs/landing-connect-url-one-line.md)
+    for (const width of [360, 390, 430, 1440]) {
+        const phone = width < 640;
+        const context = await browser.newContext({ viewport: { width, height: 800 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+        const page = await context.newPage();
+        await page.goto(base, { waitUntil: 'load' });
+        const l = `${width} URL`;
+        const measure = () =>
+            page.evaluate(() => {
+                const code = document.querySelector('.connect-url');
+                const button = document.querySelector('.connect-copy');
+                const cs = getComputedStyle(code);
+                const px = (v) => parseFloat(cs[v]);
+                const c = code.getBoundingClientRect();
+                const b = button.getBoundingClientRect();
+                const visibleText = [...button.querySelectorAll('*')]
+                    .filter((el) => el.children.length === 0 && el.textContent.trim() && el.getClientRects().length > 0)
+                    .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; })
+                    .map((el) => el.textContent.trim());
+                const shown = (sel) => { const el = button.querySelector(sel); return !!el && el.getClientRects().length > 0; };
+                return {
+                    height: c.height,
+                    oneLine: px('lineHeight') + px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth'),
+                    overflow: code.scrollWidth - code.clientWidth,
+                    code: { top: c.top, bottom: c.bottom, right: c.right },
+                    button: { top: b.top, bottom: b.bottom, left: b.left, width: b.width, height: b.height },
+                    visibleText,
+                    name: button.querySelector('[data-copy-label]').textContent.trim(),
+                    check: shown('[data-copy-done]'),
+                    copy: shown('[data-copy-icon]'),
+                };
+            });
+        const m = await measure();
+        if (m.height > m.oneLine + 1) fail(`${l}; the URL's box is ${m.height.toFixed(0)}px tall, more than one ${m.oneLine.toFixed(0)}px line`);
+        if (m.overflow > 0) fail(`${l}; the URL overflows its box by ${m.overflow}px`);
+        if (m.button.left < m.code.right - 0.5 || m.button.top > m.code.bottom || m.button.bottom < m.code.top) fail(`${l}; the copy button is not beside the URL`);
+        if (Math.abs(m.button.width - 44) > 0.5 || Math.abs(m.button.height - 44) > 0.5) fail(`${l}; the copy button is ${m.button.width.toFixed(0)} by ${m.button.height.toFixed(0)}px, not a 44px square`);
+        if (m.visibleText.length) fail(`${l}; the copy button shows "${m.visibleText.join(' ')}"`);
+        if (m.name !== 'Copiar') fail(`${l}; the copy button's name is "${m.name}", not "Copiar"`);
+        if (!m.copy || m.check) fail(`${l}; before copying the button does not show only the copy icon`);
+        await page.click('.connect-copy');
+        await page.waitForTimeout(200);
+        const after = await measure();
+        if (!after.check || after.copy) fail(`${l}; after copying the button does not show the check`);
+        if (after.name !== 'Copiado') fail(`${l}; after copying the button's name is "${after.name}", not "Copiado"`);
+        await context.close();
+    }
+
     // Without JavaScript all three panels show
     {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });

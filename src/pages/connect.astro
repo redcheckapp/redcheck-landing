@@ -7,7 +7,7 @@
 // product when its menus change.
 import Layout from '../layouts/Layout.astro';
 import Footer from '../components/Footer.astro';
-import { Copy, KeyRound, ShieldCheck, Unplug, Clock, Eye } from 'lucide-react';
+import { Copy, Check, KeyRound, ShieldCheck, Unplug, Clock, Eye } from 'lucide-react';
 
 const MCP_URL = 'https://mcp.redcheckapp.com/mcp';
 
@@ -100,11 +100,16 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
 
                 <div class="mt-12 max-w-2xl">
                     <p class={`text-[14px] ${muted}`} data-es="URL del conector" data-en="Connector URL">URL del conector</p>
+                    <!-- One line at every width, the button only its icon (spec
+                         specs/landing-connect-url-one-line.md); 12px on phones,
+                         so the whole URL fits beside the button from 360px,
+                         and it scrolls sideways on anything narrower -->
                     <div class="mt-2 flex items-stretch gap-2">
-                        <code class={`flex-1 min-w-0 break-all px-4 py-3 rounded-[4px] border ${rule} bg-tinte dark:bg-carpeta text-[16px] select-all`}>{MCP_URL}</code>
-                        <button type="button" class={`shrink-0 inline-flex items-center gap-2 px-4 rounded-[4px] border ${rule} bg-papel dark:bg-mesa text-[14px] font-bold hover:bg-mesa/4 dark:hover:bg-papel/8 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli`} data-copy={MCP_URL}>
-                            <Copy size={16} />
-                            <span data-copy-label data-es="Copiar" data-en="Copy">Copiar</span>
+                        <code class={`connect-url flex-1 min-w-0 whitespace-nowrap overflow-x-auto px-3 sm:px-4 py-3 sm:py-[9px] rounded-[4px] border ${rule} bg-tinte dark:bg-carpeta text-[12px] sm:text-[16px] leading-[1.5] select-all`}>{MCP_URL}</code>
+                        <button type="button" class={`connect-copy shrink-0 inline-flex items-center justify-center w-11 min-h-11 rounded-[4px] border ${rule} bg-papel dark:bg-mesa hover:bg-mesa/4 dark:hover:bg-papel/8 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli`} data-copy={MCP_URL}>
+                            <span data-copy-icon aria-hidden="true" class="flex"><Copy size={16} /></span>
+                            <span data-copy-done aria-hidden="true" class="hidden"><Check size={16} /></span>
+                            <span class="sr-only" data-copy-label data-es="Copiar" data-en="Copy">Copiar</span>
                         </button>
                     </div>
                 </div>
@@ -257,9 +262,20 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
                 const text = button.getAttribute('data-copy');
                 if (!navigator.clipboard || !text) return;
                 navigator.clipboard.writeText(text).then(function () {
-                    if (!label) return;
-                    label.textContent = lang() === 'en' ? 'Copied' : 'Copiado';
-                    setTimeout(function () { label.textContent = label.getAttribute('data-' + lang()); }, 1500);
+                    // The word is for screen readers only; the icon turns
+                    // into a check, so a copy is seen too
+                    const icon = button.querySelector('[data-copy-icon]');
+                    const done = button.querySelector('[data-copy-done]');
+                    const swap = function (copied) {
+                        if (icon) icon.classList.toggle('hidden', copied);
+                        if (done) { done.classList.toggle('hidden', !copied); done.classList.toggle('flex', copied); }
+                    };
+                    swap(true);
+                    if (label) label.textContent = lang() === 'en' ? 'Copied' : 'Copiado';
+                    setTimeout(function () {
+                        swap(false);
+                        if (label) label.textContent = label.getAttribute('data-' + lang());
+                    }, 1500);
                 }).catch(function () {
                     // Clipboard unavailable: the text is selectable on screen.
                 });
