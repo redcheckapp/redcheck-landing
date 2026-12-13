@@ -205,6 +205,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
             if (image) image.loading = 'eager';
         };
 
+        var leaveTimer = null;
         var ANIMS = ['slide-in-right', 'slide-in-left', 'slide-out-left', 'slide-out-right', 'is-leaving'];
         var clear = function (panel) {
             ANIMS.forEach(function (c) { panel.classList.remove(c); });
@@ -224,6 +225,12 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
             if (!reduce) {
                 old.classList.add('is-leaving', dir > 0 ? 'slide-out-left' : 'slide-out-right');
                 next.classList.add(dir > 0 ? 'slide-in-right' : 'slide-in-left');
+                // The movement takes 400ms; never leave the old slide behind,
+                // even if its animationend does not come
+                clearTimeout(leaveTimer);
+                leaveTimer = setTimeout(function () {
+                    panels.forEach(function (p) { if (!p.hasAttribute('data-selected')) clear(p); });
+                }, 450);
             }
             current = index;
             writeLabels();

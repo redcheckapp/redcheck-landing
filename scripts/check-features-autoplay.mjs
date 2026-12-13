@@ -103,6 +103,21 @@ try {
         await context.close();
     }
 
+    // Desktop; once a slide has passed, the old one is gone (the movement
+    // takes 400ms), by click and on its own
+    {
+        const { context, page } = await open(browser, desktop);
+        await page.click('#features-index .features-next');
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(1000);
+        let visible = await visibleSlides(page);
+        if (visible !== 1) fail(`desktop; 1s after Siguiente, ${visible} slides are visible, not 1`);
+        await page.waitForTimeout(ONE_TURN - 1000);
+        visible = await visibleSlides(page);
+        if (visible !== 1) fail(`desktop; 1s after passing on its own, ${visible} slides are visible, not 1`);
+        await context.close();
+    }
+
     // Desktop; the pointer over the frame pauses it
     {
         const { context, page } = await open(browser, desktop);
