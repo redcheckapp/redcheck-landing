@@ -13,10 +13,13 @@
 import PenCheck from './PenCheck.astro';
 import { APP_URL } from '../utils/appUrl';
 
+// Below 640px each task shows its short text, so it stays on one line and the
+// strike and the check look as they do on desktop (spec
+// specs/landing-hero-phone.md); the full text from 640px up.
 const tasks = [
-    { es: 'Entregar práctica de Redes', en: 'Hand in the Networks lab', dayEs: 'jueves', dayEn: 'Thursday' },
-    { es: 'Estudiar tema 4 de Estadística', en: 'Study unit 4 of Statistics', dayEs: 'viernes', dayEn: 'Friday' },
-    { es: 'Repasar inglés', en: 'Review English', dayEs: 'cuando puedas', dayEn: 'whenever you can' },
+    { es: 'Entregar práctica de Redes', en: 'Hand in the Networks lab', shortEs: 'Práctica de Redes', shortEn: 'Networks lab', dayEs: 'jueves', dayEn: 'Thursday' },
+    { es: 'Estudiar tema 4 de Estadística', en: 'Study unit 4 of Statistics', shortEs: 'Tema 4 de Estadística', shortEn: 'Statistics, unit 4', dayEs: 'viernes', dayEn: 'Friday' },
+    { es: 'Repasar inglés', en: 'Review English', shortEs: 'Repasar inglés', shortEn: 'Review English', dayEs: 'cuando puedas', dayEn: 'whenever you can' },
 ];
 
 // Handwritten 1, 2 and 3 for the margin, as pen strokes (viewBox 0 0 24 32)
@@ -70,7 +73,7 @@ const strikeWords = (text: string) => {
         <div class="hero-ctas mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <a
                 href={`${APP_URL}/login`}
-                class="inline-flex items-center px-6 py-3.5 rounded-[4px] bg-boli text-papel font-bold hover:bg-boli/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
+                class="inline-flex items-center px-6 py-3.5 rounded-[4px] bg-hecho text-mesa font-bold hover:bg-hecho/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hecho"
             ><span data-es="Probar la demo" data-en="Try the demo">Probar la demo</span></a>
             <a
                 href={`${APP_URL}/register`}
@@ -94,10 +97,15 @@ const strikeWords = (text: string) => {
                         <span class="hero-task relative inline-block font-extrabold">
                             {i === 0 ? (
                                 (['es', 'en'] as const).map((lang) => (
-                                    <span class={`hero-lang-${lang}`}>{strikeWords(lang === 'es' ? task.es : task.en).map((w, j) => (<>{j > 0 && ' '}<span class="hero-word"><span class="hero-done-text">{w.word}</span><svg viewBox="0 0 100 56" preserveAspectRatio="none" fill="none" class="hero-word-strike">{w.strokes.map((s) => (<path class="pen-stroke pen-ink text-boli" style={s.style} d={s.d} pathLength="1" stroke="currentColor" stroke-width={s.width} stroke-linecap="round" />))}</svg></span></>))}</span>
+                                    <span class={`hero-lang-${lang}`}>{(['full', 'short'] as const).map((len) => (
+                                        <span class={`hero-len-${len}`}>{strikeWords(len === 'full' ? (lang === 'es' ? task.es : task.en) : (lang === 'es' ? task.shortEs : task.shortEn)).map((w, j) => (<>{j > 0 && ' '}<span class="hero-word"><span class="hero-done-text">{w.word}</span><svg viewBox="0 0 100 56" preserveAspectRatio="none" fill="none" class="hero-word-strike">{w.strokes.map((s) => (<path class="pen-stroke pen-ink text-boli" style={s.style} d={s.d} pathLength="1" stroke="currentColor" stroke-width={s.width} stroke-linecap="round" />))}</svg></span></>))}</span>
+                                    ))}</span>
                                 ))
                             ) : (
-                                <span data-es={task.es} data-en={task.en}>{task.es}</span>
+                                <>
+                                    <span class="hero-len-full" data-es={task.es} data-en={task.en}>{task.es}</span>
+                                    <span class="hero-len-short" data-es={task.shortEs} data-en={task.shortEn}>{task.shortEs}</span>
+                                </>
                             )}
                             {i === 0 && (
                                 <>
@@ -164,8 +172,12 @@ const strikeWords = (text: string) => {
     }
     /* Top-aligned, so the task's own line box is the row's and no strut from
        the parent shifts it off the rules */
+    /* Below 640px the short texts at 24px keep each task on one line (spec
+       specs/landing-hero-phone.md); nudged 2px down, since a smaller size in
+       the same 44px line puts its baseline higher, off the rule at 34 */
     .hero-task {
-        font-size: 28px;
+        font-size: 24px;
+        top: 2px;
         vertical-align: top;
     }
     /* One rule tall, with the 16px text pushed down so its baseline (about
@@ -184,6 +196,7 @@ const strikeWords = (text: string) => {
     @media (min-width: 640px) {
         .hero-task {
             font-size: 40px;
+            top: 0;
         }
     }
 
@@ -211,13 +224,22 @@ const strikeWords = (text: string) => {
         width: 0;
         height: 0;
     }
+    /* Below 640px it is three quarters of that, so it stays on screen after
+       the short text */
     .hero-check-anchor :global(.hero-check) {
         position: absolute;
         left: 0.25em;
-        bottom: calc(var(--rule) * -0.75);
-        height: calc(var(--rule) * 1.5);
-        width: calc(var(--rule) * 2);
+        bottom: calc(var(--rule) * -0.5625);
+        height: calc(var(--rule) * 1.125);
+        width: calc(var(--rule) * 1.5);
         overflow: visible;
+    }
+    @media (min-width: 640px) {
+        .hero-check-anchor :global(.hero-check) {
+            bottom: calc(var(--rule) * -0.75);
+            height: calc(var(--rule) * 1.5);
+            width: calc(var(--rule) * 2);
+        }
     }
 
     /* Right after the check lands, the struck task drops to 64% */

@@ -123,7 +123,9 @@ try {
                 const shown = (sel) => [...document.querySelectorAll(sel)].map((p) => getComputedStyle(p).visibility === 'visible');
                 return {
                     check: shown('.hero-check path'),
-                    strike: shown('.hero-lang-es .hero-word-strike path'),
+                    // From 640px up only the full texts show; the short ones
+                    // are for phones (spec specs/landing-hero-phone.md)
+                    strike: shown('.hero-lang-es .hero-len-full .hero-word-strike path'),
                     other: shown('.hero-lang-en .hero-word-strike path'),
                 };
             });

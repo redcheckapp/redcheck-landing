@@ -105,6 +105,20 @@ html[lang="en"] .hero-lang-en {
     position: static;
     visibility: visible;
 }
+/* Below 640px each task shows its short text (spec
+   specs/landing-hero-phone.md). The other one is display none, so neither its
+   text nor its strokes take space or show. */
+.hero-len-full {
+    display: none;
+}
+@media (min-width: 640px) {
+    .hero-len-full {
+        display: inline;
+    }
+    .hero-len-short {
+        display: none;
+    }
+}
 
 /* HowItWorks' ruled paper (see the comment in HowItWorks.astro). The rule's
    y in its 32px tile was set from screenshots at 1440 wide, where the text

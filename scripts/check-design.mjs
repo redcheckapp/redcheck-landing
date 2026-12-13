@@ -215,6 +215,18 @@ const CHECKS = {
         return ok ? [] : ["src/styles/global.css has no .hiw-steps rule with scroll-snap-type: x mandatory inside a max-width: 767.98px media query"];
     },
 
+    // specs/landing-hero-phone.md: the demo button is hecho with mesa text
+    "hero-cta-green": () => {
+        const file = "src/components/Hero.astro";
+        const link = read(file).match(/<a\b[^>]*\/login[^>]*>/)?.[0];
+        if (!link) return [`${file} has no demo link (/login)`];
+        return [
+            ...(/\bbg-hecho\b/.test(link) ? [] : [`${file}'s demo link is not bg-hecho`]),
+            ...(/\btext-mesa\b/.test(link) ? [] : [`${file}'s demo link is not text-mesa`]),
+            ...(/\bbg-boli\b/.test(link) ? [`${file}'s demo link is still bg-boli`] : []),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
