@@ -90,15 +90,22 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
         <div id="features-index" class="features-layout mt-16 md:mt-24">
 
             <!-- The index: shown from md up once the script runs -->
-            <div class="features-tabs" role="tablist" aria-orientation="vertical">
-                {features.map((f) => (
-                    <button type="button" role="tab" id={`feature-tab-${f.id}`} aria-controls={`feature-${f.id}`} aria-selected="false" class="feature-tab">
-                        <span data-es={f.es} data-en={f.en}>{f.es}</span>
-                        <svg class="feature-pen" viewBox="0 0 140 10" fill="none" aria-hidden="true">
-                            <path d="M2 6.5 C 35 3.5, 85 8, 138 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-                        </svg>
-                    </button>
-                ))}
+            <div class="features-side">
+                <div class="features-tabs" role="tablist" aria-orientation="vertical">
+                    {features.map((f) => (
+                        <button type="button" role="tab" id={`feature-tab-${f.id}`} aria-controls={`feature-${f.id}`} aria-selected="false" class="feature-tab">
+                            <span data-es={f.es} data-en={f.en}>{f.es}</span>
+                            <svg class="feature-pen" viewBox="0 0 140 10" fill="none" aria-hidden="true">
+                                <path d="M2 6.5 C 35 3.5, 85 8, 138 4" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    ))}
+                </div>
+                <!-- Stops the motion without choosing a feature; only while autoplay can run -->
+                <button type="button" class="features-pause">
+                    <span class="features-pause-on" data-es="Pausar" data-en="Pause">Pausar</span>
+                    <span class="features-pause-off" data-es="Reanudar" data-en="Resume">Reanudar</span>
+                </button>
             </div>
 
             <div class="features-panels">
@@ -150,31 +157,82 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
     }
 </style>
 
-<!-- Turns the stack into an index: tabs with arrow keys, Home and End -->
+<!-- Turns the stack into an index: tabs with arrow keys, Home and End. From md
+     up, without reduced motion, it also plays on its own (spec
+     specs/landing-features-autoplay.md). The timer is the pen line's own CSS
+     animation (7s, in global.css): when it ends the next feature shows, and
+     pausing it is animation-play-state. Choosing a title stops it for good. -->
 <script is:inline>
     (function () {
         var root = document.getElementById('features-index');
         if (!root) return;
         var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
         var panels = Array.prototype.slice.call(root.querySelectorAll('.feature-panel'));
+        var tablist = root.querySelector('.features-tabs');
+        var panelsBox = root.querySelector('.features-panels');
+        var pauseBtn = root.querySelector('.features-pause');
+        var current = 0;
 
         panels.forEach(function (panel, i) {
             panel.setAttribute('role', 'tabpanel');
             panel.setAttribute('aria-labelledby', tabs[i].id);
         });
 
-        var select = function (index, focus) {
+        // Fetches a feature's screenshot in the page's language and theme
+        // before its turn, so the frame never shows empty
+        var preload = function (index) {
+            var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+            var pics = panels[index].querySelectorAll('.lang-' + lang + '-wrapper picture');
+            var dark = document.documentElement.classList.contains('dark');
+            var pic = pics.length > 1 ? pics[dark ? 1 : 0] : pics[0];
+            var image = pic && pic.querySelector('img');
+            if (image) image.loading = 'eager';
+        };
+
+        var select = function (index, focus, auto) {
+            current = index;
             tabs.forEach(function (tab, i) {
                 var on = i === index;
                 tab.setAttribute('aria-selected', on ? 'true' : 'false');
                 tab.tabIndex = on ? 0 : -1;
                 panels[i].toggleAttribute('data-selected', on);
+                panels[i].classList.remove('feature-fade');
             });
+            if (auto) {
+                // Restart the fade even if this panel faded in before
+                void panels[index].offsetWidth;
+                panels[index].classList.add('feature-fade');
+            }
             if (focus) tabs[index].focus();
         };
 
+        // Autoplay, while it lasts
+        var motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var wide = window.matchMedia('(min-width: 768px)');
+        var playing = false;
+        var reasons = { view: true, hover: false, focus: false, hidden: document.hidden, button: false };
+
+        var update = function () {
+            var paused = reasons.view || reasons.hover || reasons.focus || reasons.hidden || reasons.button;
+            root.classList.toggle('is-paused', paused);
+        };
+
+        var stop = function () {
+            if (!playing) return;
+            playing = false;
+            root.classList.remove('is-playing', 'is-paused');
+        };
+
+        var start = function () {
+            if (playing || !motionOk || !wide.matches) return;
+            playing = true;
+            root.classList.add('is-playing');
+            preload((current + 1) % tabs.length);
+            update();
+        };
+
         tabs.forEach(function (tab, i) {
-            tab.addEventListener('click', function () { select(i, false); });
+            tab.addEventListener('click', function () { stop(); select(i, false, false); });
             tab.addEventListener('keydown', function (e) {
                 var last = tabs.length - 1;
                 var next = null;
@@ -184,12 +242,55 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                 else if (e.key === 'End') next = last;
                 if (next !== null) {
                     e.preventDefault();
-                    select(next, true);
+                    stop();
+                    select(next, true, false);
                 }
+            });
+            // The pen line under the chosen title has drawn: next feature
+            tab.querySelector('.feature-pen path').addEventListener('animationend', function () {
+                if (!playing || i !== current) return;
+                var next = (current + 1) % tabs.length;
+                select(next, false, true);
+                preload((next + 1) % tabs.length);
             });
         });
 
+        // Pointer and focus over the titles or the frame pause it; the pause
+        // button sits outside both, so pressing it never pauses it twice
+        [tablist, panelsBox].forEach(function (zone) {
+            zone.addEventListener('pointerenter', function () { reasons.hover = true; update(); });
+            zone.addEventListener('pointerleave', function () { reasons.hover = false; update(); });
+            zone.addEventListener('focusin', function () { reasons.focus = true; update(); });
+            zone.addEventListener('focusout', function (e) {
+                if (!zone.contains(e.relatedTarget)) { reasons.focus = false; update(); }
+            });
+        });
+
+        pauseBtn.addEventListener('click', function () {
+            reasons.button = !reasons.button;
+            root.classList.toggle('is-held', reasons.button);
+            update();
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            reasons.hidden = document.hidden;
+            update();
+        });
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                reasons.view = entries[0].intersectionRatio < 0.5;
+                update();
+            }, { threshold: 0.5 }).observe(root);
+        } else {
+            reasons.view = false;
+        }
+
+        // Narrowing to the stack ends it; it does not come back
+        wide.addEventListener('change', function () { if (!wide.matches) stop(); });
+
         root.classList.add('is-index');
-        select(0, false);
+        select(0, false, false);
+        start();
     })();
 </script>

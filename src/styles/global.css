@@ -142,7 +142,7 @@ html[lang="en"] .hero-lang-en {
  * of the pictures stays in Tailwind classes (flex, dark:hidden), since a rule
  * here would outrank them.
  */
-.features-tabs {
+.features-side {
     display: none;
 }
 .features-panels {
@@ -194,6 +194,60 @@ html[lang="en"] .hero-lang-en {
 .feature-tab[aria-selected="true"] .feature-pen {
     visibility: visible;
 }
+
+/*
+ * Autoplay (spec specs/landing-features-autoplay.md; the script is in
+ * Features.astro). While it plays, the chosen title's pen line draws over 7s
+ * and its animationend moves to the next feature, so this duration is the
+ * interval. Paused, the line holds where it is. A feature the autoplay brings
+ * in fades in over 200ms; one the person chooses shows at once.
+ */
+@keyframes feature-progress {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+.is-playing .feature-tab[aria-selected="true"] .feature-pen path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: feature-progress 7s linear forwards;
+}
+.is-playing.is-paused .feature-tab[aria-selected="true"] .feature-pen path {
+    animation-play-state: paused;
+}
+@keyframes feature-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.feature-fade {
+    animation: feature-fade-in 200ms ease-out;
+}
+.features-pause {
+    display: none;
+    font-size: 14px;
+    line-height: 1.4;
+    opacity: 0.64;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    cursor: pointer;
+}
+.features-pause:hover {
+    opacity: 1;
+}
+.features-pause:focus-visible {
+    outline: 2px solid var(--color-boli);
+    outline-offset: 4px;
+}
+.is-playing .features-pause {
+    display: inline-block;
+}
+.features-pause-off,
+.is-held .features-pause-on {
+    display: none;
+}
+.is-held .features-pause-off {
+    display: inline;
+}
 @media (min-width: 768px) {
     .feature-frame {
         padding: 40px;
@@ -203,6 +257,12 @@ html[lang="en"] .hero-lang-en {
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         gap: 64px;
         align-items: start;
+    }
+    .is-index .features-side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 48px;
     }
     .is-index .features-tabs {
         display: flex;
