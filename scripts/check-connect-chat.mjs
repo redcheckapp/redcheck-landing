@@ -153,7 +153,10 @@ try {
     {
         const { context, page } = await open(browser, desktop);
         await page.waitForTimeout(2000);
-        await page.click('#lang-toggle');
+        // The language button lives in the navbar, which hides once the page
+        // scrolls down to the chat (spec specs/landing-nav-controls.md), so
+        // it is clicked from the page rather than by pointer
+        await page.evaluate(() => document.querySelector('#lang-toggle').click());
         await page.mouse.move(5, 5);
         await page.waitForFunction(() => document.documentElement.lang === 'en');
         const start = Date.now();

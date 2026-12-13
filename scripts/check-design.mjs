@@ -227,6 +227,13 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-nav-controls.md: language and theme live in the navbar
+    "nav-controls": () => [
+        ...(existsSync(path("src/components/FloatingControls.astro")) ? ["src/components/FloatingControls.astro still exists"] : []),
+        ...mentions("src/layouts/Layout.astro", [/FloatingControls/, /NavControls/]),
+        ...(/<NavControls\s*\/>/.test(read("src/components/Navbar.astro")) ? [] : ["src/components/Navbar.astro does not render NavControls"]),
+    ],
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

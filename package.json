@@ -17,6 +17,7 @@
     "check:connect-picker": "node scripts/check-connect-picker.mjs",
     "check:hiw-draw": "node scripts/check-hiw-draw.mjs",
     "check:hero-phone": "node scripts/check-hero-phone.mjs",
+    "check:navbar": "node scripts/check-navbar.mjs",
     "astro": "astro"
   },
   "dependencies": {

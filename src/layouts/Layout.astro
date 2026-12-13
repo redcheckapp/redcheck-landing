@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
-import FloatingControls from '../components/FloatingControls.astro';
 import ScrollToTop from '../components/ScrollToTop.astro';
 
 interface Props {
@@ -143,9 +142,6 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
 
         <!-- Contenido de las páginas -->
         <slot />
-        
-        <!-- Panel flotante inferior izquierdo (Idioma y Tema) -->
-        <FloatingControls />
         
         <!-- Botón flotante inferior derecho (Volver arriba) -->
         <ScrollToTop />
