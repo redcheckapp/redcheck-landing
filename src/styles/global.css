@@ -137,15 +137,11 @@ html[lang="en"] .hero-lang-en {
 
 /*
  * Features (see Features.astro). Stacked by default, which is also the
- * layout without the script; once the script adds .is-index, the titles
- * become tabs (on the left from md up, on top on phones) and only the chosen
- * feature shows. Display
- * of the pictures stays in Tailwind classes (flex, dark:hidden), since a rule
- * here would outrank them.
+ * layout without the script; once the script adds .is-slides, it shows one
+ * feature at a time as a slide (spec specs/landing-features-slides.md).
+ * Display of the pictures stays in Tailwind classes (flex, dark:hidden),
+ * since a rule here would outrank them.
  */
-.features-side {
-    display: none;
-}
 .features-panels {
     display: flex;
     flex-direction: column;
@@ -164,161 +160,140 @@ html[lang="en"] .hero-lang-en {
     align-items: center;
     justify-content: center;
 }
-.feature-tab {
-    text-align: left;
-    font-size: 28px;
-    font-weight: 800;
-    line-height: 1.2;
-    cursor: pointer;
-}
-.feature-tab > span {
-    opacity: 0.64;
-    transition: opacity 150ms;
-}
-.feature-tab:hover > span,
-.feature-tab[aria-selected="true"] > span {
-    opacity: 1;
-}
-.feature-tab:focus-visible {
-    outline: 2px solid var(--color-boli);
-    outline-offset: 4px;
-}
-/* The static pen line under the chosen title */
-.feature-pen {
-    display: block;
-    width: 140px;
-    height: 10px;
-    margin-top: 8px;
-    color: var(--color-boli);
-    visibility: hidden;
-}
-.feature-tab[aria-selected="true"] .feature-pen {
-    visibility: visible;
-}
-
-/*
- * Autoplay (spec specs/landing-features-autoplay.md; the script is in
- * Features.astro). While it plays, the chosen title's pen line draws over 7s
- * and its animationend moves to the next feature, so this duration is the
- * interval. Paused, the line holds where it is. A feature the autoplay brings
- * in fades in over 200ms; one the person chooses shows at once.
- */
-@keyframes feature-progress {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-}
-.is-playing .feature-tab[aria-selected="true"] .feature-pen path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: feature-progress 7s linear forwards;
-}
-.is-playing.is-paused .feature-tab[aria-selected="true"] .feature-pen path {
-    animation-play-state: paused;
-}
-@keyframes feature-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-.feature-fade {
-    animation: feature-fade-in 200ms ease-out;
-}
-.features-pause {
+/* The pen line under a slide's name, and the controls, only exist as slides */
+.feature-pen,
+.features-controls {
     display: none;
-    font-size: 14px;
-    line-height: 1.4;
-    opacity: 0.64;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
-    cursor: pointer;
-}
-.features-pause:hover {
-    opacity: 1;
-}
-.features-pause:focus-visible {
-    outline: 2px solid var(--color-boli);
-    outline-offset: 4px;
-}
-.is-playing .features-pause {
-    display: inline-block;
-}
-.features-pause-off,
-.is-held .features-pause-on {
-    display: none;
-}
-.is-held .features-pause-off {
-    display: inline;
-}
-/* The index, at every width once the script adds .is-index (spec
-   specs/landing-features-mobile.md for phones) */
-.is-index .features-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-}
-.is-index .features-tabs {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-}
-.is-index .feature-title {
-    display: none;
-}
-/* Phones: titles, then the frame, then the text. The panels share one grid
-   cell, so the band is as tall as the tallest and nothing below it moves
-   when the feature changes; the others are hidden, not removed. */
-@media (max-width: 767.98px) {
-    .is-index {
-        display: flex;
-        flex-direction: column;
-        gap: 32px;
-    }
-    .is-index .feature-tab {
-        font-size: 20px;
-    }
-    .is-index .feature-pen {
-        margin-top: 6px;
-    }
-    .is-index .features-panels {
-        display: grid;
-        gap: 0;
-    }
-    .is-index .feature-panel {
-        grid-area: 1 / 1;
-    }
-    .is-index .feature-panel:not([data-selected]) {
-        visibility: hidden;
-    }
-    .is-index .feature-frame {
-        order: 1;
-        margin-top: 0;
-    }
-    .is-index .feature-text {
-        order: 2;
-        margin-top: 24px;
-    }
 }
 @media (min-width: 768px) {
     .feature-frame {
         padding: 40px;
     }
-    .is-index {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: 64px;
-        align-items: start;
+}
+
+/*
+ * The slides. They share one grid cell, so the band is as tall as the
+ * tallest and nothing below it moves; the ones not shown are hidden (and
+ * inert, from the script), not removed. The band clips them sideways while
+ * they slide.
+ */
+#features {
+    overflow-x: clip;
+}
+.is-slides .features-panels {
+    display: grid;
+    gap: 0;
+    max-width: 880px;
+}
+.is-slides .feature-panel {
+    grid-area: 1 / 1;
+}
+.is-slides .feature-panel:not([data-selected]):not(.is-leaving) {
+    visibility: hidden;
+}
+@media (min-width: 768px) {
+    .is-slides .feature-frame {
+        aspect-ratio: 16 / 10;
     }
-    .is-index .features-side {
-        gap: 48px;
-    }
-    .is-index .features-tabs {
-        gap: 28px;
-    }
-    .is-index .feature-panel:not([data-selected]) {
-        display: none;
-    }
+}
+.is-slides .feature-frame {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+.is-slides .feature-frame img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/*
+ * The pen line, the time left. While it plays, the shown slide's line draws
+ * over 7s and its animationend brings the next slide, so this duration is the
+ * interval; paused, it holds where it is. Not playing (reduced motion), it is
+ * drawn whole.
+ */
+.is-slides .feature-pen {
+    display: block;
+    width: 140px;
+    height: 10px;
+    margin-top: 8px;
+    color: var(--color-boli);
+}
+.is-slides .feature-panel:not([data-selected]) .feature-pen {
+    visibility: hidden;
+}
+@keyframes feature-progress {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+.is-playing .feature-panel[data-selected] .feature-pen path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: feature-progress 7s linear forwards;
+}
+.is-playing.is-paused .feature-panel[data-selected] .feature-pen path {
+    animation-play-state: paused;
+}
+
+/* The slide: in from one side while the other leaves to the opposite one */
+@keyframes slide-in-right {
+    from { transform: translateX(calc(100% + 48px)); }
+    to { transform: none; }
+}
+@keyframes slide-in-left {
+    from { transform: translateX(calc(-100% - 48px)); }
+    to { transform: none; }
+}
+@keyframes slide-out-left {
+    to { transform: translateX(calc(-100% - 48px)); }
+}
+@keyframes slide-out-right {
+    to { transform: translateX(calc(100% + 48px)); }
+}
+.slide-in-right { animation: slide-in-right 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-in-left { animation: slide-in-left 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-out-left { animation: slide-out-left 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.slide-out-right { animation: slide-out-right 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* Under the frame; the counter (and "En pausa") left, the links right */
+.is-slides .features-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+    max-width: 880px;
+    margin-top: 24px;
+}
+.features-status {
+    font-size: 14px;
+    opacity: 0.64;
+}
+.features-held {
+    display: none;
+    margin-left: 12px;
+}
+.is-held .features-held {
+    display: inline;
+}
+.features-links {
+    display: flex;
+    gap: 24px;
+}
+.features-link {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    cursor: pointer;
+}
+.features-link:hover {
+    text-decoration-color: currentColor;
+}
+.features-link:focus-visible {
+    outline: 2px solid var(--color-boli);
+    outline-offset: 4px;
 }
 
 html {

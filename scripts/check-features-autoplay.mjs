@@ -1,16 +1,17 @@
-// Checks that Features plays on its own (spec specs/landing-features-autoplay.md).
-// Serves dist/ itself, like check-hero-fit.mjs (run `npm run build` first),
-// and drives the page in Playwright's Chromium. Prints one line per failure
-// and exits 1, or prints "ok" and exits 0.
+// Checks the Features slides (spec specs/landing-features-slides.md): one
+// slide at a time, passing on their own every 7s, pausing under the pointer,
+// held by a tap or click on the frame, moved by hand, and still under reduced
+// motion. Serves dist/ itself, like check-hero-fit.mjs (run `npm run build`
+// first), and drives the page in Playwright's Chromium. Prints one line per
+// failure and exits 1, or prints "ok" and exits 0.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
 
-// A little over one 7s interval, and a little over two
+// A little over one 7s interval
 const ONE_TURN = 8000;
-const TWO_TURNS = 15000;
 
 if (!existsSync('dist/index.html')) {
     console.error('dist/index.html is missing; run npm run build first');
@@ -48,20 +49,35 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const failures = [];
 const fail = (msg) => failures.push(msg);
 
-// The index of the selected title, from 0
-const selected = (page) =>
-    page.evaluate(() =>
-        [...document.querySelectorAll('#features-index [role="tab"]')].findIndex((t) => t.getAttribute('aria-selected') === 'true'),
-    );
+const FRAME = '#features-slides .feature-panel[data-selected] .feature-frame';
+
+// The index of the slide shown, from 0
+const shown = (page) =>
+    page.evaluate(() => [...document.querySelectorAll('#features-slides .feature-panel')].findIndex((p) => p.hasAttribute('data-selected')));
+const visibleSlides = (page) =>
+    page.evaluate(() => [...document.querySelectorAll('#features-slides .feature-panel')].filter((p) => getComputedStyle(p).visibility === 'visible').length);
+const heldShows = (page) =>
+    page.evaluate(() => {
+        const el = document.querySelector('#features-index .features-held');
+        return !!el && el.getClientRects().length > 0;
+    });
+const bandHeight = (page) => page.evaluate(() => document.getElementById('features').getBoundingClientRect().height);
 
 async function open(browser, options) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     await page.goto(base, { waitUntil: 'load' });
-    // Keep the pointer away from the index, then bring the index into view
+    // Keep the pointer away from the frame, then bring the slides into view at
+    // once (the page scrolls smoothly, so measuring right away would miss)
     await page.mouse.move(5, 5);
-    await page.evaluate(() => document.getElementById('features-index').scrollIntoView({ block: 'center' }));
+    await page.evaluate(() => document.getElementById('features-slides').scrollIntoView({ block: 'center', behavior: 'instant' }));
     return { context, page };
+}
+
+// Checks one expectation of the slide shown
+async function expectShown(page, want, label) {
+    const now = await shown(page);
+    if (now !== want) fail(`${label}; slide ${now + 1} is shown, not slide ${want + 1}`);
 }
 
 let browser;
@@ -75,70 +91,113 @@ try {
         process.exit(1);
     }
     const desktop = { viewport: { width: 1440, height: 900 } };
+    const phone = { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true };
 
-    // It advances on its own
+    // Desktop; one slide, passing on its own
     {
         const { context, page } = await open(browser, desktop);
+        const visible = await visibleSlides(page);
+        if (visible !== 1) fail(`desktop; ${visible} slides are visible, not 1`);
         await page.waitForTimeout(ONE_TURN);
-        const now = await selected(page);
-        if (now !== 1) fail(`after ${ONE_TURN}ms in view, title ${now + 1} is selected, not title 2`);
+        await expectShown(page, 1, `desktop; after ${ONE_TURN}ms in view`);
         await context.close();
     }
 
-    // The pointer over the index pauses it
+    // Desktop; the pointer over the frame pauses it
     {
         const { context, page } = await open(browser, desktop);
-        await page.hover('#features-index .features-panels');
-        const before = await selected(page);
+        await page.hover(FRAME);
         await page.waitForTimeout(ONE_TURN);
-        const after = await selected(page);
-        if (after !== before) fail(`with the pointer over the index, the selection moved from title ${before + 1} to ${after + 1}`);
+        await expectShown(page, 0, 'desktop; with the pointer over the frame');
         await context.close();
     }
 
-    // Choosing a title stops it for good
+    // Desktop; a click on the frame holds it, a second one resumes it
     {
         const { context, page } = await open(browser, desktop);
-        await page.click('#features-index [role="tab"]:nth-child(3)');
+        await page.click(FRAME);
         await page.mouse.move(5, 5);
-        await page.waitForTimeout(TWO_TURNS);
-        const now = await selected(page);
-        if (now !== 2) fail(`after choosing title 3 and waiting ${TWO_TURNS}ms, title ${now + 1} is selected`);
+        await page.waitForTimeout(ONE_TURN);
+        await expectShown(page, 0, 'desktop; held by a click on the frame');
+        if (!(await heldShows(page))) fail('desktop; "En pausa" does not show while held');
+        await page.click(FRAME);
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(ONE_TURN);
+        await expectShown(page, 1, 'desktop; after a second click resumed it');
         await context.close();
     }
 
-    // Reduced motion never starts it
+    // Desktop; Anterior and Siguiente, wrapping, and it keeps playing after
+    {
+        const { context, page } = await open(browser, desktop);
+        await page.click('#features-index .features-next');
+        await expectShown(page, 1, 'desktop; after Siguiente');
+        await page.click('#features-index .features-prev');
+        await expectShown(page, 0, 'desktop; after Anterior');
+        await page.click('#features-index .features-prev');
+        await expectShown(page, 3, 'desktop; after Anterior on the first slide');
+        await page.click('#features-index .features-next');
+        await expectShown(page, 0, 'desktop; after Siguiente on the last slide');
+        await page.click('#features-index .features-next');
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(ONE_TURN);
+        await expectShown(page, 2, 'desktop; after Siguiente, once the time is up');
+        await context.close();
+    }
+
+    // Desktop; dragging the frame 100px to the left passes it
+    {
+        const { context, page } = await open(browser, desktop);
+        const box = await page.locator(FRAME).boundingBox();
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x - 50, y, { steps: 5 });
+        await page.mouse.move(x - 100, y, { steps: 5 });
+        await page.mouse.up();
+        await expectShown(page, 1, 'desktop; after dragging the frame 100px to the left');        await context.close();
+    }
+
+    // Desktop; reduced motion never plays it
     {
         const { context, page } = await open(browser, { ...desktop, reducedMotion: 'reduce' });
         await page.waitForTimeout(ONE_TURN);
-        const now = await selected(page);
-        if (now !== 0) fail(`with reduced motion, title ${now + 1} is selected after ${ONE_TURN}ms, not title 1`);
+        await expectShown(page, 0, `desktop with reduced motion; after ${ONE_TURN}ms`);
         await context.close();
     }
 
-    // Phones get the index too, playing, and the band keeps its height
-    // (spec specs/landing-features-mobile.md)
-    const phone = { viewport: { width: 360, height: 800 } };
-    const bandHeight = (page) => page.evaluate(() => document.getElementById('features').getBoundingClientRect().height);
+    // Phone; one slide, passing on its own, and the band keeps its height
     {
         const { context, page } = await open(browser, phone);
-        const visibleTabs = await page.evaluate(
-            () => [...document.querySelectorAll('#features-index [role="tab"]')].filter((t) => t.getClientRects().length > 0).length,
-        );
-        if (visibleTabs !== 4) fail(`at 360 wide, ${visibleTabs} titles show as tabs, not 4`);
+        const visible = await visibleSlides(page);
+        if (visible !== 1) fail(`phone; ${visible} slides are visible, not 1`);
         const before = await bandHeight(page);
         await page.waitForTimeout(ONE_TURN);
-        const now = await selected(page);
-        if (now !== 1) fail(`at 360 wide, after ${ONE_TURN}ms in view, title ${now + 1} is selected, not title 2`);
+        await expectShown(page, 1, `phone; after ${ONE_TURN}ms in view`);
         const after = await bandHeight(page);
-        if (Math.abs(after - before) > 1) fail(`at 360 wide, the band went from ${before.toFixed(1)}px to ${after.toFixed(1)}px tall when the feature changed`);
+        if (Math.abs(after - before) > 1) fail(`phone; the band went from ${before.toFixed(1)}px to ${after.toFixed(1)}px tall when the slide changed`);
         await context.close();
     }
+
+    // Phone; a tap holds it, a second tap resumes it
+    {
+        const { context, page } = await open(browser, phone);
+        await page.tap(FRAME);
+        await page.waitForTimeout(ONE_TURN);
+        await expectShown(page, 0, 'phone; held by a tap on the frame');
+        if (!(await heldShows(page))) fail('phone; "En pausa" does not show while held');
+        await page.tap(FRAME);
+        await page.waitForTimeout(ONE_TURN);
+        await expectShown(page, 1, 'phone; after a second tap resumed it');
+        await context.close();
+    }
+
+    // Phone; reduced motion never plays it
     {
         const { context, page } = await open(browser, { ...phone, reducedMotion: 'reduce' });
         await page.waitForTimeout(ONE_TURN);
-        const now = await selected(page);
-        if (now !== 0) fail(`at 360 wide with reduced motion, title ${now + 1} is selected after ${ONE_TURN}ms, not title 1`);
+        await expectShown(page, 0, `phone with reduced motion; after ${ONE_TURN}ms`);
         await context.close();
     }
 } finally {

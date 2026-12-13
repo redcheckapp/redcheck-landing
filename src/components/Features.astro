@@ -1,9 +1,9 @@
 ---
-// Features band (spec specs/landing-sections.md). It is an index; from md up
-// the four titles on the left as tabs, the chosen one's screenshot and text on
-// the right, and on phones the titles on top, then the frame, then the text
-// (spec specs/landing-features-mobile.md). Without the script the four
-// features stack, each with its title. The layout rules (.features-*, .is-index) live in
+// Features band (spec specs/landing-sections.md). With the script it shows one
+// feature at a time as a slide; its name with the pen line, its text, its
+// screenshot and the controls (spec specs/landing-features-slides.md).
+// Without the script the four features stack, each with its title. The
+// layout rules (.features-*, .is-slides) live in
 // global.css, and the script is inline, since the dev server can keep
 // serving a component's old <style> or <script> after it changes.
 //
@@ -90,32 +90,17 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
 
         <div id="features-index" class="features-layout mt-16 md:mt-24">
 
-            <!-- The index: shown from md up once the script runs -->
-            <div class="features-side">
-                <div class="features-tabs" role="tablist" aria-orientation="vertical">
-                    {features.map((f) => (
-                        <button type="button" role="tab" id={`feature-tab-${f.id}`} aria-controls={`feature-${f.id}`} aria-selected="false" class="feature-tab">
-                            <span data-es={f.es} data-en={f.en}>{f.es}</span>
-                            <svg class="feature-pen" viewBox="0 0 140 10" fill="none" aria-hidden="true">
-                                <path d="M2 6.5 C 35 3.5, 85 8, 138 4" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-                            </svg>
-                        </button>
-                    ))}
-                </div>
-                <!-- Stops the motion without choosing a feature; only while autoplay can run -->
-                <button type="button" class="features-pause">
-                    <span class="features-pause-on" data-es="Pausar" data-en="Pause">Pausar</span>
-                    <span class="features-pause-off" data-es="Reanudar" data-en="Resume">Reanudar</span>
-                </button>
-            </div>
-
-            <div class="features-panels">
+            <div id="features-slides" class="features-panels">
                 {features.map((f) => (
                     <article id={`feature-${f.id}`} class="feature-panel flex flex-col">
-                        <h3 class="feature-title text-[26px] font-extrabold leading-[1.2]" data-es={f.es} data-en={f.en}>{f.es}</h3>
-                        <p class="feature-text mt-3 md:mt-6 md:order-2 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
+                        <h3 class="feature-title text-[22px] md:text-[28px] font-extrabold leading-[1.2]" data-es={f.es} data-en={f.en}>{f.es}</h3>
+                        <!-- The time left before the next slide (only as slides) -->
+                        <svg class="feature-pen" viewBox="0 0 140 10" fill="none" aria-hidden="true">
+                            <path d="M2 6.5 C 35 3.5, 85 8, 138 4" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                        <p class="feature-text mt-3 md:mt-4 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
 
-                        <div class="feature-frame band-grain mt-6 md:mt-0 md:order-1 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
+                        <div class="feature-frame band-grain mt-6 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
                             {(['es', 'en'] as const).map((lang) => {
                                 const shot = f.shots[lang];
                                 return (
@@ -144,6 +129,17 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                     </article>
                 ))}
             </div>
+
+            <!-- Only as slides; the script writes the counter -->
+            <div class="features-controls">
+                <p class="features-status">
+                    <span class="features-count"></span><span class="features-held" data-es="En pausa" data-en="Paused">En pausa</span>
+                </p>
+                <div class="features-links">
+                    <button type="button" class="features-link features-prev" aria-controls="features-slides" data-es="Anterior" data-en="Previous">Anterior</button>
+                    <button type="button" class="features-link features-next" aria-controls="features-slides" data-es="Siguiente" data-en="Next">Siguiente</button>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -158,137 +154,182 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
     }
 </style>
 
-<!-- Turns the stack into an index: tabs with arrow keys, Home and End. Without
-     reduced motion it also plays on its own, on phones too (specs
-     specs/landing-features-autoplay.md and specs/landing-features-mobile.md). The timer is the pen line's own CSS
-     animation (7s, in global.css): when it ends the next feature shows, and
-     pausing it is animation-play-state. Choosing a title stops it for good. -->
+<!-- Turns the stack into slides (spec specs/landing-features-slides.md). The
+     timer is the shown slide's pen line, a 7s CSS animation in global.css:
+     when it ends the next slide comes in, and pausing is animation-play-state.
+     Anterior, Siguiente, a swipe, a drag or the arrow keys change it by hand,
+     and the timer starts again on the new slide. The pointer over the frame
+     and keyboard focus pause it; a tap or click on the frame holds it until
+     the next one. Under reduced motion it never plays and changes are instant. -->
 <script is:inline>
     (function () {
         var root = document.getElementById('features-index');
         if (!root) return;
-        var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+        var slidesBox = document.getElementById('features-slides');
         var panels = Array.prototype.slice.call(root.querySelectorAll('.feature-panel'));
-        var tablist = root.querySelector('.features-tabs');
-        var panelsBox = root.querySelector('.features-panels');
-        var pauseBtn = root.querySelector('.features-pause');
+        var count = root.querySelector('.features-count');
+        var n = panels.length;
         var current = 0;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'es'; };
 
-        panels.forEach(function (panel, i) {
-            panel.setAttribute('role', 'tabpanel');
-            panel.setAttribute('aria-labelledby', tabs[i].id);
+        // Counter and labels in both languages; the language switch swaps
+        // data-es/data-en itself, and this keeps the slides' labels in step
+        var labelOf = function (i) {
+            return { es: (i + 1) + ' de ' + n, en: (i + 1) + ' of ' + n };
+        };
+        var writeLabels = function () {
+            var l = lang();
+            var c = labelOf(current);
+            count.setAttribute('data-es', c.es);
+            count.setAttribute('data-en', c.en);
+            count.textContent = c[l];
+            slidesBox.setAttribute('aria-label', l === 'en' ? 'Features' : 'Funciones');
+            panels.forEach(function (panel, i) { panel.setAttribute('aria-label', labelOf(i)[l]); });
+        };
+
+        slidesBox.setAttribute('role', 'region');
+        slidesBox.setAttribute('aria-roledescription', 'carousel');
+        panels.forEach(function (panel) {
+            panel.setAttribute('role', 'group');
+            panel.setAttribute('aria-roledescription', 'slide');
         });
 
-        // Fetches a feature's screenshot in the page's language and theme
+        // Fetches a slide's screenshot in the page's language and theme
         // before its turn, so the frame never shows empty
         var preload = function (index) {
-            var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-            var pics = panels[index].querySelectorAll('.lang-' + lang + '-wrapper picture');
+            var pics = panels[index].querySelectorAll('.lang-' + lang() + '-wrapper picture');
             var dark = document.documentElement.classList.contains('dark');
             var pic = pics.length > 1 ? pics[dark ? 1 : 0] : pics[0];
             var image = pic && pic.querySelector('img');
             if (image) image.loading = 'eager';
         };
 
-        var select = function (index, focus, auto) {
-            current = index;
-            tabs.forEach(function (tab, i) {
-                var on = i === index;
-                tab.setAttribute('aria-selected', on ? 'true' : 'false');
-                tab.tabIndex = on ? 0 : -1;
-                panels[i].toggleAttribute('data-selected', on);
-                panels[i].classList.remove('feature-fade');
-            });
-            if (auto) {
-                // Restart the fade even if this panel faded in before
-                void panels[index].offsetWidth;
-                panels[index].classList.add('feature-fade');
+        var ANIMS = ['slide-in-right', 'slide-in-left', 'slide-out-left', 'slide-out-right', 'is-leaving'];
+        var clear = function (panel) {
+            ANIMS.forEach(function (c) { panel.classList.remove(c); });
+        };
+
+        // Shows slide index; dir 1 comes in from the right, -1 from the left
+        var show = function (index, dir) {
+            index = (index + n) % n;
+            if (index === current) return;
+            var old = panels[current];
+            var next = panels[index];
+            panels.forEach(clear);
+            old.removeAttribute('data-selected');
+            old.inert = true;
+            next.setAttribute('data-selected', '');
+            next.inert = false;
+            if (!reduce) {
+                old.classList.add('is-leaving', dir > 0 ? 'slide-out-left' : 'slide-out-right');
+                next.classList.add(dir > 0 ? 'slide-in-right' : 'slide-in-left');
             }
-            if (focus) tabs[index].focus();
+            current = index;
+            writeLabels();
+            preload((index + 1) % n);
+            preload((index - 1 + n) % n);
         };
 
-        // Autoplay, while it lasts
-        var motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var playing = false;
-        var reasons = { view: true, hover: false, focus: false, hidden: document.hidden, button: false };
+        panels.forEach(function (panel, i) {
+            panel.addEventListener('animationend', function (e) {
+                // Only the slide's own movement; the pen line's end bubbles too
+                if (e.target === panel) clear(panel);
+            });
+            panel.querySelector('.feature-pen path').addEventListener('animationend', function () {
+                if (i === current) show(current + 1, 1);
+            });
+        });
 
+        root.querySelector('.features-prev').addEventListener('click', function () { show(current - 1, -1); });
+        root.querySelector('.features-next').addEventListener('click', function () { show(current + 1, 1); });
+        root.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1, 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1, -1); }
+        });
+
+        // What pauses it
+        var reasons = { view: true, hover: false, focus: false, hidden: document.hidden, held: false };
         var update = function () {
-            var paused = reasons.view || reasons.hover || reasons.focus || reasons.hidden || reasons.button;
+            var paused = reasons.view || reasons.hover || reasons.focus || reasons.hidden || reasons.held;
             root.classList.toggle('is-paused', paused);
+            root.classList.toggle('is-held', reasons.held);
         };
 
-        var stop = function () {
-            if (!playing) return;
-            playing = false;
-            root.classList.remove('is-playing', 'is-paused');
-        };
-
-        var start = function () {
-            if (playing || !motionOk) return;
-            playing = true;
-            root.classList.add('is-playing');
-            preload((current + 1) % tabs.length);
-            update();
-        };
-
-        tabs.forEach(function (tab, i) {
-            tab.addEventListener('click', function () { stop(); select(i, false, false); });
-            tab.addEventListener('keydown', function (e) {
-                var last = tabs.length - 1;
-                var next = null;
-                if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = i === last ? 0 : i + 1;
-                else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = i === 0 ? last : i - 1;
-                else if (e.key === 'Home') next = 0;
-                else if (e.key === 'End') next = last;
-                if (next !== null) {
-                    e.preventDefault();
-                    stop();
-                    select(next, true, false);
+        // The frame: hover pauses (a finger down counts, since a touch
+        // pointer leaves on lift), a tap or click holds, a swipe or drag passes
+        var start = null;
+        panels.forEach(function (panel) {
+            var frame = panel.querySelector('.feature-frame');
+            frame.addEventListener('pointerenter', function () { reasons.hover = true; update(); });
+            frame.addEventListener('pointerleave', function () { reasons.hover = false; update(); });
+            frame.addEventListener('pointerdown', function (e) {
+                if (e.button !== 0) return;
+                start = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, id: e.pointerId };
+                try { frame.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+            });
+            frame.addEventListener('pointermove', function (e) {
+                if (!start || e.pointerId !== start.id) return;
+                start.lastX = e.clientX;
+                start.lastY = e.clientY;
+            });
+            // Decides on release, or when the browser takes the pointer over
+            // (a cancel, or losing the capture), from the last known position
+            var finish = function (x, y, canTap) {
+                if (!start) return;
+                var dx = x - start.x;
+                var dy = y - start.y;
+                start = null;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    show(dx < 0 ? current + 1 : current - 1, dx < 0 ? 1 : -1);
+                } else if (canTap && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+                    reasons.held = !reasons.held;
+                    update();
                 }
+            };
+            frame.addEventListener('pointerup', function (e) {
+                if (start && e.pointerId === start.id) finish(e.clientX, e.clientY, true);
             });
-            // The pen line under the chosen title has drawn: next feature
-            tab.querySelector('.feature-pen path').addEventListener('animationend', function () {
-                if (!playing || i !== current) return;
-                var next = (current + 1) % tabs.length;
-                select(next, false, true);
-                preload((next + 1) % tabs.length);
+            frame.addEventListener('pointercancel', function (e) {
+                if (start && e.pointerId === start.id) finish(start.lastX, start.lastY, false);
             });
+            frame.addEventListener('dragstart', function (e) { e.preventDefault(); });
         });
 
-        // Pointer and focus over the titles or the frame pause it (on phones a
-        // finger down counts, since touch pointers leave on lift or scroll);
-        // the pause button sits outside both, so pressing it never pauses it twice
-        [tablist, panelsBox].forEach(function (zone) {
-            zone.addEventListener('pointerenter', function () { reasons.hover = true; update(); });
-            zone.addEventListener('pointerleave', function () { reasons.hover = false; update(); });
-            zone.addEventListener('focusin', function () { reasons.focus = true; update(); });
-            zone.addEventListener('focusout', function (e) {
-                if (!zone.contains(e.relatedTarget)) { reasons.focus = false; update(); }
-            });
-        });
-
-        pauseBtn.addEventListener('click', function () {
-            reasons.button = !reasons.button;
-            root.classList.toggle('is-held', reasons.button);
+        // Keyboard focus pauses it; a mouse click on a link does not
+        root.addEventListener('focusin', function (e) {
+            reasons.focus = e.target.matches(':focus-visible');
             update();
+        });
+        root.addEventListener('focusout', function (e) {
+            if (!root.contains(e.relatedTarget)) { reasons.focus = false; update(); }
         });
 
         document.addEventListener('visibilitychange', function () {
             reasons.hidden = document.hidden;
             update();
         });
+        window.addEventListener('language-change', writeLabels);
 
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
                 reasons.view = entries[0].intersectionRatio < 0.5;
                 update();
-            }, { threshold: 0.5 }).observe(root);
+            }, { threshold: 0.5 }).observe(slidesBox);
         } else {
             reasons.view = false;
         }
 
-        root.classList.add('is-index');
-        select(0, false, false);
-        start();
+        panels.forEach(function (panel, i) {
+            panel.toggleAttribute('data-selected', i === 0);
+            panel.inert = i !== 0;
+        });
+        writeLabels();
+        root.classList.add('is-slides');
+        if (!reduce) {
+            root.classList.add('is-playing');
+            preload(1);
+        }
+        update();
     })();
 </script>
