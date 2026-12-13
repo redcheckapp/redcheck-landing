@@ -247,6 +247,21 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-hero-check-align.md: the check a little right and up
+    "hero-check-align": () => {
+        const file = "src/components/Hero.astro";
+        const rules = [...read(file).matchAll(/\.hero-check-anchor :global\(\.hero-check\)\s*\{([^}]*)\}/g)].map((m) => m[1]);
+        if (rules.length < 2) return [`${file} has not both .hero-check rules (base and 640px)`];
+        const [base, wide] = rules;
+        const left = parseFloat(base.match(/left:\s*([\d.]+)em/)?.[1] ?? "NaN");
+        const bottom = (rule) => parseFloat(rule.match(/bottom:\s*calc\(var\(--rule\)\s*\*\s*-([\d.]+)\)/)?.[1] ?? "NaN");
+        const problems = [];
+        if (!(left >= 0.35 && left <= 0.5)) problems.push(`the check's left is ${left}em, not between 0.35 and 0.5`);
+        if (!(bottom(base) >= 0.3625 && bottom(base) <= 0.4625)) problems.push(`below 640px its bottom is -${bottom(base)} rules, not between -0.4625 and -0.3625`);
+        if (!(bottom(wide) >= 0.55 && bottom(wide) <= 0.65)) problems.push(`from 640px its bottom is -${bottom(wide)} rules, not between -0.65 and -0.55`);
+        return problems.map((p) => `${file}; ${p}`);
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
