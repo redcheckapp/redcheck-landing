@@ -140,6 +140,19 @@ const CHECKS = {
         if (!path) return ["src/components/PenCheck.astro has no check path (d=\"M5 27\")"];
         return path.includes("pen-ink") ? ["src/components/PenCheck.astro's check path has pen-ink"] : [];
     },
+
+    // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
+    "pen-no-dot": () => {
+        const pen = read("src/components/PenCheck.astro");
+        const rules = [...pen.matchAll(/\.pen-stroke\s*\{([^}]*)\}/g)].map((m) => m[1]);
+        const keyframes = pen.match(/@keyframes pen-draw\s*\{([\s\S]*?)\n\s*\}/)?.[1] ?? "";
+        const problems = [];
+        if (!rules[0]?.includes("visibility: hidden")) problems.push("the .pen-stroke rule is not visibility: hidden");
+        if ((keyframes.match(/visibility: visible/g) ?? []).length < 2) problems.push("the pen-draw keyframes do not set visibility: visible at both ends");
+        // The reduced motion rule is the last one, inside its media query
+        if (rules.length < 2 || !rules.at(-1).includes("visibility: visible")) problems.push("the reduced motion .pen-stroke rule is not visibility: visible");
+        return problems.map((p) => `src/components/PenCheck.astro; ${p}`);
+    },
 };
 
 const run = (id) => {

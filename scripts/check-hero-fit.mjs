@@ -110,6 +110,34 @@ try {
         process.exit(1);
     }
 
+    // Part 11 (specs/landing-pen-no-dot.md): nothing of the check or the
+    // strike shows before it draws, all of it after, and the strike of the
+    // language laid aside never
+    {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(base, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(300);
+        const strokes = () =>
+            page.evaluate(() => {
+                const shown = (sel) => [...document.querySelectorAll(sel)].map((p) => getComputedStyle(p).visibility === 'visible');
+                return {
+                    check: shown('.hero-check path'),
+                    strike: shown('.hero-lang-es .hero-word-strike path'),
+                    other: shown('.hero-lang-en .hero-word-strike path'),
+                };
+            });
+        const early = await strokes();
+        if (early.check.some(Boolean)) failures.push('1440x900: the check shows 300ms after load, before it draws');
+        if (early.strike.some(Boolean)) failures.push('1440x900: part of the strike shows 300ms after load, before it draws');
+        await page.waitForTimeout(PEN_DONE_MS);
+        const late = await strokes();
+        if (!late.check.length || !late.check.every(Boolean)) failures.push('1440x900: the check is not shown once the pen is done');
+        if (!late.strike.length || !late.strike.every(Boolean)) failures.push('1440x900: the strike is not all shown once the pen is done');
+        if (late.other.some(Boolean)) failures.push('1440x900: the strike of the English task shows on the Spanish page');
+        await context.close();
+    }
+
     for (const [width, height] of SIZES) {
         const context = await browser.newContext({ viewport: { width, height } });
         const page = await context.newPage();

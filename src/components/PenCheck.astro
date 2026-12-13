@@ -5,7 +5,8 @@
 // It also owns what every pen stroke on the page shares:
 // - the draw animation: any SVG path with pathLength="1" and the class
 //   "pen-stroke" draws itself once, after --pen-delay, over --pen-duration,
-//   and is simply drawn under prefers-reduced-motion;
+//   and is simply drawn under prefers-reduced-motion; until it starts it is
+//   hidden, since an empty dash with round caps still paints a dot;
 // - the ink: paths with the class "pen-ink" get uneven, inked edges from one
 //   SVG filter defined here. Render PenCheck once per page, since the filter
 //   has a fixed id.
@@ -60,19 +61,32 @@ const { animate = false, delay = '0s', duration = '0.3s', class: className = '' 
 </svg>
 
 <style is:global>
+    /* Hidden until its animation starts (spec specs/landing-pen-no-dot.md):
+       while it waits, the empty dash still paints its round cap, a red dot.
+       Both keyframes set it visible, so the forwards fill keeps it shown. */
     @keyframes pen-draw {
-        from { stroke-dashoffset: 1; }
-        to { stroke-dashoffset: 0; }
+        from { stroke-dashoffset: 1; visibility: visible; }
+        to { stroke-dashoffset: 0; visibility: visible; }
     }
 
     .pen-stroke {
+        visibility: hidden;
         stroke-dasharray: 1;
         stroke-dashoffset: 1;
         animation: pen-draw var(--pen-duration, 0.3s) cubic-bezier(0.55, 0, 0.35, 1) var(--pen-delay, 0s) forwards;
     }
 
+    /* A visible child shows through a hidden parent, so the hero's strokes for
+       the language laid aside (global.css, .hero-lang-*) stay hidden; only
+       !important outranks the animation. */
+    html:not([lang="en"]) .hero-lang-en .pen-stroke,
+    html[lang="en"] .hero-lang-es .pen-stroke {
+        visibility: hidden !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .pen-stroke {
+            visibility: visible;
             stroke-dashoffset: 0;
             animation: none;
         }
