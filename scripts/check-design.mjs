@@ -370,6 +370,21 @@ const CHECKS = {
         return problems.map((p) => `src/components/PenCheck.astro; ${p}`);
     },
 
+    // specs/landing-hero-strike-mid.md: the strike across the middle of the words
+    "hero-strike-mid": () => {
+        const file = "src/components/Hero.astro";
+        const block = read(file).match(/const STRIKES = \[([\s\S]*?)\n\];/)?.[1] ?? "";
+        const strokes = block.split("\n").filter((line) => line.includes("curves:"));
+        if (strokes.length !== 2) return [`${file}'s STRIKES does not have two strokes`];
+        const ranges = [[26, 30], [30, 34]];
+        return strokes.flatMap((line, i) => {
+            const ys = [...line.matchAll(/(-?[\d.]+)[ ,]\s*(-?[\d.]+)/g)].map((m) => parseFloat(m[2]));
+            const [lo, hi] = ranges[i];
+            const off = ys.filter((y) => y < lo || y > hi);
+            return ys.length === 0 ? [`${file}; stroke ${i + 1} has no curves`] : off.length ? [`${file}; stroke ${i + 1} has y ${off.join(", ")}, outside ${lo} to ${hi}`] : [];
+        });
+    },
+
     // specs/landing-features-no-paused.md: no "En pausa" label in Features
     "features-no-paused": () =>
         ["src/components/Features.astro", "src/styles/global.css"].flatMap((file) =>
