@@ -150,7 +150,7 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
                             <section id={assistant.id} class="connect-panel scroll-mt-28">
                                 <h3 class="connect-panel-name text-[24px] md:text-[28px] font-extrabold">{assistant.name}</h3>
                                 <p class={`connect-note text-[16px] ${muted}`} data-es={assistant.note.es} data-en={assistant.note.en}>{assistant.note.es}</p>
-                                <ol class="connect-steps max-w-[60ch]">
+                                <ol class="connect-steps max-w-[60ch] lg:max-w-none">
                                     {assistant.steps.map((step, index) => (
                                         <li class="connect-step grid grid-cols-[1.5rem_1fr] gap-x-3 text-[18px]">
                                             <svg viewBox="0 0 24 32" fill="none" class="connect-digit text-boli" aria-hidden="true">

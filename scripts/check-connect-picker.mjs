@@ -151,6 +151,31 @@ try {
         await context.close();
     }
 
+    // Part 17: from lg up every step of every assistant is one rule tall, in
+    // both languages
+    for (const [width, height] of [[1440, 900], [1024, 768]]) {
+        const context = await browser.newContext({ viewport: { width, height } });
+        const page = await context.newPage();
+        await page.goto(base, { waitUntil: 'load' });
+        for (const lang of ['es', 'en']) {
+            if (lang === 'en') {
+                await page.click('#lang-toggle');
+                await page.waitForFunction(() => document.documentElement.lang === 'en');
+            }
+            for (const id of ['claude', 'chatgpt', 'gemini']) {
+                await page.click(`#tab-${id}`);
+                const heights = await page.evaluate((panelId) => {
+                    const rule = parseFloat(getComputedStyle(document.querySelector('.connect-paper')).getPropertyValue('--rule'));
+                    return [...document.querySelectorAll(`#${panelId} .connect-step`)].map((s) => [s.getBoundingClientRect().height, rule]);
+                }, id);
+                heights.forEach(([h, rule], i) => {
+                    if (Math.abs(h - rule) > 1) fail(`${width}x${height} ${lang}; ${id} step ${i + 1} is ${h.toFixed(1)}px tall, not one ${rule}px line`);
+                });
+            }
+        }
+        await context.close();
+    }
+
     // Without JavaScript all three panels show
     {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
