@@ -134,7 +134,27 @@ html[lang="en"] .hero-lang-en {
     font-size: 18px;
     line-height: var(--rule);
 }
-/* From md up, the arrow to the next number (spec specs/landing-hiw-draw.md):
+/* On phones the steps are one row passed with a swipe (spec
+   specs/landing-hiw-swipe.md): each 80% of the column, so the next one peeks
+   in, snapping to the start; the ol's 24px padding stays at both ends */
+@media (max-width: 767.98px) {
+    .hiw-steps {
+        grid-auto-flow: column;
+        grid-auto-columns: 80%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 24px;
+        scrollbar-width: none;
+    }
+    .hiw-steps::-webkit-scrollbar {
+        display: none;
+    }
+    .hiw-steps > li {
+        scroll-snap-align: start;
+    }
+}
+/* The arrow to the next number (spec specs/landing-hiw-draw.md):
    in the two rules above the title, from just right of this number across
    the 48px column gap to 8px before the next one. An SVG takes its width
    from its viewBox, not from left and right, so it is set here. */

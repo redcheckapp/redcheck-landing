@@ -1,7 +1,8 @@
 // Checks that HowItWorks draws itself (spec specs/landing-hiw-draw.md): its
-// numbers in boli and, from md up, its two arrows in hecho, hidden until the
-// steps are scrolled into view and drawn 3s after, or drawn at once under
-// reduced motion. Serves dist/ itself, like the other checks (run
+// numbers in boli and its two arrows in hecho, hidden until the steps are
+// scrolled into view and drawn 3s after, or drawn at once under reduced
+// motion; and that on phones the steps are a swipe row (spec
+// specs/landing-hiw-swipe.md). Serves dist/ itself, like the other checks (run
 // `npm run build` first), and drives the page in Playwright's Chromium.
 // Prints one line per failure and exits 1, or prints "ok" and exits 0.
 import { existsSync } from 'node:fs';
@@ -76,11 +77,11 @@ try {
         process.exit(1);
     }
     const sizes = [
-        ['1440', { viewport: { width: 1440, height: 900 } }, true],
-        ['360', { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true }, false],
+        ['1440', { viewport: { width: 1440, height: 900 } }],
+        ['360', { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true }],
     ];
 
-    for (const [label, options, arrows] of sizes) {
+    for (const [label, options] of sizes) {
         const context = await browser.newContext(options);
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
@@ -101,20 +102,41 @@ try {
             if (!s.drawn) fail(`${label}; digit ${i + 1} is not drawn 3s after scrolling to the band`);
         });
         after.arrows.forEach((s, i) => {
-            if (arrows) {
-                if (s.color !== HECHO) fail(`${label}; arrow path ${i + 1} is ${s.color}, not hecho`);
-                if (!s.drawn || !s.displayed) fail(`${label}; arrow path ${i + 1} is not drawn 3s after scrolling to the band`);
-            } else if (s.displayed) {
-                fail(`${label}; arrow path ${i + 1} is displayed on a phone`);
-            }
+            if (s.color !== HECHO) fail(`${label}; arrow path ${i + 1} is ${s.color}, not hecho`);
+            if (!s.drawn || !s.displayed) fail(`${label}; arrow path ${i + 1} is not drawn 3s after scrolling to the band`);
         });
+
+        // Spec specs/landing-hiw-swipe.md: on phones one row that scrolls
+        // sideways, the page itself never does, and the last step is reachable
+        if (label === '360') {
+            const row = await page.evaluate(() => {
+                const ol = document.querySelector('.hiw-steps');
+                return {
+                    tops: [...ol.children].map((li) => Math.round(li.getBoundingClientRect().top)),
+                    scrollWidth: ol.scrollWidth,
+                    clientWidth: ol.clientWidth,
+                    pageWidth: document.documentElement.scrollWidth,
+                    viewport: innerWidth,
+                };
+            });
+            if (new Set(row.tops).size !== 1) fail(`360; the steps' tops are [${row.tops.join(', ')}], not one row`);
+            if (!(row.scrollWidth > row.clientWidth)) fail(`360; the row does not scroll sideways (scrollWidth ${row.scrollWidth}, clientWidth ${row.clientWidth})`);
+            if (row.pageWidth !== row.viewport) fail(`360; the page is ${row.pageWidth}px wide, wider than the ${row.viewport}px viewport`);
+            await page.evaluate(() => {
+                const ol = document.querySelector('.hiw-steps');
+                ol.scrollTo({ left: ol.scrollWidth, behavior: 'instant' });
+            });
+            await page.waitForTimeout(300);
+            const last = await page.evaluate(() => document.querySelector('.hiw-steps > li:last-child').getBoundingClientRect().toJSON());
+            if (last.left < 0 || last.right > 360) fail(`360; at the row's end the last step spans ${last.left.toFixed(0)} to ${last.right.toFixed(0)}px, not inside the viewport`);
+        }
         await context.close();
     }
 
-    // From md up each arrow starts after its own number and ends before the
-    // next one, at every width (an absolute SVG once kept its viewBox width
-    // and ran through the numbers on narrow screens)
-    for (const width of [768, 930, 1024, 1440]) {
+    // Each arrow starts after its own number and ends before the next one, at
+    // every width (an absolute SVG once kept its viewBox width and ran through
+    // the numbers on narrow screens)
+    for (const width of [360, 768, 930, 1024, 1440]) {
         const context = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });

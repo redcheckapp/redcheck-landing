@@ -207,6 +207,14 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-hiw-swipe.md: on phones HowItWorks is a snapping row
+    "hiw-swipe": () => {
+        const css = read("src/styles/global.css");
+        const blocks = [...css.matchAll(/@media \(max-width: 767\.98px\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]);
+        const ok = blocks.some((b) => /\.hiw-steps\s*\{[^}]*scroll-snap-type:\s*x mandatory/.test(b));
+        return ok ? [] : ["src/styles/global.css has no .hiw-steps rule with scroll-snap-type: x mandatory inside a max-width: 767.98px media query"];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

@@ -3,9 +3,10 @@
 // paper, each with the hero's handwritten number. It is a real sequence, so
 // it is numbered, and since it is one, the pen draws it in order the first
 // time the steps come into view (spec specs/landing-hiw-draw.md): the numbers
-// in boli and, from md up, a curved arrow in hecho from each number to the
-// next one, so the three read as one path. Without the script or under
-// reduced motion it all shows drawn.
+// in boli and a curved arrow in hecho from each number to the next one, so
+// the three read as one path. Without the script or under reduced motion it
+// all shows drawn. On phones the steps are a row passed with a swipe, the
+// next one peeking in (spec specs/landing-hiw-swipe.md).
 //
 // The paper: rules every 32px (--rule), with every line of text one rule tall
 // and its baseline on a rule; the 26px titles are nudged up 3px to share the
@@ -76,7 +77,7 @@ const head = 'M284 17 L296 26 L283 33';
                         <path class="hiw-stroke" d={digits[i]} pathLength="1" style={pen(timing.digits[i])} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                     {i < steps.length - 1 && (
-                        <svg viewBox="0 0 300 64" preserveAspectRatio="none" fill="none" class="hiw-arrow text-hecho absolute top-0 hidden md:block" aria-hidden="true">
+                        <svg viewBox="0 0 300 64" preserveAspectRatio="none" fill="none" class="hiw-arrow text-hecho absolute top-0 block" aria-hidden="true">
                             <path class="hiw-stroke hiw-arrow-curve" d={curve} pathLength="1" style={pen(timing.curves[i])} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
                             <path class="hiw-stroke hiw-arrow-head" d={head} pathLength="1" style={pen(timing.heads[i])} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
