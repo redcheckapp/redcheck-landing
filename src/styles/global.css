@@ -533,7 +533,8 @@ html[lang="en"] .hero-lang-en {
 .slide-out-right { animation: slide-out-right 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 /* Under the slide, as wide as it and centred while stacked, left aligned once
-   split; the links, then "En pausa" while held */
+   split; the links only, since the stopped pen line already shows a hold
+   (spec specs/landing-features-no-paused.md) */
 .is-slides .features-controls {
     display: flex;
     flex-wrap: wrap;
@@ -548,17 +549,6 @@ html[lang="en"] .hero-lang-en {
         max-width: none;
         margin-inline: 0;
     }
-}
-.features-status {
-    font-size: 14px;
-    opacity: 0.64;
-}
-.features-held {
-    display: none;
-    margin-left: 12px;
-}
-.is-held .features-held {
-    display: inline;
 }
 .features-links {
     display: flex;

@@ -61,10 +61,20 @@ const shown = (page) =>
 const slideCount = (page) => page.evaluate(() => document.querySelectorAll('#features-slides .feature-panel').length);
 const visibleSlides = (page) =>
     page.evaluate(() => [...document.querySelectorAll('#features-slides .feature-panel')].filter((p) => getComputedStyle(p).visibility === 'visible').length);
-const heldShows = (page) =>
+// While held, the shown slide's pen line is paused and the controls hold no
+// label, only the links (spec specs/landing-features-no-paused.md)
+const heldProblems = (page) =>
     page.evaluate(() => {
-        const el = document.querySelector('#features-index .features-held');
-        return !!el && el.getClientRects().length > 0;
+        const problems = [];
+        const path = document.querySelector('#features-slides .feature-panel[data-selected] .feature-pen path');
+        const anim = path && path.getAnimations()[0];
+        if (!anim) problems.push('the pen line has no animation');
+        else if (anim.playState !== 'paused') problems.push(`the pen line is ${anim.playState}, not paused`);
+        const controls = document.querySelector('#features-index .features-controls');
+        const extra = [...controls.querySelectorAll('*')]
+            .filter((el) => !el.closest('.features-links') && el.getClientRects().length > 0 && el.textContent.trim());
+        if (extra.length) problems.push(`the controls show "${extra[0].textContent.trim()}"`);
+        return problems;
     });
 const bandHeight = (page) => page.evaluate(() => document.getElementById('features').getBoundingClientRect().height);
 // The shown frame's size, and the slide's height from its name to the controls
@@ -249,7 +259,7 @@ try {
         await page.mouse.move(5, 5);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, 'desktop; held by a click on the frame');
-        if (!(await heldShows(page))) fail('desktop; "En pausa" does not show while held');
+        (await heldProblems(page)).forEach((p) => fail(`desktop; while held, ${p}`));
         await page.click(FRAME);
         await page.mouse.move(5, 5);
         await page.waitForTimeout(ONE_TURN);
@@ -330,7 +340,7 @@ try {
         await page.tap(FRAME);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, 'phone; held by a tap on the frame');
-        if (!(await heldShows(page))) fail('phone; "En pausa" does not show while held');
+        (await heldProblems(page)).forEach((p) => fail(`phone; while held, ${p}`));
         await page.tap(FRAME);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 2, 'phone; after a second tap resumed it');

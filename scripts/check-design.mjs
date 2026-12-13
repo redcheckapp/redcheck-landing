@@ -366,6 +366,11 @@ const CHECKS = {
         if (rules.length < 2 || !rules.at(-1).includes("visibility: visible")) problems.push("the reduced motion .pen-stroke rule is not visibility: visible");
         return problems.map((p) => `src/components/PenCheck.astro; ${p}`);
     },
+
+    // specs/landing-features-no-paused.md: no "En pausa" label in Features
+    "features-no-paused": () =>
+        ["src/components/Features.astro", "src/styles/global.css"].flatMap((file) =>
+            mentions(file, [/features-held/, /features-status/, /En pausa/, /Paused/])),
 };
 
 const run = (id) => {

@@ -173,9 +173,6 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                     <button type="button" class="features-link features-prev" aria-controls="features-slides" data-es="Anterior" data-en="Previous">Anterior</button>
                     <button type="button" class="features-link features-next" aria-controls="features-slides" data-es="Siguiente" data-en="Next">Siguiente</button>
                 </div>
-                <p class="features-status">
-                    <span class="features-held" data-es="En pausa" data-en="Paused">En pausa</span>
-                </p>
             </div>
         </div>
     </div>
@@ -300,7 +297,6 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
         var update = function () {
             var paused = reasons.view || reasons.hover || reasons.focus || reasons.hidden || reasons.held;
             root.classList.toggle('is-paused', paused);
-            root.classList.toggle('is-held', reasons.held);
         };
 
         // The frame: hover pauses (a finger down counts, since a touch
