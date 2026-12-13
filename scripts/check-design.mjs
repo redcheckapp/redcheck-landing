@@ -288,6 +288,8 @@ const CHECKS = {
         return [
             ...(/<Story\s*\/>/.test(page) ? [] : [`${file} does not render Story`]),
             ...(/<h1\b/.test(page) ? [] : [`${file} has no h1`]),
+            // specs/landing-about-no-cta.md: no closing band on /about
+            ...mentions(file, [/FinalCTA/]),
             ...mentions("src/pages/index.astro", [/import Story\b/]),
             ...links("src/components/Navbar.astro"),
             ...links("src/components/Footer.astro"),
