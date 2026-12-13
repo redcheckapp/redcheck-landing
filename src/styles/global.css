@@ -184,6 +184,7 @@ html[lang="en"] .hero-lang-en {
     display: grid;
     gap: 0;
     max-width: 600px;
+    margin-inline: auto;
 }
 .is-slides .feature-panel {
     grid-area: 1 / 1;
@@ -262,7 +263,7 @@ html[lang="en"] .hero-lang-en {
     justify-content: space-between;
     gap: 12px 24px;
     max-width: 600px;
-    margin-top: 24px;
+    margin: 24px auto 0;
 }
 .features-status {
     font-size: 14px;

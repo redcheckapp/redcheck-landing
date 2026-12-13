@@ -70,7 +70,13 @@ const slideSize = (page) =>
         const frame = panel.querySelector('.feature-frame').getBoundingClientRect();
         const top = panel.querySelector('.feature-title').getBoundingClientRect().top;
         const bottom = document.querySelector('#features-index .features-controls').getBoundingClientRect().bottom;
-        return { width: frame.width, height: frame.height, slide: bottom - top };
+        const controls = document.querySelector('#features-index .features-controls').getBoundingClientRect();
+        const column = document.getElementById('features-index').getBoundingClientRect();
+        const mid = (r) => r.left + r.width / 2;
+        return {
+            width: frame.width, height: frame.height, slide: bottom - top,
+            frameOff: mid(frame) - mid(column), controlsOff: mid(controls) - mid(column),
+        };
     });
 
 async function open(browser, options) {
@@ -112,6 +118,9 @@ try {
         const size = await slideSize(page);
         if (size.width > 600.5 || size.height > 450.5) fail(`desktop; the frame is ${size.width.toFixed(1)} by ${size.height.toFixed(1)}px, over 600 by 450`);
         if (size.slide >= 800) fail(`desktop; the slide is ${size.slide.toFixed(1)}px tall, not under 800`);
+        // Part 8; the frame and the controls centred in the column
+        if (Math.abs(size.frameOff) > 1) fail(`desktop; the frame is ${size.frameOff.toFixed(1)}px off the column's centre`);
+        if (Math.abs(size.controlsOff) > 1) fail(`desktop; the controls are ${size.controlsOff.toFixed(1)}px off the column's centre`);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, `desktop; after ${ONE_TURN}ms in view`);
         await context.close();
