@@ -167,7 +167,7 @@ html[lang="en"] .hero-lang-en {
 }
 @media (min-width: 768px) {
     .feature-frame {
-        padding: 40px;
+        padding: 32px;
     }
 }
 
@@ -183,18 +183,13 @@ html[lang="en"] .hero-lang-en {
 .is-slides .features-panels {
     display: grid;
     gap: 0;
-    max-width: 880px;
+    max-width: 600px;
 }
 .is-slides .feature-panel {
     grid-area: 1 / 1;
 }
 .is-slides .feature-panel:not([data-selected]):not(.is-leaving) {
     visibility: hidden;
-}
-@media (min-width: 768px) {
-    .is-slides .feature-frame {
-        aspect-ratio: 16 / 10;
-    }
 }
 .is-slides .feature-frame {
     touch-action: pan-y;
@@ -266,7 +261,7 @@ html[lang="en"] .hero-lang-en {
     align-items: baseline;
     justify-content: space-between;
     gap: 12px 24px;
-    max-width: 880px;
+    max-width: 600px;
     margin-top: 24px;
 }
 .features-status {

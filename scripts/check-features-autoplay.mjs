@@ -1,4 +1,5 @@
-// Checks the Features slides (spec specs/landing-features-slides.md): one
+// Checks the Features slides (specs/landing-features-slides.md and its size,
+// specs/landing-features-slides-size.md): one
 // slide at a time, passing on their own every 7s, pausing under the pointer,
 // held by a tap or click on the frame, moved by hand, and still under reduced
 // motion. Serves dist/ itself, like check-hero-fit.mjs (run `npm run build`
@@ -62,6 +63,15 @@ const heldShows = (page) =>
         return !!el && el.getClientRects().length > 0;
     });
 const bandHeight = (page) => page.evaluate(() => document.getElementById('features').getBoundingClientRect().height);
+// The shown frame's size, and the slide's height from its name to the controls
+const slideSize = (page) =>
+    page.evaluate(() => {
+        const panel = document.querySelector('#features-slides .feature-panel[data-selected]');
+        const frame = panel.querySelector('.feature-frame').getBoundingClientRect();
+        const top = panel.querySelector('.feature-title').getBoundingClientRect().top;
+        const bottom = document.querySelector('#features-index .features-controls').getBoundingClientRect().bottom;
+        return { width: frame.width, height: frame.height, slide: bottom - top };
+    });
 
 async function open(browser, options) {
     const context = await browser.newContext(options);
@@ -98,6 +108,10 @@ try {
         const { context, page } = await open(browser, desktop);
         const visible = await visibleSlides(page);
         if (visible !== 1) fail(`desktop; ${visible} slides are visible, not 1`);
+        // Part 7; at most 600 by 450, and the whole slide under 800px tall
+        const size = await slideSize(page);
+        if (size.width > 600.5 || size.height > 450.5) fail(`desktop; the frame is ${size.width.toFixed(1)} by ${size.height.toFixed(1)}px, over 600 by 450`);
+        if (size.slide >= 800) fail(`desktop; the slide is ${size.slide.toFixed(1)}px tall, not under 800`);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, `desktop; after ${ONE_TURN}ms in view`);
         await context.close();
@@ -187,6 +201,9 @@ try {
         const { context, page } = await open(browser, phone);
         const visible = await visibleSlides(page);
         if (visible !== 1) fail(`phone; ${visible} slides are visible, not 1`);
+        // Unchanged by part 7; the column's 312px at 4 to 3
+        const size = await slideSize(page);
+        if (Math.abs(size.width - 312) > 1 || Math.abs(size.height - 234) > 1) fail(`phone; the frame is ${size.width.toFixed(1)} by ${size.height.toFixed(1)}px, not 312 by 234`);
         const before = await bandHeight(page);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, `phone; after ${ONE_TURN}ms in view`);
