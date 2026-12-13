@@ -161,6 +161,23 @@ const CHECKS = {
         ];
     },
 
+    // Part 15 (specs/landing-connect-notebook.md): the picker's paper and digits
+    "connect-notebook": () => {
+        const page = read("src/pages/connect.astro");
+        const css = read("src/styles/global.css");
+        const HERO_DIGITS = [
+            "M7 9 L13 4 L13 29",
+            "M4 10 C 5 3, 19 2, 18 11 C 17 17, 8 22, 4 29 L 20 28",
+            "M5 7 C 10 1, 20 4, 15 13 C 23 14, 22 29, 11 29 C 7 29, 5 27, 4 25",
+        ];
+        const rule = css.match(/\.connect-paper\s*\{[^}]*\}/)?.[0] ?? "";
+        return [
+            ...HERO_DIGITS.filter((d) => !page.includes(d)).map((d) => `src/pages/connect.astro lacks the hero's digit path "${d}"`),
+            ...(page.includes("connect-paper") ? [] : ["src/pages/connect.astro has no connect-paper"]),
+            ...(rule.includes("data:image/svg+xml") ? [] : ["src/styles/global.css has no .connect-paper rule with a data:image/svg+xml background"]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

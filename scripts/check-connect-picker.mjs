@@ -51,6 +51,40 @@ const visible = (page) =>
         hash: location.hash,
     }));
 
+// Part 15: the shown panel's digits in boli, visible, and its steps on the rules
+const notebook = (page) =>
+    page.evaluate(() => {
+        const panel = [...document.querySelectorAll('.connect-panel')].find((p) => p.getClientRects().length > 0);
+        const paper = document.querySelector('.connect-paper');
+        const rule = parseFloat(getComputedStyle(paper).getPropertyValue('--rule'));
+        const top = paper.getBoundingClientRect().top;
+        const paths = [...panel.querySelectorAll('.connect-digit path')];
+        return {
+            digits: paths.length,
+            colors: paths.map((p) => getComputedStyle(p).stroke),
+            shown: paths.map((p) => getComputedStyle(p).visibility === 'visible'),
+            steps: [...panel.querySelectorAll('.connect-step')].map((s) => ({
+                lineHeight: parseFloat(getComputedStyle(s).lineHeight),
+                offset: (s.getBoundingClientRect().top - top) / rule,
+            })),
+            rule,
+        };
+    });
+
+async function expectNotebook(page, label) {
+    await page.waitForTimeout(1500);
+    const n = await notebook(page);
+    if (n.digits !== 4) fail(`${label}; the panel has ${n.digits} digits, not 4`);
+    n.colors.forEach((c, i) => {
+        if (c !== 'rgb(204, 34, 41)') fail(`${label}; digit ${i + 1} is ${c}, not boli`);
+    });
+    if (!n.shown.every(Boolean)) fail(`${label}; not every digit is drawn 1.5s after the panel shows`);
+    n.steps.forEach((s, i) => {
+        if (Math.abs(s.lineHeight - n.rule) > 0.5) fail(`${label}; step ${i + 1}'s line height is ${s.lineHeight}px, not the ${n.rule}px rule`);
+        if (Math.abs(s.offset - Math.round(s.offset)) * n.rule > 1) fail(`${label}; step ${i + 1} starts ${(s.offset * n.rule).toFixed(1)}px into the paper, off its rule`);
+    });
+}
+
 async function expectOnly(page, id, label) {
     const v = await visible(page);
     if (v.panels.length !== 1 || v.panels[0] !== id) fail(`${label}; visible panels are [${v.panels.join(', ')}], not [${id}]`);
@@ -78,9 +112,11 @@ try {
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         await expectOnly(page, 'claude', `${label}; on load`);
+        await expectNotebook(page, `${label}; Claude on load`);
 
         await page.click('#tab-gemini');
         const v = await expectOnly(page, 'gemini', `${label}; after clicking Gemini`);
+        await expectNotebook(page, `${label}; after choosing Gemini`);
         if (v.hash !== '#gemini') fail(`${label}; after clicking Gemini the hash is "${v.hash}", not "#gemini"`);
 
         await page.keyboard.press('ArrowLeft');

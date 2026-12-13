@@ -310,9 +310,6 @@ html[lang="en"] .hero-lang-en {
 .is-picker .connect-panel-name {
     display: none;
 }
-.connect-panel-name + p {
-    margin-top: 4px;
-}
 /* Under the name, out of the flow, so the button is only as wide as the name */
 .connect-tab {
     position: relative;
@@ -329,6 +326,62 @@ html[lang="en"] .hero-lang-en {
 }
 .connect-tab[aria-selected="false"] .connect-tab-pen {
     visibility: hidden;
+}
+
+/*
+ * The picker's notebook (spec specs/landing-connect-notebook.md). The rule
+ * tile is HowItWorks' (.hiw-paper): one line per 32px rule at y = 23, under
+ * the baseline of 16 to 18px text on a 32px line. Every line on it is one
+ * rule tall and the gaps are whole rules, so all text sits on a rule.
+ */
+.connect-paper {
+    --rule: 32px;
+    padding-top: var(--rule);
+    padding-bottom: calc(var(--rule) * 2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+    background-size: 8px var(--rule);
+}
+.dark .connect-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='23' width='8' height='1' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+}
+.connect-paper .connect-panel-name,
+.connect-paper .connect-note,
+.connect-paper .connect-step,
+.connect-paper .connect-plan {
+    line-height: var(--rule);
+}
+/* Stacked without the script, the panels are a blank rule apart */
+.connect-panel + .connect-panel {
+    margin-top: var(--rule);
+}
+.connect-steps,
+.connect-plan {
+    margin-top: var(--rule);
+}
+/* The number stands on the rule of the step's first line */
+.connect-digit {
+    width: 18px;
+    height: 24px;
+    margin-top: 1px;
+}
+/* Drawn by the pen each time its panel shows (display none to shown starts
+   the animation again); hidden until its stroke starts, as in part 11 */
+@keyframes connect-draw {
+    from { stroke-dashoffset: 1; visibility: visible; }
+    to { stroke-dashoffset: 0; visibility: visible; }
+}
+.connect-digit path {
+    visibility: hidden;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: connect-draw 0.22s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .connect-digit path {
+        visibility: visible;
+        stroke-dashoffset: 0;
+        animation: none;
+    }
 }
 
 /*
