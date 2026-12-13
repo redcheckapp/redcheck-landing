@@ -227,20 +227,21 @@ const strikeWords = (text: string) => {
         height: 0;
     }
     /* Below 640px it is three quarters of that, so it stays on screen after
-       the short text. Set a little right of the text and a little up, so it
-       reads beside the struck task rather than under it (spec
-       specs/landing-hero-check-align.md) */
+       the short text. Set clearly right of the text and up, so it reads
+       beside the struck task rather than under it (specs
+       specs/landing-hero-check-align.md and
+       specs/landing-hero-check-align-more.md) */
     .hero-check-anchor :global(.hero-check) {
         position: absolute;
-        left: 0.4em;
-        bottom: calc(var(--rule) * -0.45);
+        left: 0.6em;
+        bottom: calc(var(--rule) * -0.2125);
         height: calc(var(--rule) * 1.125);
         width: calc(var(--rule) * 1.5);
         overflow: visible;
     }
     @media (min-width: 640px) {
         .hero-check-anchor :global(.hero-check) {
-            bottom: calc(var(--rule) * -0.6);
+            bottom: calc(var(--rule) * -0.4);
             height: calc(var(--rule) * 1.5);
             width: calc(var(--rule) * 2);
         }

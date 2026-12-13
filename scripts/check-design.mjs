@@ -247,7 +247,8 @@ const CHECKS = {
         ];
     },
 
-    // specs/landing-hero-check-align.md: the check a little right and up
+    // specs/landing-hero-check-align-more.md (after
+    // specs/landing-hero-check-align.md): the check clearly right and up
     "hero-check-align": () => {
         const file = "src/components/Hero.astro";
         const rules = [...read(file).matchAll(/\.hero-check-anchor :global\(\.hero-check\)\s*\{([^}]*)\}/g)].map((m) => m[1]);
@@ -256,9 +257,9 @@ const CHECKS = {
         const left = parseFloat(base.match(/left:\s*([\d.]+)em/)?.[1] ?? "NaN");
         const bottom = (rule) => parseFloat(rule.match(/bottom:\s*calc\(var\(--rule\)\s*\*\s*-([\d.]+)\)/)?.[1] ?? "NaN");
         const problems = [];
-        if (!(left >= 0.35 && left <= 0.5)) problems.push(`the check's left is ${left}em, not between 0.35 and 0.5`);
-        if (!(bottom(base) >= 0.3625 && bottom(base) <= 0.4625)) problems.push(`below 640px its bottom is -${bottom(base)} rules, not between -0.4625 and -0.3625`);
-        if (!(bottom(wide) >= 0.55 && bottom(wide) <= 0.65)) problems.push(`from 640px its bottom is -${bottom(wide)} rules, not between -0.65 and -0.55`);
+        if (!(left >= 0.55 && left <= 0.65)) problems.push(`the check's left is ${left}em, not between 0.55 and 0.65`);
+        if (!(bottom(base) >= 0.1625 && bottom(base) <= 0.2625)) problems.push(`below 640px its bottom is -${bottom(base)} rules, not between -0.2625 and -0.1625`);
+        if (!(bottom(wide) >= 0.35 && bottom(wide) <= 0.45)) problems.push(`from 640px its bottom is -${bottom(wide)} rules, not between -0.45 and -0.35`);
         return problems.map((p) => `${file}; ${p}`);
     },
 
