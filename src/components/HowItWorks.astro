@@ -46,7 +46,11 @@ const timing = {
     curves: [[0.4, 0.5], [1.6, 0.5]],
     heads: [[0.9, 0.12], [2.1, 0.12]],
 };
-const pen = ([delay, duration]: number[]) => `--d: ${delay}s; --t: ${duration}s;`;
+// On phones the arrow from 2 to 3 and the 3 wait until you swipe to step 2
+// (spec specs/landing-hiw-swipe-draw.md); --d2 is their delay from then
+const later = { curve: 0, head: 0.5, digit: 0.8 };
+const pen = ([delay, duration]: number[], d2?: number) =>
+    `--d: ${delay}s; --t: ${duration}s;` + (d2 === undefined ? '' : ` --d2: ${d2}s;`);
 
 // Fallback arrow for a 300px wide box; the script redraws it at the box's
 // real width, so the curve stretches and the head keeps its size
@@ -74,12 +78,12 @@ const head = 'M284 17 L296 26 L283 33';
                     <!-- Out of the flow, so the number can never push the title
                          off the rules; the step keeps two rules for it -->
                     <svg viewBox="0 0 24 32" fill="none" class="hiw-digit text-boli absolute left-0 top-0" aria-hidden="true">
-                        <path class="hiw-stroke" d={digits[i]} pathLength="1" style={pen(timing.digits[i])} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path class:list={['hiw-stroke', { 'hiw-later': i === 2 }]} d={digits[i]} pathLength="1" style={pen(timing.digits[i], i === 2 ? later.digit : undefined)} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                     {i < steps.length - 1 && (
                         <svg viewBox="0 0 300 64" preserveAspectRatio="none" fill="none" class="hiw-arrow text-hecho absolute top-0 block" aria-hidden="true">
-                            <path class="hiw-stroke hiw-arrow-curve" d={curve} pathLength="1" style={pen(timing.curves[i])} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                            <path class="hiw-stroke hiw-arrow-head" d={head} pathLength="1" style={pen(timing.heads[i])} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path class:list={['hiw-stroke hiw-arrow-curve', { 'hiw-later': i === 1 }]} d={curve} pathLength="1" style={pen(timing.curves[i], i === 1 ? later.curve : undefined)} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                            <path class:list={['hiw-stroke hiw-arrow-head', { 'hiw-later': i === 1 }]} d={head} pathLength="1" style={pen(timing.heads[i], i === 1 ? later.head : undefined)} stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     )}
                     <h3 class="hiw-title font-extrabold" data-es={step.es} data-en={step.en}>{step.es}</h3>
@@ -115,10 +119,36 @@ const head = 'M284 17 L296 26 L283 33';
 
         if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         list.classList.add('is-armed');
+
+        // On phones the second part (arrow 2, then the 3) starts the first
+        // time step 2 is the snapped step, and never before the first part
+        // has ended (digit 2 ends at 1.42s, plus the pen's 0.18s pause)
+        let started = 0;
+        let reached = false;
+        const FIRST_PART_MS = 1600;
+        const second = () => {
+            if (!started || !reached || list.classList.contains('is-drawing-2')) return;
+            const wait = Math.max(0, started + FIRST_PART_MS - performance.now());
+            setTimeout(() => list.classList.add('is-drawing-2'), wait);
+        };
+        const step2 = list.children[1];
+        const onScroll = () => {
+            if (reached || !step2) return;
+            const padding = parseFloat(getComputedStyle(list).paddingLeft) || 0;
+            const offset = step2.getBoundingClientRect().left - list.getBoundingClientRect().left - padding;
+            if (offset > 24) return;
+            reached = true;
+            list.removeEventListener('scroll', onScroll);
+            second();
+        };
+        list.addEventListener('scroll', onScroll, { passive: true });
+
         const io = new IntersectionObserver((entries) => {
             if (!entries.some((e) => e.isIntersecting)) return;
             list.classList.add('is-drawing');
+            started = performance.now();
             io.disconnect();
+            second();
         }, { threshold: 0.4 });
         io.observe(list);
     })();

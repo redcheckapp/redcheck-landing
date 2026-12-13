@@ -176,6 +176,17 @@ html[lang="en"] .hero-lang-en {
 .hiw-steps.is-drawing .hiw-stroke {
     animation: connect-draw var(--t, 0.22s) cubic-bezier(0.55, 0, 0.35, 1) var(--d, 0s) forwards;
 }
+/* On phones the arrow from 2 to 3 and the 3 wait, hidden, until the script
+   sees step 2 snapped (spec specs/landing-hiw-swipe-draw.md), then draw from
+   there after their own --d2 */
+@media (max-width: 767.98px) {
+    .hiw-steps.is-drawing .hiw-later {
+        animation: none;
+    }
+    .hiw-steps.is-drawing.is-drawing-2 .hiw-later {
+        animation: connect-draw var(--t, 0.22s) cubic-bezier(0.55, 0, 0.35, 1) var(--d2, 0s) forwards;
+    }
+}
 @media (prefers-reduced-motion: reduce) {
     .hiw-steps.is-armed .hiw-stroke,
     .hiw-steps.is-drawing .hiw-stroke {

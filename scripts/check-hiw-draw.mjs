@@ -96,15 +96,34 @@ try {
 
         await page.evaluate(() => document.querySelector('.hiw-steps').scrollIntoView({ block: 'center', behavior: 'instant' }));
         await page.waitForTimeout(3000);
-        const after = await strokes(page);
-        after.digits.forEach((s, i) => {
-            if (s.color !== BOLI) fail(`${label}; digit ${i + 1} is ${s.color}, not boli`);
-            if (!s.drawn) fail(`${label}; digit ${i + 1} is not drawn 3s after scrolling to the band`);
-        });
-        after.arrows.forEach((s, i) => {
-            if (s.color !== HECHO) fail(`${label}; arrow path ${i + 1} is ${s.color}, not hecho`);
-            if (!s.drawn || !s.displayed) fail(`${label}; arrow path ${i + 1} is not drawn 3s after scrolling to the band`);
-        });
+        // On phones the arrow from 2 to 3 (paths 3 and 4) and digit 3 wait for
+        // the swipe to step 2 (spec specs/landing-hiw-swipe-draw.md)
+        const phone = label === '360';
+        const later = { digits: phone ? [2] : [], arrows: phone ? [2, 3] : [] };
+        const expectDrawn = (s, when) => {
+            s.digits.forEach((d, i) => {
+                if (d.color !== BOLI) fail(`${label}; digit ${i + 1} is ${d.color}, not boli`);
+                if (when === 'first' && later.digits.includes(i)) {
+                    if (d.shown) fail(`${label}; digit ${i + 1} shows before the swipe to step 2`);
+                } else if (!d.drawn) fail(`${label}; digit ${i + 1} is not drawn ${when === 'first' ? '3s after scrolling to the band' : '1.5s after the swipe to step 2'}`);
+            });
+            s.arrows.forEach((a, i) => {
+                if (a.color !== HECHO) fail(`${label}; arrow path ${i + 1} is ${a.color}, not hecho`);
+                if (when === 'first' && later.arrows.includes(i)) {
+                    if (a.shown) fail(`${label}; arrow path ${i + 1} shows before the swipe to step 2`);
+                } else if (!a.drawn || !a.displayed) fail(`${label}; arrow path ${i + 1} is not drawn ${when === 'first' ? '3s after scrolling to the band' : '1.5s after the swipe to step 2'}`);
+            });
+        };
+        expectDrawn(await strokes(page), 'first');
+        if (phone) {
+            await page.evaluate(() => {
+                const ol = document.querySelector('.hiw-steps');
+                const li = ol.children[1];
+                ol.scrollTo({ left: ol.scrollLeft + li.getBoundingClientRect().left - ol.getBoundingClientRect().left - parseFloat(getComputedStyle(ol).paddingLeft), behavior: 'instant' });
+            });
+            await page.waitForTimeout(1500);
+            expectDrawn(await strokes(page), 'second');
+        }
 
         // Spec specs/landing-hiw-swipe.md: on phones one row that scrolls
         // sideways, the page itself never does, and the last step is reachable
