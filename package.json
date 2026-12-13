@@ -13,6 +13,7 @@
     "check:design": "node scripts/check-design.mjs all",
     "check:hero-fit": "node scripts/check-hero-fit.mjs",
     "check:features-autoplay": "node scripts/check-features-autoplay.mjs",
+    "check:connect-chat": "node scripts/check-connect-chat.mjs",
     "astro": "astro"
   },
   "dependencies": {

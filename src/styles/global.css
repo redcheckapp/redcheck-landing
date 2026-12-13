@@ -295,6 +295,75 @@ html[lang="en"] .hero-lang-en {
     outline-offset: 4px;
 }
 
+/*
+ * The Connect AI chat's loop (see ConnectAI.astro; spec
+ * specs/landing-connect-chat-loop.md). What is not shown yet keeps its place,
+ * hidden, so the chat never changes size. Partial text goes in a ghost laid
+ * over its element, whose own text stays in place, transparent.
+ */
+#connect-chat .chat-off {
+    visibility: hidden;
+}
+#connect-chat .chat-convo {
+    transition: opacity 400ms ease;
+}
+#connect-chat.is-fading .chat-convo {
+    opacity: 0;
+}
+.chat-text {
+    position: relative;
+}
+.chat-text.is-ghosted {
+    -webkit-text-fill-color: transparent;
+}
+.chat-ghost {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    -webkit-text-fill-color: currentColor;
+    pointer-events: none;
+}
+/* The input while typing: one line in full ink, the end always in view */
+.chat-input.is-typing .chat-ghost {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    white-space: pre;
+    overflow: hidden;
+    color: var(--color-mesa);
+}
+.dark .chat-input.is-typing .chat-ghost {
+    color: var(--color-papel);
+}
+.chat-caret {
+    flex: none;
+    width: 1.5px;
+    height: 1.2em;
+    margin-left: 1px;
+    background: currentColor;
+    animation: chat-blink 1s steps(1) infinite;
+}
+@keyframes chat-blink {
+    50% { opacity: 0; }
+}
+/* The tool call: a wave of light, each letter a little after the one before */
+.chat-wave span {
+    white-space: pre;
+    animation: chat-wave 900ms ease-in-out 2 both;
+}
+.dark .chat-wave span {
+    animation-name: chat-wave-dark;
+}
+@keyframes chat-wave {
+    50% { color: var(--color-mesa); }
+}
+@keyframes chat-wave-dark {
+    50% { color: var(--color-papel); }
+}
+#connect-chat.chat-paused * {
+    animation-play-state: paused;
+}
+
 html {
     font-family: var(--font-sans);
     /* Evita el scroll/rebote horizontal en móvil cuando algún elemento
