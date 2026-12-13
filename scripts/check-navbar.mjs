@@ -225,6 +225,10 @@ try {
                             if (m.lang.top < m.about.bottom - 0.5 || m.theme.top < m.about.bottom - 0.5) fail(`${l}; the toggles are not below "Sobre RedCheck"`);
                             if (m.lang.bottom > m.login.top + 0.5 || m.theme.bottom > m.login.top + 0.5) fail(`${l}; the toggles are not above "Iniciar sesión"`);
                             if (Math.abs(m.lang.top - m.theme.top) > 1) fail(`${l}; the language and theme toggles are not on one row`);
+                            // Together as wide as the login (spec specs/landing-nav-toggles-align.md)
+                            if (Math.abs(m.lang.left - m.login.left) > 1) fail(`${l}; the language toggle starts at ${m.lang.left.toFixed(0)}, not at the login's ${m.login.left.toFixed(0)}`);
+                            if (Math.abs(m.theme.right - m.login.right) > 1) fail(`${l}; the theme toggle ends at ${m.theme.right.toFixed(0)}, not at the login's ${m.login.right.toFixed(0)}`);
+                            if (Math.abs(m.lang.width - m.theme.width) > 1) fail(`${l}; the toggles are ${m.lang.width.toFixed(0)} and ${m.theme.width.toFixed(0)}px wide, not equal`);
                         }
                         ['lang', 'theme'].forEach((item, i) => {
                             const box = m[item];
@@ -232,7 +236,10 @@ try {
                             if (!box) return;
                             if (Math.abs(box.height - 40) > 1) fail(`${l}; the ${item} toggle is ${box.height.toFixed(0)}px tall, not 40`);
                             if (st.segs.length !== 2) fail(`${l}; the ${item} toggle shows ${st.segs.length} segments, not 2`);
-                            st.segs.forEach((w) => { if (w < 43.5) fail(`${l}; a ${item} segment is ${w.toFixed(0)}px wide, under 44`); });
+                            // The whole toggle is the touch target, so it is the
+                            // one held to 44px; its segments share it equally
+                            if (box.width < 43.5) fail(`${l}; the ${item} toggle is ${box.width.toFixed(0)}px wide, under 44`);
+                            if (st.segs.length === 2 && Math.abs(st.segs[0] - st.segs[1]) > 1) fail(`${l}; the ${item} toggle's segments are ${st.segs.map((w) => w.toFixed(0)).join(' and ')}px wide, not equal`);
                             if (/Idioma|Tema|Language|Theme/.test(st.text)) fail(`${l}; the ${item} toggle shows "${st.text}"`);
                             if (st.currentFill !== m.ink) fail(`${l}; the ${item} toggle's current segment is filled ${st.currentFill}, not full ink ${m.ink}`);
                             if (st.otherFill !== 'rgba(0, 0, 0, 0)') fail(`${l}; the ${item} toggle's other segment is filled ${st.otherFill}`);

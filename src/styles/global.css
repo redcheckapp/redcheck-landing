@@ -133,8 +133,25 @@ html.nav-open {
     display: flex;
     gap: 12px;
 }
+/* Together as wide as the login (half the row less half the account
+   buttons' 12px gap), each toggle half of that (spec
+   specs/landing-nav-toggles-align.md) */
+@media (max-width: 1023.98px) {
+    .nav-settings {
+        width: calc(50% - 6px);
+    }
+    .nav-set {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .nav-opt {
+        flex: 1 1 0;
+        width: auto;
+    }
+}
 .nav-set-segs {
     display: flex;
+    width: 100%;
     height: 100%;
 }
 .nav-set-bar {
