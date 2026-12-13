@@ -66,16 +66,21 @@ const measure = (page) =>
             const r = row.querySelector('.hero-task').getBoundingClientRect();
             return { height: r.height, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
         });
-        // The first day's text, not its box, which spans the column
-        const day = rows[0].querySelector('.hero-day');
-        const range = document.createRange();
-        range.selectNodeContents(day);
-        const dayBox = range.getBoundingClientRect().toJSON();
+        // Each day's shown text, not its box (spec
+        // specs/landing-hero-phone-days.md)
+        const days = rows.map((row) => {
+            const shown = [...row.querySelectorAll('.hero-day > span')].find((s) => getComputedStyle(s).display !== 'none');
+            const range = document.createRange();
+            range.selectNodeContents(shown);
+            return range.getBoundingClientRect().toJSON();
+        });
         const check = document.querySelector('.hero-check path').getBoundingClientRect().toJSON();
         return {
             rule,
             tasks,
-            day: dayBox,
+            rowHeights: rows.map((row) => row.getBoundingClientRect().height),
+            days,
+            day: days[0],
             check,
             pageWidth: document.documentElement.scrollWidth,
             viewport: innerWidth,
@@ -112,6 +117,11 @@ try {
                 const m = await measure(page);
                 m.tasks.forEach((t, i) => {
                     if (Math.abs(t.height - m.rule) > 1) fail(`${label}; task ${i + 1} is ${t.height.toFixed(1)}px tall, not one ${m.rule}px line`);
+                    if (Math.abs(m.rowHeights[i] - m.rule) > 1) fail(`${label}; row ${i + 1} is ${m.rowHeights[i].toFixed(1)}px tall, not one ${m.rule}px line`);
+                    const d = m.days[i];
+                    if (d.top < t.top - 1 || d.bottom > t.bottom + 1) fail(`${label}; day ${i + 1} (${d.top.toFixed(0)} to ${d.bottom.toFixed(0)}px) is not on its task's line (${t.top.toFixed(0)} to ${t.bottom.toFixed(0)}px)`);
+                    if (d.left < t.right + 12) fail(`${label}; day ${i + 1} starts ${(d.left - t.right).toFixed(0)}px after its task, under 12px`);
+                    if (d.right > m.viewport) fail(`${label}; day ${i + 1} ends at ${d.right.toFixed(0)}px, outside the viewport`);
                 });
                 if (m.check.left < 0 || m.check.right > m.viewport) fail(`${label}; the check spans ${m.check.left.toFixed(0)} to ${m.check.right.toFixed(0)}px, outside the ${m.viewport}px viewport`);
                 if (overlap(m.check, m.day)) fail(`${label}; the check covers the first day`);

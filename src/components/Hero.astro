@@ -13,13 +13,14 @@
 import PenCheck from './PenCheck.astro';
 import { APP_URL } from '../utils/appUrl';
 
-// Below 640px each task shows its short text, so it stays on one line and the
-// strike and the check look as they do on desktop (spec
-// specs/landing-hero-phone.md); the full text from 640px up.
+// Below 640px each task and its day show a short form, so the row is one line
+// with the day beside the task, as on desktop, and the strike and the check
+// look as they do there (specs specs/landing-hero-phone.md and
+// specs/landing-hero-phone-days.md); the full forms from 640px up.
 const tasks = [
-    { es: 'Entregar práctica de Redes', en: 'Hand in the Networks lab', shortEs: 'Práctica de Redes', shortEn: 'Networks lab', dayEs: 'jueves', dayEn: 'Thursday' },
-    { es: 'Estudiar tema 4 de Estadística', en: 'Study unit 4 of Statistics', shortEs: 'Tema 4 de Estadística', shortEn: 'Statistics, unit 4', dayEs: 'viernes', dayEn: 'Friday' },
-    { es: 'Repasar inglés', en: 'Review English', shortEs: 'Repasar inglés', shortEn: 'Review English', dayEs: 'cuando puedas', dayEn: 'whenever you can' },
+    { es: 'Entregar práctica de Redes', en: 'Hand in the Networks lab', shortEs: 'Entregar Redes', shortEn: 'Networks lab', dayEs: 'jueves', dayEn: 'Thursday', dayShortEs: 'jue', dayShortEn: 'Thu' },
+    { es: 'Estudiar tema 4 de Estadística', en: 'Study unit 4 of Statistics', shortEs: 'Estadística, tema 4', shortEn: 'Statistics, unit 4', dayEs: 'viernes', dayEn: 'Friday', dayShortEs: 'vie', dayShortEn: 'Fri' },
+    { es: 'Repasar inglés', en: 'Review English', shortEs: 'Repasar inglés', shortEn: 'Review English', dayEs: 'cuando puedas', dayEn: 'whenever you can', dayShortEs: 'sin prisa', dayShortEn: 'no rush' },
 ];
 
 // Handwritten 1, 2 and 3 for the margin, as pen strokes (viewBox 0 0 24 32)
@@ -87,7 +88,7 @@ const strikeWords = (text: string) => {
     <div class="hero-paper mt-12 sm:mt-16" aria-hidden="true">
         <ol class="max-w-6xl mx-auto px-6">
             {tasks.map((task, i) => (
-                <li class="hero-row grid grid-cols-[2rem_1fr] sm:grid-cols-[3rem_1fr_auto] gap-x-4 sm:gap-x-6">
+                <li class="hero-row grid grid-cols-[2rem_1fr_auto] sm:grid-cols-[3rem_1fr_auto] gap-x-3 sm:gap-x-6">
 
                     <svg viewBox="0 0 24 32" fill="none" class="hero-digit" style={`--pen-delay: ${digitDelay(i)}; --pen-duration: 0.22s;`}>
                         <path class="pen-stroke text-boli" d={digits[i]} pathLength="1" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
@@ -118,11 +119,10 @@ const strikeWords = (text: string) => {
                         </span>
                     </span>
 
-                    <span
-                        class="hero-day col-start-2 sm:col-start-auto text-base text-mesa/64 dark:text-papel/64 sm:text-right"
-                        data-es={task.dayEs}
-                        data-en={task.dayEn}
-                    >{task.dayEs}</span>
+                    <span class="hero-day text-[14px] sm:text-base text-right whitespace-nowrap text-mesa/64 dark:text-papel/64">
+                        <span class="hero-len-full" data-es={task.dayEs} data-en={task.dayEn}>{task.dayEs}</span>
+                        <span class="hero-len-short" data-es={task.dayShortEs} data-en={task.dayShortEn}>{task.dayShortEs}</span>
+                    </span>
                 </li>
             ))}
         </ol>
@@ -172,21 +172,23 @@ const strikeWords = (text: string) => {
     }
     /* Top-aligned, so the task's own line box is the row's and no strut from
        the parent shifts it off the rules */
-    /* Below 640px the short texts at 24px keep each task on one line (spec
-       specs/landing-hero-phone.md); nudged 2px down, since a smaller size in
-       the same 44px line puts its baseline higher, off the rule at 34 */
+    /* Below 640px the short texts at 22px keep each task and its day on one
+       line (specs specs/landing-hero-phone.md and
+       specs/landing-hero-phone-days.md); nudged 2px down, since a smaller
+       size in the same 44px line puts its baseline higher, off the rule at 34 */
     .hero-task {
-        font-size: 24px;
+        font-size: 22px;
         top: 2px;
         vertical-align: top;
     }
-    /* One rule tall, with the 16px text pushed down so its baseline (about
-       14px into its 16px line) meets the tasks' baseline */
+    /* One rule tall, with the text pushed down so its baseline meets the
+       tasks'; below 640px the day is 14px (baseline about 12.5px into its 16px
+       line), from 640px 16px (about 14px) */
     .hero-day {
         box-sizing: border-box;
         height: var(--rule);
         line-height: 16px;
-        padding-top: 19px;
+        padding-top: 20px;
     }
     @media (min-width: 640px) {
         .hero-day {
