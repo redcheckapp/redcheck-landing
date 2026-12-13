@@ -178,6 +178,14 @@ const CHECKS = {
         ];
     },
 
+    // Part 18 (specs/landing-connect-feature.md): the band is gone, the chat
+    // is the first slide's picture
+    "connect-feature": () => [
+        ...(existsSync(path("src/components/ConnectAI.astro")) ? ["src/components/ConnectAI.astro still exists"] : []),
+        ...mentions("src/pages/index.astro", [/ConnectAI/]),
+        ...(read("src/components/Features.astro").includes("ConnectChat") ? [] : ["src/components/Features.astro does not use ConnectChat"]),
+    ],
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

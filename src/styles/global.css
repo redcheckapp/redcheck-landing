@@ -192,6 +192,20 @@ html[lang="en"] .hero-lang-en {
 .is-slides .feature-panel:not([data-selected]):not(.is-leaving) {
     visibility: hidden;
 }
+/* The connect slide's frame holds the chat (spec
+   specs/landing-connect-feature.md), centred; on phones it grows from 4 to 3
+   to the chat's height, and the band keeps the tallest slide's height */
+.feature-frame-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+@media (max-width: 767.98px) {
+    .feature-frame-chat {
+        aspect-ratio: auto;
+        min-height: 0;
+    }
+}
 .is-slides .feature-frame {
     touch-action: pan-y;
     user-select: none;
@@ -205,8 +219,8 @@ html[lang="en"] .hero-lang-en {
 
 /*
  * The pen line, the time left. While it plays, the shown slide's line draws
- * over 7s and its animationend brings the next slide, so this duration is the
- * interval; paused, it holds where it is. Not playing (reduced motion), it is
+ * over its --slide-time (7s, the connect slide 14s) and its animationend
+ * brings the next slide, so this duration is the interval; paused, it holds where it is. Not playing (reduced motion), it is
  * drawn whole.
  */
 .is-slides .feature-pen {
@@ -226,7 +240,7 @@ html[lang="en"] .hero-lang-en {
 .is-playing .feature-panel[data-selected] .feature-pen path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: feature-progress 7s linear forwards;
+    animation: feature-progress var(--slide-time, 7s) linear forwards;
 }
 .is-playing.is-paused .feature-panel[data-selected] .feature-pen path {
     animation-play-state: paused;

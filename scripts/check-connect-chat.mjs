@@ -1,9 +1,11 @@
-// Checks the Connect AI chat's loop (spec specs/landing-connect-chat-loop.md):
-// the chat keeps its size, types, waves, streams, ends on the built markup and
-// starts again; still under reduced motion; English after a language change.
-// Serves dist/ itself, like the other checks (run `npm run build` first), and
-// drives the page in Playwright's Chromium. Prints one line per failure and
-// exits 1, or prints "ok" and exits 0.
+// Checks the AI chat's loop inside the first Features slide (specs
+// landing-connect-chat-loop.md and landing-connect-feature.md): the chat keeps
+// its size, types, waves, streams, ends on the built markup while its slide is
+// shown, starts again from empty when its slide comes back, stays still under
+// reduced motion, and ends on English after a language change. Serves dist/
+// itself, like the other checks (run `npm run build` first), and drives the
+// page in Playwright's Chromium. Prints one line per failure and exits 1, or
+// prints "ok" and exits 0.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -77,41 +79,33 @@ async function open(browser, options) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     await page.goto(base, { waitUntil: 'load' });
-    await page.evaluate(() => document.getElementById('connect-chat').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    // The pointer away from the frame; the slides in view at once
+    await page.mouse.move(5, 5);
+    await page.evaluate(() => document.getElementById('features-slides').scrollIntoView({ block: 'center', behavior: 'instant' }));
     return { context, page };
 }
 
-// Follows one whole cycle from load, sampling every 250ms
-async function cycle(page, label) {
+// Follows the chat from its slide coming in, sampling every 250ms
+async function follow(page, label) {
     const start = Date.now();
     const first = await page.evaluate(state);
     let typedEarly = false;
-    let bubbleHiddenEarly = false;
     let waved = false;
     let whole = false;
-    let restarted = false;
     let maxDrift = 0;
-    while (Date.now() - start < 20000) {
+    while (Date.now() - start < 13000) {
         const s = await page.evaluate(state);
         const at = Date.now() - start;
         maxDrift = Math.max(maxDrift, Math.abs(s.height - first.height));
-        if (at < 4000 && s.typed.length > 0 && s.message.startsWith(s.typed) && !s.bubbleShown) {
-            typedEarly = true;
-            bubbleHiddenEarly = true;
-        }
+        if (at < 4000 && s.typed.length > 0 && s.message.startsWith(s.typed) && !s.bubbleShown) typedEarly = true;
         if (s.waveLetters > 0 && s.waveLetters === s.statusLength && s.waveAnimated) waved = true;
-        if (at > 12000 && at < 14000 && s.whole && s.rowsShown) whole = true;
-        if (whole && at > 14000 && !s.bubbleShown) {
-            restarted = true;
-            break;
-        }
+        if (at > 10000 && s.whole && s.rowsShown) whole = true;
         await page.waitForTimeout(250);
     }
     if (maxDrift > 1) fail(`${label}; the chat's height moved by ${maxDrift.toFixed(1)}px during a cycle`);
-    if (!typedEarly || !bubbleHiddenEarly) fail(`${label}; within 4s the input does not show part of the message with the bubble hidden`);
+    if (!typedEarly) fail(`${label}; within 4s the input does not show part of the message with the bubble hidden`);
     if (!waved) fail(`${label}; the status line never had one animated span per letter`);
-    if (!whole) fail(`${label}; at about 13s the chat does not show its whole markup`);
-    if (!restarted) fail(`${label}; the cycle did not start again within 20s`);
+    if (!whole) fail(`${label}; between 10s and 13s the chat does not hold its whole markup`);
 }
 
 let browser;
@@ -129,7 +123,18 @@ try {
 
     for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
         const { context, page } = await open(browser, options);
-        await cycle(page, label);
+        await follow(page, label);
+
+        // Siguiente and Anterior bring its slide back; the chat starts again
+        // from the empty conversation
+        await page.click('#features-index .features-next');
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(500);
+        await page.click('#features-index .features-prev');
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(300);
+        const back = await page.evaluate(state);
+        if (back.bubbleShown || back.whole) fail(`${label}; when its slide came back the chat did not start again from empty`);
         await context.close();
     }
 
@@ -143,15 +148,17 @@ try {
         await context.close();
     }
 
-    // English; after the switch the cycle ends on the English texts
+    // English; after the switch the chat starts again and ends on the English
+    // texts, before its slide passes
     {
         const { context, page } = await open(browser, desktop);
         await page.waitForTimeout(2000);
         await page.click('#lang-toggle');
+        await page.mouse.move(5, 5);
         await page.waitForFunction(() => document.documentElement.lang === 'en');
         const start = Date.now();
         let whole = false;
-        while (Date.now() - start < 16000) {
+        while (Date.now() - start < 11500) {
             const s = await page.evaluate(state);
             if (s.whole && s.rowsShown) {
                 whole = true;
@@ -159,7 +166,7 @@ try {
             }
             await page.waitForTimeout(250);
         }
-        if (!whole) fail('desktop in English; the cycle never ends on the English texts');
+        if (!whole) fail('desktop in English; the chat never ends on the English texts');
         await context.close();
     }
 } finally {

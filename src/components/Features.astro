@@ -16,12 +16,32 @@
 // Feature 3 is the day history; until its screenshots are added as
 // public/images/history-{es,en}-{light,dark}.{png,webp}, it keeps the night
 // mode animation.
+//
+// The first slide is connecting your AI (spec specs/landing-connect-feature.md):
+// its picture is the looping mock chat (ConnectChat.astro), it carries a link
+// to /connect, and its time is 14s, enough for the whole conversation; the
+// others take 7s. Each slide's time is its pen line's duration (--slide-time).
+import ConnectChat from './ConnectChat.astro';
+
 type Shot = { src: string; webp: string; alt: string };
 type Themed = { light: Shot; dark: Shot };
 type Feature = {
     id: string; es: string; en: string; textEs: string; textEn: string;
     width: number; height: number;
     shots: { es: Shot | Themed; en: Shot | Themed };
+};
+type ChatFeature = {
+    id: string; es: string; en: string; textEs: string; textEn: string;
+    chat: true; seconds: number;
+    link: { href: string; es: string; en: string };
+};
+
+const connect: ChatFeature = {
+    id: 'connect', es: 'Tu agenda, desde tu IA', en: 'Your planner, from your AI',
+    textEs: 'Conecta RedCheck con Claude, ChatGPT o Gemini y pídeles lo que harías tú: "¿qué tengo hoy?", "apúntame estas cinco tareas", "organízame la semana".',
+    textEn: `Connect RedCheck to Claude, ChatGPT or Gemini and ask for what you'd do yourself: "what's on today?", "add these five tasks", "plan my week".`,
+    chat: true, seconds: 14,
+    link: { href: '/connect', es: 'Cómo conectarlo', en: 'How to connect it' },
 };
 
 const themed = (name: string, lang: 'es' | 'en', v: string, altLight: string, altDark: string): Themed => ({
@@ -72,6 +92,8 @@ const features: Feature[] = [
     },
 ];
 
+const slides: (ChatFeature | Feature)[] = [connect, ...features];
+const isChat = (f: ChatFeature | Feature): f is ChatFeature => 'chat' in f;
 const isThemed = (s: Shot | Themed): s is Themed => 'light' in s;
 const img = 'block max-w-full max-h-full w-auto h-auto';
 ---
@@ -92,8 +114,8 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
         <div id="features-index" class="features-layout mt-10 md:mt-12">
 
             <div id="features-slides" class="features-panels">
-                {features.map((f) => (
-                    <article id={`feature-${f.id}`} class="feature-panel flex flex-col">
+                {slides.map((f) => (
+                    <article id={`feature-${f.id}`} class="feature-panel flex flex-col" style={isChat(f) ? `--slide-time: ${f.seconds}s;` : undefined}>
                         <h3 class="feature-title text-[22px] md:text-[28px] font-extrabold leading-[1.2]" data-es={f.es} data-en={f.en}>{f.es}</h3>
                         <!-- The time left before the next slide (only as slides) -->
                         <svg class="feature-pen" viewBox="0 0 140 10" fill="none" aria-hidden="true">
@@ -101,6 +123,14 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                         </svg>
                         <p class="feature-text mt-3 md:mt-4 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
 
+                        {isChat(f) ? (
+                            <>
+                                <a href={f.link.href} class="feature-link-connect self-start mt-3 font-bold underline underline-offset-4 decoration-mesa/30 dark:decoration-papel/30 hover:decoration-current transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-boli"><span data-es={f.link.es} data-en={f.link.en}>{f.link.es}</span></a>
+                                <div class="feature-frame feature-frame-chat band-grain mt-6 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
+                                    <ConnectChat />
+                                </div>
+                            </>
+                        ) : (
                         <div class="feature-frame band-grain mt-6 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
                             {(['es', 'en'] as const).map((lang) => {
                                 const shot = f.shots[lang];
@@ -127,6 +157,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                                 );
                             })}
                         </div>
+                        )}
                     </article>
                 ))}
             </div>
@@ -156,7 +187,8 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
 </style>
 
 <!-- Turns the stack into slides (spec specs/landing-features-slides.md). The
-     timer is the shown slide's pen line, a 7s CSS animation in global.css:
+     timer is the shown slide's pen line, a CSS animation in global.css of
+     the slide's --slide-time (7s, or the connect slide's 14s):
      when it ends the next slide comes in, and pausing is animation-play-state.
      Anterior, Siguiente, a swipe, a drag or the arrow keys change it by hand,
      and the timer starts again on the new slide. The pointer over the frame
@@ -206,6 +238,12 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
             if (image) image.loading = 'eager';
         };
 
+        // Tells the slides' contents which one is shown (the chat restarts
+        // with its slide and stops when another comes in)
+        var announce = function () {
+            window.dispatchEvent(new CustomEvent('feature-shown', { detail: { id: panels[current].id } }));
+        };
+
         var leaveTimer = null;
         var ANIMS = ['slide-in-right', 'slide-in-left', 'slide-out-left', 'slide-out-right', 'is-leaving'];
         var clear = function (panel) {
@@ -234,6 +272,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                 }, 450);
             }
             current = index;
+            announce();
             writeLabels();
             preload((index + 1) % n);
             preload((index - 1 + n) % n);
@@ -339,5 +378,6 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
             preload(1);
         }
         update();
+        announce();
     })();
 </script>

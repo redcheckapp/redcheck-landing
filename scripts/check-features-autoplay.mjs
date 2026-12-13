@@ -1,18 +1,21 @@
-// Checks the Features slides (specs/landing-features-slides.md and its size,
-// specs/landing-features-slides-size.md): one
-// slide at a time, passing on their own every 7s, pausing under the pointer,
-// held by a tap or click on the frame, moved by hand, and still under reduced
-// motion. Serves dist/ itself, like check-hero-fit.mjs (run `npm run build`
-// first), and drives the page in Playwright's Chromium. Prints one line per
-// failure and exits 1, or prints "ok" and exits 0.
+// Checks the Features slides (specs/landing-features-slides.md, its size,
+// specs/landing-features-slides-size.md, and the connect slide,
+// specs/landing-connect-feature.md): five slides, one at a time, the first
+// (the chat) passing after 14s and the others after 7s, pausing under the
+// pointer, held by a tap or click on the frame, moved by hand, and still under
+// reduced motion. Serves dist/ itself, like check-hero-fit.mjs (run
+// `npm run build` first), and drives the page in Playwright's Chromium.
+// Prints one line per failure and exits 1, or prints "ok" and exits 0.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
 
-// A little over one 7s interval
+// A little over one 7s interval, and the connect slide's 14s
 const ONE_TURN = 8000;
+const SLIDES = 5;
+const FIRST_MS = 14000;
 
 if (!existsSync('dist/index.html')) {
     console.error('dist/index.html is missing; run npm run build first');
@@ -55,6 +58,7 @@ const FRAME = '#features-slides .feature-panel[data-selected] .feature-frame';
 // The index of the slide shown, from 0
 const shown = (page) =>
     page.evaluate(() => [...document.querySelectorAll('#features-slides .feature-panel')].findIndex((p) => p.hasAttribute('data-selected')));
+const slideCount = (page) => page.evaluate(() => document.querySelectorAll('#features-slides .feature-panel').length);
 const visibleSlides = (page) =>
     page.evaluate(() => [...document.querySelectorAll('#features-slides .feature-panel')].filter((p) => getComputedStyle(p).visibility === 'visible').length);
 const heldShows = (page) =>
@@ -81,6 +85,19 @@ const slideSize = (page) =>
             above: heading.top - band.top, leadGap: top - lead.bottom, below: band.bottom - bottom,
             frameOff: mid(frame) - mid(column), controlsOff: mid(controls) - mid(column),
         };
+    });
+// Every slide's frame (hidden ones are laid out too), and whether the chat
+// fits inside its own
+const frames = (page) =>
+    page.evaluate(() => {
+        const list = [...document.querySelectorAll('#features-slides .feature-panel')].map((p) => {
+            const r = p.querySelector('.feature-frame').getBoundingClientRect();
+            return { id: p.id, width: r.width, height: r.height, chat: !!p.querySelector('#connect-chat') };
+        });
+        const chat = document.getElementById('connect-chat').getBoundingClientRect();
+        const box = document.getElementById('connect-chat').closest('.feature-frame').getBoundingClientRect();
+        const fits = chat.left >= box.left - 0.5 && chat.right <= box.right + 0.5 && chat.top >= box.top - 0.5 && chat.bottom <= box.bottom + 0.5;
+        return { list, fits };
     });
 
 async function open(browser, options) {
@@ -113,9 +130,12 @@ try {
     const desktop = { viewport: { width: 1440, height: 900 } };
     const phone = { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true };
 
-    // Desktop; one slide, passing on its own
+    // Desktop; five slides, one shown; the first (the chat) passes after 14s
+    // and the second after 7s
     {
         const { context, page } = await open(browser, desktop);
+        const total = await slideCount(page);
+        if (total !== SLIDES) fail(`desktop; ${total} slides, not ${SLIDES}`);
         const visible = await visibleSlides(page);
         if (visible !== 1) fail(`desktop; ${visible} slides are visible, not 1`);
         // Part 7; at most 600 by 450, and the whole slide under 800px tall
@@ -129,8 +149,20 @@ try {
         if (size.above > 97) fail(`desktop; the heading is ${size.above.toFixed(1)}px below the band's top, over 97`);
         if (size.leadGap > 49) fail(`desktop; the slide's name is ${size.leadGap.toFixed(1)}px below the lead, over 49`);
         if (size.below > 97) fail(`desktop; the band ends ${size.below.toFixed(1)}px below the controls, over 97`);
+        // Part 18; every frame within 600 by 450, the chat's included, and the
+        // chat inside its frame
+        const f = await frames(page);
+        f.list.forEach((fr) => {
+            if (fr.width > 600.5 || fr.height > 450.5) fail(`desktop; ${fr.id}'s frame is ${fr.width.toFixed(1)} by ${fr.height.toFixed(1)}px, over 600 by 450`);
+        });
+        if (!f.fits) fail('desktop; the chat does not fit inside its frame');
+
+        await page.waitForTimeout(FIRST_MS - 1000);
+        await expectShown(page, 0, `desktop; ${FIRST_MS - 1000}ms in, the connect slide`);
+        await page.waitForTimeout(2000);
+        await expectShown(page, 1, `desktop; ${FIRST_MS + 1000}ms in`);
         await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 1, `desktop; after ${ONE_TURN}ms in view`);
+        await expectShown(page, 2, `desktop; ${ONE_TURN}ms after the second slide came in`);
         await context.close();
     }
 
@@ -149,27 +181,29 @@ try {
         await context.close();
     }
 
-    // Desktop; the pointer over the frame pauses it
+    // Desktop; the pointer over the frame pauses it (on a 7s slide)
     {
         const { context, page } = await open(browser, desktop);
+        await page.click('#features-index .features-next');
         await page.hover(FRAME);
         await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 0, 'desktop; with the pointer over the frame');
+        await expectShown(page, 1, 'desktop; with the pointer over the frame');
         await context.close();
     }
 
     // Desktop; a click on the frame holds it, a second one resumes it
     {
         const { context, page } = await open(browser, desktop);
+        await page.click('#features-index .features-next');
         await page.click(FRAME);
         await page.mouse.move(5, 5);
         await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 0, 'desktop; held by a click on the frame');
+        await expectShown(page, 1, 'desktop; held by a click on the frame');
         if (!(await heldShows(page))) fail('desktop; "En pausa" does not show while held');
         await page.click(FRAME);
         await page.mouse.move(5, 5);
         await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 1, 'desktop; after a second click resumed it');
+        await expectShown(page, 2, 'desktop; after a second click resumed it');
         await context.close();
     }
 
@@ -181,7 +215,7 @@ try {
         await page.click('#features-index .features-prev');
         await expectShown(page, 0, 'desktop; after Anterior');
         await page.click('#features-index .features-prev');
-        await expectShown(page, 3, 'desktop; after Anterior on the first slide');
+        await expectShown(page, SLIDES - 1, 'desktop; after Anterior on the first slide');
         await page.click('#features-index .features-next');
         await expectShown(page, 0, 'desktop; after Siguiente on the last slide');
         await page.click('#features-index .features-next');
@@ -202,7 +236,8 @@ try {
         await page.mouse.move(x - 50, y, { steps: 5 });
         await page.mouse.move(x - 100, y, { steps: 5 });
         await page.mouse.up();
-        await expectShown(page, 1, 'desktop; after dragging the frame 100px to the left');        await context.close();
+        await expectShown(page, 1, 'desktop; after dragging the frame 100px to the left');
+        await context.close();
     }
 
     // Desktop; reduced motion never plays it
@@ -213,32 +248,36 @@ try {
         await context.close();
     }
 
-    // Phone; one slide, passing on its own, and the band keeps its height
+    // Phone; one slide, the chat fits its frame, the screenshot frames stay
+    // 312 by 234, the first passes after 14s and the band keeps its height
     {
         const { context, page } = await open(browser, phone);
         const visible = await visibleSlides(page);
         if (visible !== 1) fail(`phone; ${visible} slides are visible, not 1`);
-        // Unchanged by part 7; the column's 312px at 4 to 3
-        const size = await slideSize(page);
-        if (Math.abs(size.width - 312) > 1 || Math.abs(size.height - 234) > 1) fail(`phone; the frame is ${size.width.toFixed(1)} by ${size.height.toFixed(1)}px, not 312 by 234`);
+        const f = await frames(page);
+        f.list.filter((fr) => !fr.chat).forEach((fr) => {
+            if (Math.abs(fr.width - 312) > 1 || Math.abs(fr.height - 234) > 1) fail(`phone; ${fr.id}'s frame is ${fr.width.toFixed(1)} by ${fr.height.toFixed(1)}px, not 312 by 234`);
+        });
+        if (!f.fits) fail('phone; the chat does not fit inside its frame');
         const before = await bandHeight(page);
-        await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 1, `phone; after ${ONE_TURN}ms in view`);
+        await page.waitForTimeout(FIRST_MS + 1000);
+        await expectShown(page, 1, `phone; ${FIRST_MS + 1000}ms in view`);
         const after = await bandHeight(page);
         if (Math.abs(after - before) > 1) fail(`phone; the band went from ${before.toFixed(1)}px to ${after.toFixed(1)}px tall when the slide changed`);
         await context.close();
     }
 
-    // Phone; a tap holds it, a second tap resumes it
+    // Phone; a tap holds it, a second tap resumes it (on a 7s slide)
     {
         const { context, page } = await open(browser, phone);
+        await page.tap('#features-index .features-next');
         await page.tap(FRAME);
         await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 0, 'phone; held by a tap on the frame');
+        await expectShown(page, 1, 'phone; held by a tap on the frame');
         if (!(await heldShows(page))) fail('phone; "En pausa" does not show while held');
         await page.tap(FRAME);
         await page.waitForTimeout(ONE_TURN);
-        await expectShown(page, 1, 'phone; after a second tap resumed it');
+        await expectShown(page, 2, 'phone; after a second tap resumed it');
         await context.close();
     }
 
