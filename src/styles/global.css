@@ -71,6 +71,31 @@
 }
 
 /*
+ * A band's vertical padding (spec specs/landing-band-spacing.md), the one
+ * place its value lives: 80px on phones, 96px from md. band-t and band-b are
+ * for bands whose content splits, like a ruled paper that must reach the
+ * band's bottom edge. The hero keeps its own sizing.
+ */
+@utility band-y {
+    padding-block: 80px;
+    @media (width >= 48rem) {
+        padding-block: 96px;
+    }
+}
+@utility band-t {
+    padding-top: 80px;
+    @media (width >= 48rem) {
+        padding-top: 96px;
+    }
+}
+@utility band-b {
+    padding-bottom: 80px;
+    @media (width >= 48rem) {
+        padding-bottom: 96px;
+    }
+}
+
+/*
  * The hero's struck task (see Hero.astro). Each word carries its own two
  * strokes, an SVG one line tall (viewBox 56 units, so the strokes sit at the
  * same x-height on the 44px and 56px rules) reaching into the space after it,

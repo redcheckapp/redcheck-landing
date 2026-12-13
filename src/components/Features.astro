@@ -101,8 +101,9 @@ const isThemed = (s: Shot | Themed): s is Themed => 'light' in s;
 const img = 'block max-w-full max-h-full w-auto h-auto';
 ---
 <section id="features" class="band-grain bg-papel dark:bg-mesa border-t border-mesa/12 dark:border-papel/12">
-    <!-- Tighter than the other bands (spec specs/landing-features-spacing.md) -->
-    <div class="max-w-6xl mx-auto px-6 py-20 md:py-24">
+    <!-- The shared band spacing (spec specs/landing-band-spacing.md), first
+         set here (spec specs/landing-features-spacing.md) -->
+    <div class="max-w-6xl mx-auto px-6 band-y">
         <h2
             class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
             data-es="Funciones pensadas para ti."

@@ -297,6 +297,36 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-band-spacing.md: one vertical spacing for every band,
+    // from band-y, band-t and band-b in global.css; no padding above 24 (96px)
+    // except the pages' first band, which also clears the navbar
+    "band-spacing": () => {
+        const css = read("src/styles/global.css");
+        const uses = {
+            "src/components/Problem.astro": ["band-y"],
+            "src/components/Features.astro": ["band-y"],
+            "src/components/Story.astro": ["band-y"],
+            "src/components/FinalCTA.astro": ["band-y"],
+            "src/components/HowItWorks.astro": ["band-t", "band-b"],
+        };
+        const pages = ["src/pages/about.astro", "src/pages/connect.astro"];
+        const files = [...Object.keys(uses), "src/components/Footer.astro", ...pages];
+        const allowed = (file, cls) => pages.includes(file) && (cls === "pt-28" || cls === "md:pt-32");
+        return [
+            ...["band-y", "band-t", "band-b"]
+                .filter((name) => !new RegExp(`@utility ${name}\\s*\\{`).test(css))
+                .map((name) => `src/styles/global.css does not define the ${name} utility`),
+            ...Object.entries(uses).flatMap(([file, names]) =>
+                names.filter((name) => !new RegExp(`\\b${name}\\b`).test(read(file))).map((name) => `${file} does not use ${name}`),
+            ),
+            ...files.flatMap((file) =>
+                [...read(file).matchAll(/(?<![\w-])((?:[a-z]+:)?p[ytb]-(\d+))(?![\w-])/g)]
+                    .filter((m) => Number(m[2]) > 24 && !allowed(file, m[1]))
+                    .map((m) => `${file} has ${m[1]}, more than the band spacing`),
+            ),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
