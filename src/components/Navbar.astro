@@ -1,5 +1,5 @@
 ---
-import { LogIn, LayoutDashboard, Plug } from 'lucide-react';
+import { LogIn, LayoutDashboard, Plug, BookOpen } from 'lucide-react';
 import { APP_URL } from '../utils/appUrl';
 import NavControls from './NavControls.astro';
 
@@ -24,6 +24,17 @@ const dashboardUrl = `${APP_URL}/dashboard`;
         </a>
 
         <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+        <!-- The story behind RedCheck (spec specs/landing-about-page.md);
+             an icon only below 640px, like the Connect link -->
+        <a
+            href="/about"
+            class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-[4px] text-mesa/64 dark:text-papel/64 hover:text-mesa dark:hover:text-papel hover:bg-mesa/4 dark:hover:bg-papel/8 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
+        >
+            <BookOpen size={14} />
+            <span class="hidden sm:inline" data-es="Sobre RedCheck" data-en="About">Sobre RedCheck</span>
+            <span class="sr-only sm:hidden">Sobre RedCheck / About</span>
+        </a>
+
         <a
             href="/connect"
             class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-[4px] text-mesa/64 dark:text-papel/64 hover:text-mesa dark:hover:text-papel hover:bg-mesa/4 dark:hover:bg-papel/8 font-medium text-xs sm:text-sm transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"

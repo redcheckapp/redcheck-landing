@@ -278,6 +278,23 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-about-page.md: the story on its own page, linked from
+    // the navbar, the footer and llms.txt, and gone from the home page
+    "about-page": () => {
+        const file = "src/pages/about.astro";
+        if (!existsSync(path(file))) return [`${file} is missing`];
+        const page = read(file);
+        const links = (f) => (/href="\/about"/.test(read(f)) ? [] : [`${f} does not link to /about`]);
+        return [
+            ...(/<Story\s*\/>/.test(page) ? [] : [`${file} does not render Story`]),
+            ...(/<h1\b/.test(page) ? [] : [`${file} has no h1`]),
+            ...mentions("src/pages/index.astro", [/import Story\b/]),
+            ...links("src/components/Navbar.astro"),
+            ...links("src/components/Footer.astro"),
+            ...(read("public/llms.txt").includes("/about") ? [] : ["public/llms.txt does not mention /about"]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

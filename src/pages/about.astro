@@ -1,0 +1,32 @@
+---
+// The story behind RedCheck (spec specs/landing-about-page.md): the Story band
+// moved off the home page to its own page, reached from the navbar.
+import Layout from '../layouts/Layout.astro';
+import Story from '../components/Story.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import Footer from '../components/Footer.astro';
+
+const heading = 'font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] text-balance';
+---
+
+<Layout
+    title="La historia detrás de RedCheck · RedCheck"
+    description="Por qué existe RedCheck y quién lo hace; de planear las tardes en una hoja en blanco a una agenda que ordena el día por ti."
+>
+    <main class="relative z-10 text-mesa dark:text-papel">
+
+        <section class="band-grain bg-papel dark:bg-mesa">
+            <div class="max-w-6xl mx-auto px-6 pt-32 pb-20 md:pt-40 md:pb-24">
+                <h1 class={`${heading} max-w-[18ch]`} data-es="La historia detrás de RedCheck" data-en="The story behind RedCheck">La historia detrás de RedCheck</h1>
+                <p class="mt-6 text-[19px] md:text-[21px] leading-[1.5] max-w-[52ch] text-mesa/64 dark:text-papel/64" data-es="Por qué existe RedCheck y quién lo hace." data-en="Why RedCheck exists and who makes it.">
+                    Por qué existe RedCheck y quién lo hace.
+                </p>
+            </div>
+        </section>
+
+        <Story />
+        <FinalCTA />
+
+    </main>
+    <Footer />
+</Layout>

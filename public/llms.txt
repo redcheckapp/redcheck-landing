@@ -40,5 +40,5 @@ RedCheck operates as a decoupled, self-hosted microservices environment. This si
 - This content may be used as input to help a user (e.g. answering questions, or navigating this site on their behalf) but must not be used to train a model (see `Content-Signal` in [robots.txt](https://redcheckapp.com/robots.txt)).
 
 ## Optional
-- [Founder / origin story](https://redcheckapp.com/#story): Why and how RedCheck was built, by Paco Molina.
+- [About](https://redcheckapp.com/about): The story behind RedCheck; why and how it was built, by Paco Molina.
 - [GitHub](https://github.com/Pacolias): Source and contact for the maintainer.

@@ -1,5 +1,5 @@
 // Checks that the language and theme buttons live in the navbar (spec
-// specs/landing-nav-controls.md): on / and /connect/, at every width from
+// specs/landing-nav-controls.md): on /, /connect/ and /about/, at every width from
 // 360 to 1440, the navbar's items fit on one line without overlapping, the
 // wordmark shows and below 640px the login is an icon (spec
 // specs/landing-nav-phone-login.md), both buttons work, and nothing is fixed
@@ -63,6 +63,7 @@ const measure = (page) =>
         const box = (el) => (el ? el.getBoundingClientRect().toJSON() : null);
         const items = {
             logo: box(nav.querySelector('a[href="/"]')),
+            about: box(nav.querySelector('a[href="/about"]')),
             connect: box(nav.querySelector('a[href="/connect"]')),
             lang: box(document.querySelector('#lang-toggle')),
             theme: box(document.querySelector('#theme-toggle')),
@@ -104,7 +105,8 @@ try {
         process.exit(1);
     }
 
-    for (const path of ['/', '/connect/']) {
+    // /about/ too (spec specs/landing-about-page.md)
+    for (const path of ['/', '/connect/', '/about/']) {
         for (const width of [360, 390, 430, 768, 1024, 1440]) {
             for (const scheme of ['light', 'dark']) {
                 // Every width in light; dark only where a screenshot needs it
