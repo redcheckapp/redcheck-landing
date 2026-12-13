@@ -343,6 +343,17 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-footer-rule-menu-cover.md: the footer's top rule in both themes
+    "footer-rule": () => {
+        const file = "src/components/Footer.astro";
+        const tag = read(file).match(/<footer\b[^>]*>/)?.[0] ?? "";
+        const classes = (tag.match(/class="([^"]*)"/)?.[1] ?? "").split(/\s+/);
+        return [
+            ...(classes.includes("border-t") ? [] : [`${file}'s <footer> has no border-t outside dark:`]),
+            ...(classes.includes("border-mesa/12") ? [] : [`${file}'s <footer> has no border-mesa/12`]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

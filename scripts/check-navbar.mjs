@@ -165,12 +165,25 @@ try {
                         if (m.expanded !== 'true') fail(`${l}; the menu button is not aria-expanded="true" once pressed`);
                         if (!m.panel) { fail(`${l}; pressing the menu button shows no panel`); }
                         else if (Math.abs(m.panel.bottom - m.viewport.h) > 1) fail(`${l}; the panel ends at ${m.panel.bottom.toFixed(0)}, not at the screen's bottom ${m.viewport.h}`);
-                        // Nothing of the page shows through near the bottom
-                        const through = await page.evaluate(() => [[20, innerHeight - 8], [innerWidth - 20, innerHeight - 8], [innerWidth / 2, innerHeight - 30]]
-                            .map(([x, y]) => document.elementFromPoint(x, y))
-                            .filter((el) => !el || !el.closest('#nav-menu'))
-                            .map((el) => (el ? `${el.tagName.toLowerCase()}.${el.className.toString().slice(0, 30)}` : 'nothing')));
-                        if (through.length) fail(`${l}; the page shows through the open menu (${through.join(', ')})`);
+                        // Nothing of the page shows through, on a 40px grid over
+                        // the panel (spec specs/landing-footer-rule-menu-cover.md)
+                        const through = await page.evaluate(() => {
+                            const top = document.querySelector('#smart-navbar-container').getBoundingClientRect().bottom + 2;
+                            const hits = new Set();
+                            for (let y = top; y <= innerHeight - 2; y += 40) {
+                                for (let x = 2; x <= innerWidth - 2; x += 40) {
+                                    const el = document.elementFromPoint(x, y);
+                                    if (!el || !el.closest('#nav-menu')) hits.add(el ? `${el.tagName.toLowerCase()}.${el.className.toString().slice(0, 30)} at ${Math.round(x)},${Math.round(y)}` : `nothing at ${Math.round(x)},${Math.round(y)}`);
+                                }
+                            }
+                            const y = innerHeight - 2;
+                            for (let x = 2; x <= innerWidth - 2; x += 40) {
+                                const el = document.elementFromPoint(x, y);
+                                if (!el || !el.closest('#nav-menu')) hits.add(el ? `${el.tagName.toLowerCase()}.${el.className.toString().slice(0, 30)} at ${Math.round(x)},${y}` : `nothing at ${Math.round(x)},${y}`);
+                            }
+                            return [...hits].slice(0, 5);
+                        });
+                        if (through.length) fail(`${l}; the page shows through the open menu (${through.join('; ')})`);
                         const items = ['features', 'how', 'connect', 'about', 'lang', 'theme', 'login', 'register'];
                         for (const item of items) {
                             if (!m[item]) fail(`${l}; the open menu has no ${item}`);
