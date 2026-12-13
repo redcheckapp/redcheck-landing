@@ -102,7 +102,7 @@ try {
 
     for (const width of [360, 390, 430]) {
         for (const scheme of ['light', 'dark']) {
-            const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, hasTouch: true, isMobile: true });
+            const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height: 800 }, colorScheme: scheme, hasTouch: true, isMobile: true });
             const page = await context.newPage();
             await page.goto(base, { waitUntil: 'load' });
             for (const lang of ['es', 'en']) {
@@ -137,7 +137,7 @@ try {
 
     // The demo button at 1440, both themes
     for (const scheme of ['light', 'dark']) {
-        const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1440, height: 900 }, colorScheme: scheme });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         const colors = await page.evaluate(() => {

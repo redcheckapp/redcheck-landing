@@ -155,7 +155,7 @@ try {
                 if (scheme === 'dark' && !SHOTS[label]) continue;
                 const narrow = width < 1024;
                 const phone = width < 640;
-                const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+                const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height: 800 }, colorScheme: scheme, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
                 const page = await context.newPage();
                 await page.goto(origin + path, { waitUntil: 'load' });
                 await page.evaluate(() => document.fonts.ready);
@@ -322,7 +322,7 @@ try {
 
                 // The screenshots, in Spanish, closed and open
                 if (SHOTS[label]) {
-                    const shotContext = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+                    const shotContext = await browser.newContext({ locale: 'es-ES', viewport: { width, height: 800 }, colorScheme: scheme, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
                     const shotPage = await shotContext.newPage();
                     await shotPage.goto(origin + path, { waitUntil: 'load' });
                     await shotPage.waitForTimeout(2600);
@@ -338,7 +338,7 @@ try {
         }
 
         // Under reduced motion the menu opens and closes at once
-        const still = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+        const still = await browser.newContext({ locale: 'es-ES', viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
         const stillPage = await still.newPage();
         await stillPage.goto(origin + path, { waitUntil: 'load' });
         const l = `${path} 390 reduced motion`;

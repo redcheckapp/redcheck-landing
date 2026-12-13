@@ -82,7 +82,7 @@ try {
     ];
 
     for (const [label, options] of sizes) {
-        const context = await browser.newContext(options);
+        const context = await browser.newContext({ locale: 'es-ES', ...options });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         await page.waitForTimeout(500);
@@ -156,7 +156,7 @@ try {
     // every width (an absolute SVG once kept its viewBox width and ran through
     // the numbers on narrow screens)
     for (const width of [360, 768, 930, 1024, 1440]) {
-        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height: 900 } });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         const boxes = await page.evaluate(() => ({
@@ -174,7 +174,7 @@ try {
 
     // Under reduced motion everything is drawn without scrolling
     {
-        const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         const s = await strokes(page);

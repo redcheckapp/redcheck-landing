@@ -110,7 +110,7 @@ try {
         for (const scheme of ['dark', 'light']) {
             for (const stale of setup.route ? [false, true] : [false]) {
                 const label = `${setup.name}, system ${scheme}${stale ? ', stale host cookie rc_theme=dark' : ''}`;
-                const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme });
+                const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1440, height: 900 }, colorScheme: scheme });
                 if (setup.route) {
                     await context.route(`${SITE}/**`, async (route) => {
                         const file = await fileFor(new URL(route.request().url()).pathname);
@@ -153,6 +153,48 @@ try {
                 await context.close();
             }
         }
+    }
+
+    // With nothing saved, the system's language and theme (spec
+    // specs/landing-prefs-system.md); Spanish only for a Spanish browser
+    for (const [locale, lang] of [['es-ES', 'es'], ['es-MX', 'es'], ['en-US', 'en'], ['fr-FR', 'en']]) {
+        const context = await browser.newContext({ locale, viewport: { width: 1440, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${LOCAL}/`, { waitUntil: 'load' });
+        const s = await state(page);
+        if (s.lang !== lang) fail(`browser in ${locale}, nothing saved; the language is "${s.lang}", not "${lang}"`);
+        if (lang === 'en') {
+            const login = await page.evaluate(() => document.querySelector('#smart-auth-text').textContent.trim());
+            if (login !== 'Log in') fail(`browser in ${locale}, nothing saved; the texts are not in English (the login reads "${login}")`);
+        }
+        await context.close();
+    }
+
+    // The theme follows the system live until the visitor chooses
+    {
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+        const page = await context.newPage();
+        await page.goto(`${LOCAL}/about/`, { waitUntil: 'load' });
+        await expectState(page, { theme: 'light', lang: 'es' }, 'system light; on load');
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await page.waitForTimeout(100);
+        await expectState(page, { theme: 'dark', lang: 'es' }, 'the system switched to dark with the page open');
+        await page.emulateMedia({ colorScheme: 'light' });
+        await page.waitForTimeout(100);
+        await expectState(page, { theme: 'light', lang: 'es' }, 'the system switched back to light with the page open');
+        const saved = await page.evaluate(() => ({ cookie: document.cookie, theme: localStorage.getItem('theme'), lang: localStorage.getItem('lang') }));
+        if (saved.theme || saved.lang || /rc_(theme|lang)=/.test(saved.cookie)) fail(`following the system saved something (${JSON.stringify(saved)})`);
+        // Pressing the button wins over the system from then on
+        await click(page, '#theme-toggle');
+        await page.waitForTimeout(50);
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await page.waitForTimeout(100);
+        await page.emulateMedia({ colorScheme: 'light' });
+        await page.waitForTimeout(100);
+        await expectState(page, { theme: 'dark', lang: 'es' }, 'chose dark, then the system went dark and back to light');
+        await page.goto(`${LOCAL}/`, { waitUntil: 'load' });
+        await expectState(page, { theme: 'dark', lang: 'es' }, 'chose dark with the system light, then loaded /');
+        await context.close();
     }
 } finally {
     if (browser) await browser.close();

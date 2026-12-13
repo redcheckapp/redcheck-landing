@@ -89,7 +89,7 @@ try {
 
     for (const width of [360, 390, 1024, 1440]) {
         const phone = width < 768;
-        const context = await browser.newContext({ viewport: { width, height: 900 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height: 900 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
         const page = await context.newPage();
         await page.goto(origin + '/about/', { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);

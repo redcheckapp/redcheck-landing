@@ -111,7 +111,7 @@ try {
     ];
 
     for (const [label, options] of sizes) {
-        const context = await browser.newContext(options);
+        const context = await browser.newContext({ locale: 'es-ES', ...options });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         await expectOnly(page, 'claude', `${label}; on load`);
@@ -157,7 +157,7 @@ try {
     // Part 17: from lg up every step of every assistant is one rule tall, in
     // both languages
     for (const [width, height] of [[1440, 900], [1024, 768]]) {
-        const context = await browser.newContext({ viewport: { width, height } });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height } });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         for (const lang of ['es', 'en']) {
@@ -184,7 +184,7 @@ try {
     // specs/landing-connect-url-one-line.md)
     for (const width of [360, 390, 430, 1440]) {
         const phone = width < 640;
-        const context = await browser.newContext({ viewport: { width, height: 800 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height: 800 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
         await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
@@ -232,7 +232,7 @@ try {
 
     // Without JavaScript all three panels show
     {
-        const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         const v = await visible(page);

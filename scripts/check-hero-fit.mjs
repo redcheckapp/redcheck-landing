@@ -114,7 +114,7 @@ try {
     // strike shows before it draws, all of it after, and the strike of the
     // language laid aside never
     {
-        const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width: 1440, height: 900 } });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(300);
@@ -141,7 +141,7 @@ try {
     }
 
     for (const [width, height] of SIZES) {
-        const context = await browser.newContext({ viewport: { width, height } });
+        const context = await browser.newContext({ locale: 'es-ES', viewport: { width, height } });
         const page = await context.newPage();
         await page.goto(base, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);

@@ -136,7 +136,7 @@ const frames = (page) =>
     });
 
 async function open(browser, options) {
-    const context = await browser.newContext(options);
+    const context = await browser.newContext({ locale: 'es-ES', ...options });
     const page = await context.newPage();
     await page.goto(base, { waitUntil: 'load' });
     // Keep the pointer away from the frame, then bring the slides into view at

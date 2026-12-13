@@ -107,34 +107,26 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
                 return match ? match[2] : null;
             };
 
-            const initTheme = () => {
-                const cookieTheme = getCookie('rc_theme');
-                if (cookieTheme) return cookieTheme;
-            
-                const savedTheme = localStorage.getItem('theme');
-                if (savedTheme) return savedTheme; 
-            
-                // Prioridad 3: Preferencia del sistema operativo
-                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    return 'dark';
-                }
-                return 'light';
-            };
+            // A choice the visitor made: the shared cookie first, so a change in
+            // the app carries over, then localStorage, which is all there is on
+            // hosts outside redcheckapp.com (spec specs/landing-prefs-persist.md).
+            // Nothing is saved until a button is pressed.
+            const savedTheme = () => getCookie('rc_theme') || localStorage.getItem('theme');
+            const savedLang = () => getCookie('rc_lang') || localStorage.getItem('lang');
 
-            const theme = initTheme();
+            // Without a choice, the system's (spec specs/landing-prefs-system.md):
+            // its color scheme, followed live, and Spanish only when the
+            // browser's first language is Spanish
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+            const applyTheme = (theme) => document.documentElement.classList.toggle('dark', theme === 'dark');
+            applyTheme(savedTheme() || (systemDark.matches ? 'dark' : 'light'));
+            systemDark.addEventListener('change', (e) => {
+                if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light');
+            });
 
-            if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-
-            // Like the theme: the shared cookie, so a change in the app carries
-            // over; then localStorage, which is all there is on hosts outside
-            // redcheckapp.com, where the cookie is rejected (spec
-            // specs/landing-prefs-persist.md); then Spanish
-            const savedLang = getCookie('rc_lang') || localStorage.getItem('lang') || 'es';
-            document.documentElement.lang = savedLang === 'en' ? 'en' : 'es';
+            const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+            const lang = savedLang() || (browserLang.startsWith('es') ? 'es' : 'en');
+            document.documentElement.lang = lang === 'en' ? 'en' : 'es';
         </script>
     </head>
     

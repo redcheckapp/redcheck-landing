@@ -76,7 +76,7 @@ const state = () => {
 };
 
 async function open(browser, options) {
-    const context = await browser.newContext(options);
+    const context = await browser.newContext({ locale: 'es-ES', ...options });
     const page = await context.newPage();
     await page.goto(base, { waitUntil: 'load' });
     // The pointer away from the frame; the slides in view at once
