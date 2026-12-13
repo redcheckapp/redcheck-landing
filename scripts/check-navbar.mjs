@@ -1,8 +1,9 @@
 // Checks that the language and theme buttons live in the navbar (spec
 // specs/landing-nav-controls.md): on / and /connect/, at every width from
 // 360 to 1440, the navbar's items fit on one line without overlapping, the
-// wordmark hides below 640px, both buttons work, and nothing is fixed in the
-// bottom left corner. Also saves the spec's screenshots into .screenshots/.
+// wordmark shows and below 640px the login is an icon (spec
+// specs/landing-nav-phone-login.md), both buttons work, and nothing is fixed
+// in the bottom left corner. Also saves the spec's screenshots into .screenshots/.
 // Serves dist/ itself, like the other checks (run `npm run build` first), and
 // drives the page in Playwright's Chromium. Prints one line per failure and
 // exits 1, or prints "ok" and exits 0.
@@ -76,8 +77,11 @@ const measure = (page) =>
                 return r.left < innerWidth / 2 && r.bottom > innerHeight / 2 && r.width > 0 && r.height > 0;
             })
             .map((el) => el.id || el.className.toString().slice(0, 40));
+        const authText = document.querySelector('#smart-auth-text');
         return {
             items,
+            authText: authText.textContent.trim(),
+            authTextBox: authText.getBoundingClientRect().toJSON(),
             inBar: ['#lang-toggle', '#theme-toggle'].every((sel) => bar.contains(document.querySelector(sel))),
             navScroll: nav.scrollWidth,
             navClient: nav.clientWidth,
@@ -132,8 +136,17 @@ try {
                         if (m.items[a] && m.items[b] && overlap(m.items[a], m.items[b])) fail(`${l}; the ${a} and the ${b} overlap`);
                     }));
                     if (m.navScroll > m.navClient) fail(`${l}; the nav overflows (${m.navScroll} > ${m.navClient})`);
-                    if (phone && m.wordmarkShown) fail(`${l}; the word REDCHECK shows below 640px`);
-                    if (!phone && !m.wordmarkShown) fail(`${l}; the word REDCHECK is hidden from 640px up`);
+                    // Spec specs/landing-nav-phone-login.md: the wordmark at
+                    // every width, the login an icon below 640px
+                    if (!m.wordmarkShown) fail(`${l}; the word REDCHECK is hidden`);
+                    const name = lang === 'en' ? 'Log in' : 'Iniciar sesión';
+                    if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
+                    if (phone) {
+                        if (m.items.login && m.items.login.width > 40) fail(`${l}; the login button is ${m.items.login.width.toFixed(0)}px wide, more than 40px`);
+                        if (m.authTextBox.width > 1 || m.authTextBox.height > 1) fail(`${l}; the login text shows below 640px`);
+                    } else if (m.authTextBox.width <= 1) {
+                        fail(`${l}; the login text is hidden from 640px up`);
+                    }
                     if (m.fixedBottomLeft.length) fail(`${l}; something fixed sits in the bottom left quarter (${m.fixedBottomLeft.join(', ')})`);
                 }
 

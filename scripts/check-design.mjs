@@ -234,6 +234,19 @@ const CHECKS = {
         ...(/<NavControls\s*\/>/.test(read("src/components/Navbar.astro")) ? [] : ["src/components/Navbar.astro does not render NavControls"]),
     ],
 
+    // specs/landing-nav-phone-login.md: the wordmark at every width, the
+    // login's text visually hidden on phones
+    "nav-phone-login": () => {
+        const file = "src/components/Navbar.astro";
+        const nav = read(file);
+        const wordmark = nav.match(/<span\b[^>]*nav-wordmark[^>]*>/)?.[0] ?? "";
+        const authText = nav.match(/<span\b[^>]*id="smart-auth-text"[^>]*>/)?.[0] ?? "";
+        return [
+            ...(!wordmark ? [`${file} has no nav-wordmark`] : /\bhidden\b/.test(wordmark) ? [`${file}'s wordmark is hidden`] : []),
+            ...(/\bsr-only\b/.test(authText) ? [] : [`${file}'s #smart-auth-text has no sr-only`]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
