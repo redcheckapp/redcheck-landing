@@ -119,41 +119,38 @@
 html.nav-open {
     overflow: hidden;
 }
-/* The settings rows come last in the menu (spec specs/landing-nav-settings.md);
-   reading-flow keeps the focus in the order shown where the browser has it */
-.nav-menu {
-    reading-flow: flex-visual;
-}
 .nav-menu-controls {
-    order: 1;
-    margin-top: 32px;
+    margin-top: 24px;
 }
 .nav-menu-account {
     display: flex;
     gap: 12px;
     margin-top: 24px;
 }
+/* Language and theme as segmented toggles in the menu (spec
+   specs/landing-nav-settings-toggle.md); the current segment filled */
 .nav-settings {
     display: flex;
-    flex-direction: column;
+    gap: 12px;
 }
-.nav-set-opts {
+.nav-set-segs {
     display: flex;
-    gap: 16px;
+    height: 100%;
 }
 .nav-set-bar {
     display: none;
 }
-/* The current option in full ink */
 html:not([lang="en"]) .nav-opt-es,
 html[lang="en"] .nav-opt-en,
 html:not(.dark) .nav-opt-light {
-    color: var(--color-mesa);
+    background: var(--color-mesa);
+    color: var(--color-papel);
 }
 html.dark:not([lang="en"]) .nav-opt-es,
 html.dark[lang="en"] .nav-opt-en,
 html.dark .nav-opt-dark {
-    color: var(--color-papel);
+    background: var(--color-papel);
+    color: var(--color-mesa);
 }
 /* Two lines, 6px apart; open, an X */
 .nav-menu-lines {
@@ -240,7 +237,6 @@ html.dark .nav-opt-dark {
         gap: 0;
     }
     .nav-menu-controls {
-        order: 0;
         margin-top: 0;
         margin-left: auto;
     }
@@ -262,20 +258,16 @@ html.dark .nav-opt-dark {
     }
     /* The controls without a box; only the code and the moon or sun */
     .nav-settings {
-        flex-direction: row;
         gap: 0;
-        border: 0;
     }
     .nav-set {
         justify-content: center;
         width: 36px;
         height: 40px;
-        min-height: 0;
         padding: 0;
         border: 0;
     }
-    .nav-set-name,
-    .nav-set-opts {
+    .nav-set-segs {
         display: none;
     }
     .nav-set-bar {

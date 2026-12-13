@@ -1,27 +1,27 @@
 ---
 // The language and theme buttons (spec specs/landing-nav-controls.md), in
-// the navbar's group (spec specs/landing-nav-settings.md). Below 1024px each
-// is a settings row at the end of the menu, its name on the left and its two
-// options on the right, the current one in full ink; from 1024px only the
-// code of the language it switches to and the moon or sun show, quiet and
-// without a box. CSS alone picks which parts show (.nav-set in global.css).
-// The ids are what the rest of the page and the checks use, so they stay.
-const row = 'nav-set flex items-center justify-between gap-4 w-full min-h-12 py-3 border-b border-mesa/12 dark:border-papel/12 text-[16px] text-mesa dark:text-papel lg:text-mesa/64 lg:dark:text-papel/64 lg:hover:text-mesa lg:dark:hover:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
-const name = 'nav-set-name font-bold';
-const opt = 'nav-opt text-mesa/64 dark:text-papel/64';
+// the navbar's group. Below 1024px each is a segmented toggle between the
+// menu's links and its account buttons, both options shown and the current
+// one filled (spec specs/landing-nav-settings-toggle.md); from 1024px only
+// the code of the language it switches to and the moon or sun show, quiet
+// and without a box (spec specs/landing-nav-settings.md). CSS alone picks
+// which parts show (.nav-set in global.css). The ids are what the rest of
+// the page and the checks use, so they stay.
+const toggle = 'nav-set flex items-center h-10 p-[3px] rounded-[4px] border border-mesa/12 dark:border-papel/12 text-mesa dark:text-papel lg:text-mesa/64 lg:dark:text-papel/64 lg:hover:text-mesa lg:dark:hover:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli';
+const seg = 'nav-opt flex items-center justify-center w-11 h-full rounded-[2px] text-[13px] font-extrabold leading-none text-mesa/64 dark:text-papel/64 transition-colors';
+const sun = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>';
+const moon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
 ---
 
-<div class="nav-settings border-t border-mesa/12 dark:border-papel/12">
+<div class="nav-settings">
     <button
         id="lang-toggle"
         type="button"
-        class={row}
+        class={toggle}
         title="Cambiar idioma / Change language"
         aria-label="Cambiar idioma / Change language"
     >
-        <span class={name} data-es="Idioma" data-en="Language">Idioma</span>
-        <!-- Each language's name in its own language, so no data-es here -->
-        <span class="nav-set-opts"><span class={`${opt} nav-opt-es`}>Español</span><span class={`${opt} nav-opt-en`}>English</span></span>
+        <span class="nav-set-segs" aria-hidden="true"><span class={`${seg} nav-opt-es`}>ES</span><span class={`${seg} nav-opt-en`}>EN</span></span>
         <!-- From 1024px; the code of the language it switches to (no flags) -->
         <span class="nav-set-bar text-[13px] font-extrabold leading-none"><span id="lang-flag">EN</span></span>
     </button>
@@ -29,20 +29,15 @@ const opt = 'nav-opt text-mesa/64 dark:text-papel/64';
     <button
         id="theme-toggle"
         type="button"
-        class={row}
+        class={toggle}
         title="Cambiar tema"
         aria-label="Alternar modo de color"
     >
-        <span class={name} data-es="Tema" data-en="Theme">Tema</span>
-        <span class="nav-set-opts"><span class={`${opt} nav-opt-light`} data-es="Claro" data-en="Light">Claro</span><span class={`${opt} nav-opt-dark`} data-es="Oscuro" data-en="Dark">Oscuro</span></span>
+        <span class="nav-set-segs" aria-hidden="true"><span class={`${seg} nav-opt-light`} set:html={sun} /><span class={`${seg} nav-opt-dark`} set:html={moon} /></span>
         <!-- From 1024px; the moon in light mode, the sun in dark mode -->
         <span class="nav-set-bar">
-            <span class="flex dark:hidden items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
-            </span>
-            <span class="hidden dark:flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
-            </span>
+            <span class="flex dark:hidden items-center justify-center" set:html={moon} />
+            <span class="hidden dark:flex items-center justify-center" set:html={sun} />
         </span>
     </button>
 </div>

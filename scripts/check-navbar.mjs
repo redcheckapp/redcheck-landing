@@ -100,22 +100,21 @@ const measure = (page) =>
             settings: ['#lang-toggle', '#theme-toggle'].map((sel) => {
                 const b = document.querySelector(sel);
                 const s = getComputedStyle(b);
-                const opts = [...b.querySelectorAll('.nav-opt')];
+                const segs = [...b.querySelectorAll('.nav-opt')];
                 const dark = document.documentElement.classList.contains('dark');
                 const en = document.documentElement.lang === 'en';
                 const currentIndex = sel === '#lang-toggle' ? (en ? 1 : 0) : (dark ? 1 : 0);
                 return {
-                    name: shown(b.querySelector('.nav-set-name')) ? b.querySelector('.nav-set-name').textContent.trim() : '',
-                    opts: opts.filter((o) => shown(o)).map((o) => o.textContent.trim()),
-                    currentColor: opts[currentIndex] ? getComputedStyle(opts[currentIndex]).color : '',
-                    otherColor: opts[1 - currentIndex] ? getComputedStyle(opts[1 - currentIndex]).color : '',
+                    text: b.innerText.trim(),
+                    segs: segs.filter((o) => shown(o)).map((o) => o.getBoundingClientRect().width),
+                    currentFill: segs[currentIndex] ? getComputedStyle(segs[currentIndex]).backgroundColor : '',
+                    otherFill: segs[1 - currentIndex] ? getComputedStyle(segs[1 - currentIndex]).backgroundColor : '',
                     border: ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none'),
                     background: s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent',
                 };
             }),
             ink: getComputedStyle(menu.querySelector('a[href="/about"]')).color,
             inkWide: getComputedStyle(document.querySelector('.nav-wordmark')).color,
-            panelInner: menu.clientWidth - parseFloat(getComputedStyle(menu).paddingLeft) - parseFloat(getComputedStyle(menu).paddingRight),
             rule: (() => {
                 const s = getComputedStyle(menu.querySelector('.nav-menu-account'), '::before');
                 return s.content !== 'none' && s.display !== 'none' ? { w: parseFloat(s.width), h: parseFloat(s.height) } : null;
@@ -220,23 +219,23 @@ try {
                         noOverlap(l, m, items);
                         if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
 
-                        // The settings rows, last (spec specs/landing-nav-settings.md)
-                        if (m.register && m.lang && m.theme) {
-                            if (m.lang.top < m.register.bottom - 0.5) fail(`${l}; the language row is not below "Crear cuenta"`);
-                            if (m.theme.top < m.lang.bottom - 0.5) fail(`${l}; the theme row is not below the language row`);
+                        // The segmented toggles between the links and the
+                        // account buttons (spec specs/landing-nav-settings-toggle.md)
+                        if (m.about && m.login && m.lang && m.theme) {
+                            if (m.lang.top < m.about.bottom - 0.5 || m.theme.top < m.about.bottom - 0.5) fail(`${l}; the toggles are not below "Sobre RedCheck"`);
+                            if (m.lang.bottom > m.login.top + 0.5 || m.theme.bottom > m.login.top + 0.5) fail(`${l}; the toggles are not above "Iniciar sesión"`);
+                            if (Math.abs(m.lang.top - m.theme.top) > 1) fail(`${l}; the language and theme toggles are not on one row`);
                         }
-                        const names = lang === 'en' ? ['Language', 'Theme'] : ['Idioma', 'Tema'];
-                        const options = [['Español', 'English'], lang === 'en' ? ['Light', 'Dark'] : ['Claro', 'Oscuro']];
                         ['lang', 'theme'].forEach((item, i) => {
                             const box = m[item];
                             const st = m.settings[i];
                             if (!box) return;
-                            if (box.height < 47.5) fail(`${l}; the ${item} row is ${box.height.toFixed(0)}px tall, under 48`);
-                            if (box.width < m.panelInner * 0.9) fail(`${l}; the ${item} row is ${box.width.toFixed(0)}px wide, under 90% of the menu's ${m.panelInner.toFixed(0)}`);
-                            if (st.name !== names[i]) fail(`${l}; the ${item} row's name is "${st.name}", not "${names[i]}"`);
-                            if (st.opts.join('/') !== options[i].join('/')) fail(`${l}; the ${item} row's options are "${st.opts.join('/')}", not "${options[i].join('/')}"`);
-                            if (st.currentColor !== m.ink) fail(`${l}; the ${item} row's current option is ${st.currentColor}, not full ink ${m.ink}`);
-                            if (st.otherColor === m.ink) fail(`${l}; the ${item} row's other option is full ink too`);
+                            if (Math.abs(box.height - 40) > 1) fail(`${l}; the ${item} toggle is ${box.height.toFixed(0)}px tall, not 40`);
+                            if (st.segs.length !== 2) fail(`${l}; the ${item} toggle shows ${st.segs.length} segments, not 2`);
+                            st.segs.forEach((w) => { if (w < 43.5) fail(`${l}; a ${item} segment is ${w.toFixed(0)}px wide, under 44`); });
+                            if (/Idioma|Tema|Language|Theme/.test(st.text)) fail(`${l}; the ${item} toggle shows "${st.text}"`);
+                            if (st.currentFill !== m.ink) fail(`${l}; the ${item} toggle's current segment is filled ${st.currentFill}, not full ink ${m.ink}`);
+                            if (st.otherFill !== 'rgba(0, 0, 0, 0)') fail(`${l}; the ${item} toggle's other segment is filled ${st.otherFill}`);
                         });
 
                         // The buttons work from the menu
@@ -289,7 +288,7 @@ try {
                             const st = m.settings[i];
                             if (st.border) fail(`${l}; the ${item} button has a border`);
                             if (st.background) fail(`${l}; the ${item} button has a background`);
-                            if (st.name || st.opts.length) fail(`${l}; the ${item} button shows its row's name or options`);
+                            if (st.segs.length) fail(`${l}; the ${item} button shows its menu segments`);
                         });
                         if (!m.rule) fail(`${l}; no rule between the controls and the account buttons`);
                         else if (Math.abs(m.rule.w - 1) > 0.1 || Math.abs(m.rule.h - 20) > 0.5) fail(`${l}; the rule is ${m.rule.w} by ${m.rule.h}px, not 1 by 20`);
