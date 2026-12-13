@@ -263,6 +263,17 @@ const CHECKS = {
         return problems.map((p) => `${file}; ${p}`);
     },
 
+    // specs/landing-features-split.md: split slides from 1024px, no counter
+    "features-split": () => {
+        const css = read("src/styles/global.css");
+        const blocks = [...css.matchAll(/@media \(min-width: 1024px\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]);
+        const split = blocks.some((b) => /\.feature-panel\s*\{[^}]*grid-template-columns/.test(b));
+        return [
+            ...mentions("src/components/Features.astro", [/features-count/]),
+            ...(split ? [] : ["src/styles/global.css has no .feature-panel rule with grid-template-columns inside a min-width: 1024px media query"]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");

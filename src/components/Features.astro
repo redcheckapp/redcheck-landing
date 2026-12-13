@@ -1,7 +1,10 @@
 ---
 // Features band (spec specs/landing-sections.md). With the script it shows one
 // feature at a time as a slide; its name with the pen line, its text, its
-// screenshot and the controls (spec specs/landing-features-slides.md).
+// screenshot and the controls (spec specs/landing-features-slides.md). From
+// 1024px up the slide is split, the feature and its text on the left and the
+// picture on the right; there is no counter, and phones have no "Anterior"
+// and "Siguiente", since they swipe (spec specs/landing-features-split.md).
 // Without the script the four features stack, each with its title. The
 // layout rules (.features-*, .is-slides) live in
 // global.css, and the script is inline, since the dev server can keep
@@ -162,15 +165,16 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                 ))}
             </div>
 
-            <!-- Only as slides; the script writes the counter -->
+            <!-- Only as slides; no counter (spec specs/landing-features-split.md),
+                 and the links only from 768px up, since phones swipe -->
             <div class="features-controls">
-                <p class="features-status">
-                    <span class="features-count"></span><span class="features-held" data-es="En pausa" data-en="Paused">En pausa</span>
-                </p>
                 <div class="features-links">
                     <button type="button" class="features-link features-prev" aria-controls="features-slides" data-es="Anterior" data-en="Previous">Anterior</button>
                     <button type="button" class="features-link features-next" aria-controls="features-slides" data-es="Siguiente" data-en="Next">Siguiente</button>
                 </div>
+                <p class="features-status">
+                    <span class="features-held" data-es="En pausa" data-en="Paused">En pausa</span>
+                </p>
             </div>
         </div>
     </div>
@@ -200,23 +204,18 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
         if (!root) return;
         var slidesBox = document.getElementById('features-slides');
         var panels = Array.prototype.slice.call(root.querySelectorAll('.feature-panel'));
-        var count = root.querySelector('.features-count');
         var n = panels.length;
         var current = 0;
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'es'; };
 
-        // Counter and labels in both languages; the language switch swaps
-        // data-es/data-en itself, and this keeps the slides' labels in step
+        // The slides' accessible labels ("1 de 5") in the page's language;
+        // there is no visible counter (spec specs/landing-features-split.md)
         var labelOf = function (i) {
             return { es: (i + 1) + ' de ' + n, en: (i + 1) + ' of ' + n };
         };
         var writeLabels = function () {
             var l = lang();
-            var c = labelOf(current);
-            count.setAttribute('data-es', c.es);
-            count.setAttribute('data-en', c.en);
-            count.textContent = c[l];
             slidesBox.setAttribute('aria-label', l === 'en' ? 'Features' : 'Funciones');
             panels.forEach(function (panel, i) { panel.setAttribute('aria-label', labelOf(i)[l]); });
         };

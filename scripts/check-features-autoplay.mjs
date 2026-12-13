@@ -6,7 +6,7 @@
 // reduced motion. Serves dist/ itself, like check-hero-fit.mjs (run
 // `npm run build` first), and drives the page in Playwright's Chromium.
 // Prints one line per failure and exits 1, or prints "ok" and exits 0.
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -76,16 +76,41 @@ const slideSize = (page) =>
         const bottom = document.querySelector('#features-index .features-controls').getBoundingClientRect().bottom;
         const controls = document.querySelector('#features-index .features-controls').getBoundingClientRect();
         const column = document.getElementById('features-index').getBoundingClientRect();
-        const mid = (r) => r.left + r.width / 2;
         const band = document.getElementById('features').getBoundingClientRect();
         const heading = document.querySelector('#features h2').getBoundingClientRect();
         const lead = document.querySelector('#features h2 + p').getBoundingClientRect();
+        const name = panel.querySelector('.feature-title').getBoundingClientRect();
+        const text = panel.querySelector('.feature-text').getBoundingClientRect();
         return {
             width: frame.width, height: frame.height, slide: bottom - top,
             above: heading.top - band.top, leadGap: top - lead.bottom, below: band.bottom - bottom,
-            frameOff: mid(frame) - mid(column), controlsOff: mid(controls) - mid(column),
+            frame: frame.toJSON(), name: name.toJSON(), text: text.toJSON(), column: column.toJSON(), controls: controls.toJSON(),
         };
     });
+// Spec specs/landing-features-split.md: no counter showing in the band
+const counterShows = (page) =>
+    page.evaluate(() => {
+        const count = document.querySelector('#features .features-count');
+        const visibleCount = !!count && count.getClientRects().length > 0;
+        return visibleCount || /\b\d+ (de|of) \d+\b/.test(document.getElementById('features').innerText);
+    });
+const linksShown = (page) =>
+    page.evaluate(() => {
+        const links = document.querySelector('#features-index .features-links');
+        return !!links && getComputedStyle(links).display !== 'none';
+    });
+// A swipe on the shown frame, 100px to the left, then the pointer away
+async function swipe(page) {
+    const box = await page.locator(FRAME).boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 50, y, { steps: 5 });
+    await page.mouse.move(x - 100, y, { steps: 5 });
+    await page.mouse.up();
+    await page.mouse.move(5, 5);
+}
 // Every slide's frame (hidden ones are laid out too), and whether the chat
 // fits inside its own
 const frames = (page) =>
@@ -142,9 +167,16 @@ try {
         const size = await slideSize(page);
         if (size.width > 600.5 || size.height > 450.5) fail(`desktop; the frame is ${size.width.toFixed(1)} by ${size.height.toFixed(1)}px, over 600 by 450`);
         if (size.slide >= 800) fail(`desktop; the slide is ${size.slide.toFixed(1)}px tall, not under 800`);
-        // Part 8; the frame and the controls centred in the column
-        if (Math.abs(size.frameOff) > 1) fail(`desktop; the frame is ${size.frameOff.toFixed(1)}px off the column's centre`);
-        if (Math.abs(size.controlsOff) > 1) fail(`desktop; the controls are ${size.controlsOff.toFixed(1)}px off the column's centre`);
+        // Spec specs/landing-features-split.md; the name and text on the
+        // left from the column's edge, the frame on the right to the column's
+        // edge, the controls left aligned, and no counter
+        if (size.frame.left < size.name.right || size.frame.left < size.text.right) fail(`desktop; the frame (from ${size.frame.left.toFixed(0)}px) is not right of the name and text (to ${Math.max(size.name.right, size.text.right).toFixed(0)}px)`);
+        if (size.frame.top < size.name.top - 1) fail(`desktop; the frame's top (${size.frame.top.toFixed(0)}px) is above the name's (${size.name.top.toFixed(0)}px)`);
+        if (Math.abs(size.name.left - size.column.left) > 1) fail(`desktop; the name starts ${(size.name.left - size.column.left).toFixed(1)}px from the column's left edge`);
+        if (Math.abs(size.frame.right - size.column.right) > 1) fail(`desktop; the frame ends ${(size.column.right - size.frame.right).toFixed(1)}px before the column's right edge`);
+        if (Math.abs(size.controls.left - size.column.left) > 1) fail(`desktop; the controls start ${(size.controls.left - size.column.left).toFixed(1)}px from the column's left edge`);
+        if (await counterShows(page)) fail('desktop; a counter shows in the band');
+        if (!(await linksShown(page))) fail('desktop; Anterior and Siguiente are not shown');
         // Part 9; the band's spacing
         if (size.above > 97) fail(`desktop; the heading is ${size.above.toFixed(1)}px below the band's top, over 97`);
         if (size.leadGap > 49) fail(`desktop; the slide's name is ${size.leadGap.toFixed(1)}px below the lead, over 49`);
@@ -185,6 +217,9 @@ try {
     {
         const { context, page } = await open(browser, desktop);
         await page.click('#features-index .features-next');
+        // Once the new slide is in place (its movement takes 400ms); split,
+        // the old slide's frame can still be under the pointer while it leaves
+        await page.waitForTimeout(500);
         await page.hover(FRAME);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, 'desktop; with the pointer over the frame');
@@ -254,6 +289,10 @@ try {
         const { context, page } = await open(browser, phone);
         const visible = await visibleSlides(page);
         if (visible !== 1) fail(`phone; ${visible} slides are visible, not 1`);
+        // Spec specs/landing-features-split.md; no counter, no Anterior and
+        // Siguiente on phones
+        if (await counterShows(page)) fail('phone; a counter shows in the band');
+        if (await linksShown(page)) fail('phone; Anterior and Siguiente are shown');
         const f = await frames(page);
         f.list.filter((fr) => !fr.chat).forEach((fr) => {
             if (Math.abs(fr.width - 312) > 1 || Math.abs(fr.height - 234) > 1) fail(`phone; ${fr.id}'s frame is ${fr.width.toFixed(1)} by ${fr.height.toFixed(1)}px, not 312 by 234`);
@@ -267,10 +306,12 @@ try {
         await context.close();
     }
 
-    // Phone; a tap holds it, a second tap resumes it (on a 7s slide)
+    // Phone; a swipe passes it, a tap holds it, a second tap resumes it (on a
+    // 7s slide)
     {
         const { context, page } = await open(browser, phone);
-        await page.tap('#features-index .features-next');
+        await swipe(page);
+        await expectShown(page, 1, 'phone; after a swipe to the left');
         await page.tap(FRAME);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, 'phone; held by a tap on the frame');
@@ -286,6 +327,19 @@ try {
         const { context, page } = await open(browser, { ...phone, reducedMotion: 'reduce' });
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 0, `phone with reduced motion; after ${ONE_TURN}ms`);
+        await context.close();
+    }
+
+    // The spec's screenshots of the band, on the connect slide
+    mkdirSync('.screenshots', { recursive: true });
+    for (const [file, options] of [
+        ['.screenshots/features-1440-light.png', { ...desktop, colorScheme: 'light' }],
+        ['.screenshots/features-1440-dark.png', { ...desktop, colorScheme: 'dark' }],
+        ['.screenshots/features-360-light.png', { ...phone, colorScheme: 'light' }],
+    ]) {
+        const { context, page } = await open(browser, { ...options, reducedMotion: 'reduce' });
+        await page.waitForTimeout(500);
+        await page.locator('#features').screenshot({ path: file });
         await context.close();
     }
 } finally {

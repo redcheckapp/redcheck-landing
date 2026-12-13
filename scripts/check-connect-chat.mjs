@@ -126,11 +126,16 @@ try {
         await follow(page, label);
 
         // Siguiente and Anterior bring its slide back; the chat starts again
-        // from the empty conversation
-        await page.click('#features-index .features-next');
+        // from the empty conversation. Phones have no such links (spec
+        // specs/landing-features-split.md), so there they are clicked from
+        // the page, which changes the slide the same way
+        const press = (sel) => (label === 'phone'
+            ? page.evaluate((s) => document.querySelector(s).click(), sel)
+            : page.click(sel));
+        await press('#features-index .features-next');
         await page.mouse.move(5, 5);
         await page.waitForTimeout(500);
-        await page.click('#features-index .features-prev');
+        await press('#features-index .features-prev');
         await page.mouse.move(5, 5);
         await page.waitForTimeout(300);
         const back = await page.evaluate(state);
