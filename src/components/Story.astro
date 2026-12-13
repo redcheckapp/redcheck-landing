@@ -5,7 +5,8 @@
 // On phones the photo comes right after the greeting (spec
 // specs/landing-about-story-phone.md); one grid, so the DOM keeps the reading
 // order and each element exists once, and from md up the photo moves to the
-// left column, spanning the letter's rows.
+// left column, spanning the letter's rows. The letter's last line closes the
+// band across both columns (spec specs/landing-about-story-close.md).
 const text = 'text-[18px] md:text-[19px] leading-[1.6] max-w-[60ch]';
 ---
 <section id="story" class="band-grain bg-tinte dark:bg-carpeta border-t border-mesa/12 dark:border-papel/12">
@@ -45,10 +46,15 @@ const text = 'text-[18px] md:text-[19px] leading-[1.6] max-w-[60ch]';
             <p data-es="Decidí aplicar lo que estaba aprendiendo y creé RedCheck para automatizar mi propio método. Quería eliminar la fricción de gestionar el atraso y las rutinas, permitiéndome ir directo al grano con la mente clara." data-en="I decided to apply what I was learning and built RedCheck to automate my own method. I wanted to eliminate the friction of managing backlogs and routines, letting me get straight to work with a clear mind.">
                 Decidí aplicar lo que estaba aprendiendo y creé RedCheck para automatizar mi propio método. Quería eliminar la fricción de gestionar el atraso y las rutinas, permitiéndome ir directo al grano con la mente clara.
             </p>
-            <p class="font-bold" data-es="No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para ayudarte a ti." data-en="It's not just a project; it's the tool I built to master my time, and now it's ready to help you.">
-                No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para ayudarte a ti.
-            </p>
         </div>
+
+        <!-- The letter's close (spec specs/landing-about-story-close.md):
+             across the band, in Fraunces, its last words signed with the pen.
+             Those words have their own data-es element, so the language swap
+             never touches the pen line beside them. -->
+        <p class="story-close mt-16 pt-10 md:mt-24 md:pt-14 border-t border-mesa/12 dark:border-papel/12 font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.15] text-balance">
+            <span data-es="No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para" data-en="It's not just a project; it's the tool I built to master my time, and now it's ready to">No es solo un proyecto; es la herramienta que construí para dominar mi tiempo, y ahora está lista para</span>{' '}<span class="story-sign"><span data-es="ayudarte a ti." data-en="help you.">ayudarte a ti.</span><svg class="story-pen text-boli" viewBox="0 0 140 10" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M2 6.5 C 35 3.5, 85 8, 138 4" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></span>
+        </p>
 
     </div>
 </section>
@@ -64,7 +70,7 @@ const text = 'text-[18px] md:text-[19px] leading-[1.6] max-w-[60ch]';
     @media (min-width: 768px) {
         .story-grid {
             grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-            grid-template-rows: auto auto 1fr;
+            grid-template-rows: auto auto 1fr auto;
             column-gap: 5rem;
             align-items: start;
         }
@@ -80,5 +86,53 @@ const text = 'text-[18px] md:text-[19px] leading-[1.6] max-w-[60ch]';
         .story-heading { grid-row: 1; }
         .story-hello { grid-row: 2; }
         .story-rest { grid-row: 3; }
+        .story-close {
+            grid-column: 1 / -1;
+            grid-row: 4;
+        }
+    }
+
+    /* The pen line under the last words, stretched to their width */
+    .story-sign {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    .story-pen {
+        position: absolute;
+        left: 0;
+        bottom: -0.1em;
+        width: 100%;
+        height: 0.22em;
+        overflow: visible;
+    }
+
+    /* Drawn once when the close comes into view; the script arms it, so
+       without it or under reduced motion the line simply shows */
+    .story-close.is-armed .story-pen path {
+        visibility: hidden;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+    }
+    .story-close.is-drawing .story-pen path {
+        animation: story-pen-draw 0.6s cubic-bezier(0.55, 0, 0.35, 1) 0.2s forwards;
+    }
+    @keyframes story-pen-draw {
+        from { stroke-dashoffset: 1; visibility: visible; }
+        to { stroke-dashoffset: 0; visibility: visible; }
     }
 </style>
+
+<script is:inline>
+    (() => {
+        const close = document.querySelector('#story .story-close');
+        if (!close || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        close.classList.add('is-armed');
+        const io = new IntersectionObserver((entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            close.classList.add('is-drawing');
+            io.disconnect();
+        }, { threshold: 0.6 });
+        io.observe(close);
+    })();
+</script>

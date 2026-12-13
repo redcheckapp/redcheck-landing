@@ -1,7 +1,9 @@
 // Checks the Story band on /about (spec specs/landing-about-story-phone.md):
 // on phones the photo comes right after the greeting and is square, from
 // 1024 up it sits left of the heading at 3 to 4, and Story.astro has one
-// figure and one image. Serves dist/ itself, like the other checks (run
+// figure and one image. The letter's close spans the band in Fraunces, its
+// pen line under the last words and drawn once in view (spec
+// specs/landing-about-story-close.md). Serves dist/ itself, like the other checks (run
 // `npm run build` first), and drives the page in Playwright's Chromium.
 // Prints one line per failure and exits 1, or prints "ok" and exits 0.
 import { existsSync, readFileSync } from 'node:fs';
@@ -51,7 +53,19 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const measure = (page) =>
     page.evaluate(() => {
         const box = (sel) => document.querySelector(sel)?.getBoundingClientRect().toJSON() ?? null;
+        const grid = document.querySelector('#story .story-grid');
+        const gs = grid ? getComputedStyle(grid) : null;
+        const gridBox = grid?.getBoundingClientRect();
+        const close = document.querySelector('#story .story-close');
+        const cs = close ? getComputedStyle(close) : null;
         return {
+            content: gridBox ? { left: gridBox.left + parseFloat(gs.paddingLeft), right: gridBox.right - parseFloat(gs.paddingRight) } : null,
+            close: box('#story .story-close'),
+            closeFont: cs ? cs.fontFamily : '',
+            closeSize: cs ? parseFloat(cs.fontSize) : 0,
+            last: box('#story .story-rest p:last-of-type'),
+            words: box('#story .story-sign > span'),
+            pen: box('#story .story-close svg path[pathLength="1"]'),
             heading: box('#story .story-heading'),
             hello: box('#story .story-hello'),
             next: box('#story .story-rest p'),
@@ -87,9 +101,28 @@ try {
                 await page.waitForTimeout(100);
             }
             const m = await measure(page);
-            const missing = ['heading', 'hello', 'next', 'figure', 'img'].filter((k) => !m[k]);
+            const missing = ['heading', 'hello', 'next', 'figure', 'img', 'content', 'close', 'last', 'words', 'pen'].filter((k) => !m[k]);
             if (missing.length) { fail(`${l}; missing ${missing.join(', ')}`); continue; }
             if (m.scroll > m.viewport) fail(`${l}; the page overflows (${m.scroll} > ${m.viewport})`);
+            // specs/landing-about-story-close.md: the close across the band
+            if (Math.abs(m.close.left - m.content.left) > 1 || Math.abs(m.close.right - m.content.right) > 1) fail(`${l}; the close spans ${m.close.left.toFixed(0)} to ${m.close.right.toFixed(0)}, not the grid's ${m.content.left.toFixed(0)} to ${m.content.right.toFixed(0)}`);
+            if (m.close.top < m.last.bottom) fail(`${l}; the close is not below the letter's last paragraph`);
+            if (!phone && m.close.top < m.figure.bottom) fail(`${l}; the close is not below the photo`);
+            if (!/Fraunces/.test(m.closeFont)) fail(`${l}; the close's font is ${m.closeFont}, not Fraunces`);
+            const minSize = phone ? 32 : 48;
+            if (m.closeSize < minSize) fail(`${l}; the close is ${m.closeSize}px, under ${minSize}px`);
+            if (m.pen.left < m.words.left - 4 || m.pen.right > m.words.right + 4) fail(`${l}; the pen line spans ${m.pen.left.toFixed(0)} to ${m.pen.right.toFixed(0)}, outside the last words' ${m.words.left.toFixed(0)} to ${m.words.right.toFixed(0)}`);
+            if (m.pen.top < m.words.top + m.words.height / 2) fail(`${l}; the pen line is not under the last words`);
+            if (lang === 'es') {
+                await page.locator('#story .story-close').scrollIntoViewIfNeeded();
+                await page.waitForTimeout(1500);
+                const offset = await page.evaluate(() => getComputedStyle(document.querySelector('#story .story-close svg path')).strokeDashoffset);
+                if (parseFloat(offset) !== 0) fail(`${l}; after 1.5s in view the pen line's stroke-dashoffset is ${offset}, not 0`);
+                // What the build looks like, for the eye (a dev server left
+                // running can serve a component's old <style>)
+                if (width === 360 || width === 1440) await page.screenshot({ path: `.screenshots/story-${width}.png`, fullPage: true });
+                await page.evaluate(() => scrollTo(0, 0));
+            }
             if (phone) {
                 if (m.figure.top < m.hello.bottom) fail(`${l}; the photo starts at ${m.figure.top.toFixed(0)}, above the greeting's bottom ${m.hello.bottom.toFixed(0)}`);
                 if (m.figure.bottom > m.next.top) fail(`${l}; the photo ends at ${m.figure.bottom.toFixed(0)}, below the next paragraph's top ${m.next.top.toFixed(0)}`);
