@@ -7,7 +7,7 @@
 // product when its menus change.
 import Layout from '../layouts/Layout.astro';
 import Footer from '../components/Footer.astro';
-import { Copy, Check, KeyRound, ShieldCheck, Unplug, Clock, Eye } from 'lucide-react';
+import { Copy, Check, KeyRound, ShieldCheck, Unplug, Clock } from 'lucide-react';
 
 const MCP_URL = 'https://mcp.redcheckapp.com/mcp';
 
@@ -68,11 +68,9 @@ const examples = [
 
 const control = [
     { icon: KeyRound, es: 'Entras con tu cuenta de RedCheck. La IA nunca ve tu contraseña.', en: 'You sign in with your RedCheck account. The AI never sees your password.' },
-    { icon: ShieldCheck, es: 'Puede hacer lo mismo que tú en la app, nada más: no puede cambiar tu contraseña ni borrar tu cuenta.', en: "It can do what you can do in the app, nothing more: it can't change your password or delete your account." },
+    { icon: ShieldCheck, es: 'Puede hacer lo mismo que tú en la app, nada más; así que no puede cambiar tu contraseña ni borrar tu cuenta.', en: "It can do what you can do in the app, nothing more; so it can't change your password or delete your account." },
     { icon: Unplug, es: 'Le quitas el acceso cuando quieras, en Ajustes, "Apps conectadas".', en: 'You can remove its access any time in Settings, "Connected apps".' },
-    { icon: Clock, es: 'El acceso caduca a los 90 días; después solo tienes que volver a conectarlo.', en: 'Access expires after 90 days; then you just connect it again.' },
-    { icon: Eye, es: 'Con una cuenta demo solo puede leer.', en: 'With a demo account it can only read.' },
-];
+    { icon: Clock, es: 'El acceso caduca a los 90 días; después solo tienes que volver a conectarlo.', en: 'Access expires after 90 days; then you just connect it again.' },];
 
 const rule = 'border-mesa/12 dark:border-papel/12';
 const muted = 'text-mesa/64 dark:text-papel/64';
@@ -195,9 +193,6 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
                             </li>
                         ))}
                     </ul>
-                    <a href="https://github.com/redcheckapp/redcheck-mcp" target="_blank" rel="noopener noreferrer" class={`inline-block mt-8 ${link}`}>
-                        <span data-es="El código es abierto: redcheckapp/redcheck-mcp" data-en="The code is open source: redcheckapp/redcheck-mcp">El código es abierto: redcheckapp/redcheck-mcp</span>
-                    </a>
                 </div>
             </div>
         </section>

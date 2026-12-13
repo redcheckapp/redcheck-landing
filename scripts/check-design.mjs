@@ -390,6 +390,20 @@ const CHECKS = {
         ["src/pages/connect.astro", "src/styles/global.css"].flatMap((file) =>
             mentions(file, [/connect-note(?!book)/, /app de escritorio/, /desktop app/, /app de Gemini/])),
 
+    // specs/landing-connect-control-copy.md: a shorter control list on /connect
+    "connect-control-copy": () => {
+        const file = "src/pages/connect.astro";
+        const page = read(file);
+        const want = [
+            "Puede hacer lo mismo que tú en la app, nada más; así que no puede cambiar tu contraseña ni borrar tu cuenta.",
+            "It can do what you can do in the app, nothing more; so it can't change your password or delete your account.",
+        ];
+        return [
+            ...mentions(file, [/cuenta demo/, /demo account/, /redcheck-mcp/, /El código es abierto/]),
+            ...want.filter((s) => !page.includes(s)).map((s) => `${file} lacks "${s}"`),
+        ];
+    },
+
     // specs/landing-features-no-paused.md: no "En pausa" label in Features
     "features-no-paused": () =>
         ["src/components/Features.astro", "src/styles/global.css"].flatMap((file) =>
