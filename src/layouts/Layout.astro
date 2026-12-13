@@ -129,8 +129,12 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
                 document.documentElement.classList.remove('dark');
             }
 
-            const savedLang = getCookie('rc_lang') || 'es';
-            document.documentElement.lang = savedLang;
+            // Like the theme: the shared cookie, so a change in the app carries
+            // over; then localStorage, which is all there is on hosts outside
+            // redcheckapp.com, where the cookie is rejected (spec
+            // specs/landing-prefs-persist.md); then Spanish
+            const savedLang = getCookie('rc_lang') || localStorage.getItem('lang') || 'es';
+            document.documentElement.lang = savedLang === 'en' ? 'en' : 'es';
         </script>
     </head>
     
