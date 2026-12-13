@@ -145,6 +145,38 @@ html.nav-open {
 .nav-menu-lines > span:last-child { bottom: 0; }
 [aria-expanded="true"] .nav-menu-lines > span:first-child { top: 3px; transform: rotate(45deg); }
 [aria-expanded="true"] .nav-menu-lines > span:last-child { bottom: 3px; transform: rotate(-45deg); }
+/* The motion (spec specs/landing-nav-menu-motion.md), below 1024px and only
+   when motion is welcome: the lines turn into the X, the panel unrolls from
+   the bar and its contents come in one after another (each sets --i); closing
+   rolls it back up, and the script hides it once that ends (.is-closing) */
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+    .nav-menu-lines > span {
+        transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1), bottom 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-menu.is-open {
+        animation: nav-unroll 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nav-menu.is-open .nav-menu-item {
+        animation: nav-item-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(40ms + var(--i, 0) * 35ms);
+    }
+    .nav-menu.is-closing {
+        display: flex;
+        animation: nav-roll 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+}
+@keyframes nav-unroll {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+}
+@keyframes nav-roll {
+    from { clip-path: inset(0); }
+    to { clip-path: inset(0 0 100% 0); }
+}
+@keyframes nav-item-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
 @media (min-width: 640px) {
     .nav-menu {
         height: calc(100dvh - 65px);

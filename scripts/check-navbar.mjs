@@ -100,6 +100,9 @@ const measure = (page) =>
         };
     });
 
+// Long enough for the menu's motion to end (spec specs/landing-nav-menu-motion.md)
+const MOTION_MS = 500;
+
 const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 const inside = (b, v) => b.left >= -0.5 && b.right <= v.w + 0.5 && b.top >= -0.5 && b.bottom <= v.h + 0.5;
 const noOverlap = (l, m, names) =>
@@ -148,8 +151,16 @@ try {
                         if (!inside(m.button, m.viewport)) fail(`${l}; the menu button is outside the viewport`);
                         if (m.logo && overlap(m.logo, m.button)) fail(`${l}; the logo and the menu button overlap`);
 
-                        // Open: everything in the panel, inside the viewport
+                        // Open: it moves (spec specs/landing-nav-menu-motion.md),
+                        // then everything is in the panel, inside the viewport
                         await page.click('#nav-menu-button');
+                        const moving = await page.evaluate(() => ({
+                            panel: document.querySelector('#nav-menu').getAnimations().length,
+                            lines: document.querySelector('.nav-menu-lines > span').getAnimations().length,
+                        }));
+                        if (!moving.panel) fail(`${l}; the panel has no animation right after opening`);
+                        if (!moving.lines) fail(`${l}; the lines do not move into the X`);
+                        await page.waitForTimeout(MOTION_MS);
                         m = await measure(page);
                         if (m.expanded !== 'true') fail(`${l}; the menu button is not aria-expanded="true" once pressed`);
                         if (!m.panel) { fail(`${l}; pressing the menu button shows no panel`); }
@@ -183,14 +194,17 @@ try {
 
                         // Escape closes and gives focus back to the button
                         await page.keyboard.press('Escape');
+                        await page.waitForTimeout(MOTION_MS);
                         m = await measure(page);
                         if (m.panel || m.expanded !== 'false') fail(`${l}; Escape did not close the menu`);
                         if (m.focused !== 'nav-menu-button') fail(`${l}; after Escape the focus is on "${m.focused}", not the menu button`);
 
                         // A link closes it (the about link, which leaves no page behind on /about/)
                         await page.click('#nav-menu-button');
+                        await page.waitForTimeout(MOTION_MS);
                         await page.evaluate(() => document.querySelector('#nav-menu a[href="/about"]').addEventListener('click', (e) => e.preventDefault(), { once: true }));
                         await page.click('#nav-menu a[href="/about"]');
+                        await page.waitForTimeout(MOTION_MS);
                         m = await measure(page);
                         if (m.panel || m.expanded !== 'false') fail(`${l}; a link in the menu did not close it`);
                     } else {
@@ -234,12 +248,31 @@ try {
                     await shotPage.screenshot({ path: SHOTS[label][0] });
                     if (SHOTS[label][1]) {
                         await shotPage.click('#nav-menu-button');
+                        await shotPage.waitForTimeout(MOTION_MS);
                         await shotPage.screenshot({ path: SHOTS[label][1] });
                     }
                     await shotContext.close();
                 }
             }
         }
+
+        // Under reduced motion the menu opens and closes at once
+        const still = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+        const stillPage = await still.newPage();
+        await stillPage.goto(origin + path, { waitUntil: 'load' });
+        const l = `${path} 390 reduced motion`;
+        await stillPage.click('#nav-menu-button');
+        const opened = await stillPage.evaluate(() => {
+            const menu = document.querySelector('#nav-menu');
+            const r = menu.getBoundingClientRect();
+            return { shown: r.height > 0, animations: menu.getAnimations().length + [...menu.querySelectorAll('*')].reduce((n, el) => n + el.getAnimations().length, 0), clip: getComputedStyle(menu).clipPath };
+        });
+        if (!opened.shown) fail(`${l}; the menu is not shown at once`);
+        if (opened.animations) fail(`${l}; the menu animates (${opened.animations} running)`);
+        await stillPage.keyboard.press('Escape');
+        const closed = await stillPage.evaluate(() => document.querySelector('#nav-menu').getBoundingClientRect().height);
+        if (closed > 0) fail(`${l}; the menu does not close at once`);
+        await still.close();
     }
 } finally {
     if (browser) await browser.close();

@@ -44,16 +44,16 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
 
         <div id="nav-menu" class="nav-menu band-grain bg-papel dark:bg-mesa">
             <ul class="nav-menu-links">
-                <li class="nav-menu-only"><a href="/#features" class={link}><span data-es="Funciones" data-en="Features">Funciones</span></a></li>
-                <li class="nav-menu-only"><a href="/#how-it-works" class={link}><span data-es="Cómo funciona" data-en="How it works">Cómo funciona</span></a></li>
-                <li>
+                <li class="nav-menu-only nav-menu-item" style="--i: 0"><a href="/#features" class={link}><span data-es="Funciones" data-en="Features">Funciones</span></a></li>
+                <li class="nav-menu-only nav-menu-item" style="--i: 1"><a href="/#how-it-works" class={link}><span data-es="Cómo funciona" data-en="How it works">Cómo funciona</span></a></li>
+                <li class="nav-menu-item" style="--i: 2">
                     <a href="/connect" class={link}>
                         <span class="hidden lg:flex" aria-hidden="true"><Plug size={14} /></span>
                         <span data-es="Conecta tu IA" data-en="Connect your AI">Conecta tu IA</span>
                     </a>
                 </li>
                 <!-- Before "Conecta tu IA" in the bar from 1024px, as before -->
-                <li class="lg:-order-1">
+                <li class="lg:-order-1 nav-menu-item" style="--i: 3">
                     <a href="/about" class={link}>
                         <span class="hidden lg:flex" aria-hidden="true"><BookOpen size={14} /></span>
                         <span data-es="Sobre RedCheck" data-en="About">Sobre RedCheck</span>
@@ -61,11 +61,11 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
                 </li>
             </ul>
 
-            <div class="nav-menu-controls">
+            <div class="nav-menu-controls nav-menu-item" style="--i: 4">
                 <NavControls />
             </div>
 
-            <div class="nav-menu-account">
+            <div class="nav-menu-account nav-menu-item" style="--i: 5">
                 <!-- Log in, or the dashboard with a session: bordered in the
                      menu, solid in the bar from 1024px -->
                 <a
@@ -118,7 +118,26 @@ const button = 'flex flex-1 items-center justify-center gap-2 h-12 rounded-[4px]
         const wide = matchMedia('(min-width: 1024px)');
         const isOpen = () => menu.classList.contains('is-open');
 
+        // Closing rolls the panel back up first (spec
+        // specs/landing-nav-menu-motion.md); at once under reduced motion or
+        // from 1024px, and a fallback timer in case animationend never comes
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        let closeTimer = 0;
+        const finishClose = () => {
+            clearTimeout(closeTimer);
+            menu.classList.remove('is-closing');
+        };
+        menu.addEventListener('animationend', (e) => {
+            if (e.target === menu && e.animationName === 'nav-roll') finishClose();
+        });
+
         const setOpen = (open, refocus) => {
+            if (open) {
+                finishClose();
+            } else if (isOpen() && !still.matches && !wide.matches) {
+                menu.classList.add('is-closing');
+                closeTimer = setTimeout(finishClose, 300);
+            }
             menu.classList.toggle('is-open', open);
             menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
             document.documentElement.classList.toggle('nav-open', open);
