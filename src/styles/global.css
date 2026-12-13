@@ -134,6 +134,35 @@ html[lang="en"] .hero-lang-en {
     font-size: 18px;
     line-height: var(--rule);
 }
+/* From md up, the arrow to the next number (spec specs/landing-hiw-draw.md):
+   in the two rules above the title, from just right of this number across
+   the 48px column gap to 8px before the next one */
+.hiw-arrow {
+    left: 44px;
+    right: -40px;
+    height: 64px;
+    overflow: visible;
+}
+/* The pen draws the numbers and arrows in order once the steps come into
+   view. The script arms them (hidden until each stroke starts, as in part 11)
+   and then starts them; each path sets its own --d (delay) and --t
+   (duration). connect-draw is the keyframes of /connect's numbers, below. */
+.hiw-steps.is-armed .hiw-stroke {
+    visibility: hidden;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+.hiw-steps.is-drawing .hiw-stroke {
+    animation: connect-draw var(--t, 0.22s) cubic-bezier(0.55, 0, 0.35, 1) var(--d, 0s) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .hiw-steps.is-armed .hiw-stroke,
+    .hiw-steps.is-drawing .hiw-stroke {
+        visibility: visible;
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+}
 
 /*
  * Features (see Features.astro). Stacked by default, which is also the

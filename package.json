@@ -15,6 +15,7 @@
     "check:features-autoplay": "node scripts/check-features-autoplay.mjs",
     "check:connect-chat": "node scripts/check-connect-chat.mjs",
     "check:connect-picker": "node scripts/check-connect-picker.mjs",
+    "check:hiw-draw": "node scripts/check-hiw-draw.mjs",
     "astro": "astro"
   },
   "dependencies": {

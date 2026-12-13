@@ -186,6 +186,27 @@ const CHECKS = {
         ...(read("src/components/Features.astro").includes("ConnectChat") ? [] : ["src/components/Features.astro does not use ConnectChat"]),
     ],
 
+    // specs/landing-hiw-draw.md: HowItWorks' numbers in boli and its arrows in
+    // hecho, every stroke drawn by the pen when the steps come into view
+    "hiw-draw": () => {
+        const file = "src/components/HowItWorks.astro";
+        const hiw = read(file);
+        const HERO_DIGITS = [
+            "M7 9 L13 4 L13 29",
+            "M4 10 C 5 3, 19 2, 18 11 C 17 17, 8 22, 4 29 L 20 28",
+            "M5 7 C 10 1, 20 4, 15 13 C 23 14, 22 29, 11 29 C 7 29, 5 27, 4 25",
+        ];
+        const paths = hiw.match(/<path\b[^>]*>/g) ?? [];
+        return [
+            ...HERO_DIGITS.filter((d) => !hiw.includes(d)).map((d) => `${file} lacks the hero's digit path "${d}"`),
+            ...(/class="hiw-digit[^"]*\btext-boli\b/.test(hiw) ? [] : [`${file}'s digits are not text-boli`]),
+            ...(/class="hiw-arrow[^"]*\btext-hecho\b/.test(hiw) ? [] : [`${file} has no hiw-arrow SVG with text-hecho`]),
+            ...(/i < steps\.length - 1/.test(hiw) ? [] : [`${file} does not draw one arrow between each pair of steps`]),
+            ...paths.filter((p) => !p.includes('pathLength="1"')).map((p) => `${file} has a stroke without pathLength="1"; ${p.slice(0, 60)}`),
+            ...(hiw.includes("IntersectionObserver") ? [] : [`${file} has no IntersectionObserver`]),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
