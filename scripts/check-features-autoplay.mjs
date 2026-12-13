@@ -73,8 +73,12 @@ const slideSize = (page) =>
         const controls = document.querySelector('#features-index .features-controls').getBoundingClientRect();
         const column = document.getElementById('features-index').getBoundingClientRect();
         const mid = (r) => r.left + r.width / 2;
+        const band = document.getElementById('features').getBoundingClientRect();
+        const heading = document.querySelector('#features h2').getBoundingClientRect();
+        const lead = document.querySelector('#features h2 + p').getBoundingClientRect();
         return {
             width: frame.width, height: frame.height, slide: bottom - top,
+            above: heading.top - band.top, leadGap: top - lead.bottom, below: band.bottom - bottom,
             frameOff: mid(frame) - mid(column), controlsOff: mid(controls) - mid(column),
         };
     });
@@ -121,6 +125,10 @@ try {
         // Part 8; the frame and the controls centred in the column
         if (Math.abs(size.frameOff) > 1) fail(`desktop; the frame is ${size.frameOff.toFixed(1)}px off the column's centre`);
         if (Math.abs(size.controlsOff) > 1) fail(`desktop; the controls are ${size.controlsOff.toFixed(1)}px off the column's centre`);
+        // Part 9; the band's spacing
+        if (size.above > 97) fail(`desktop; the heading is ${size.above.toFixed(1)}px below the band's top, over 97`);
+        if (size.leadGap > 49) fail(`desktop; the slide's name is ${size.leadGap.toFixed(1)}px below the lead, over 49`);
+        if (size.below > 97) fail(`desktop; the band ends ${size.below.toFixed(1)}px below the controls, over 97`);
         await page.waitForTimeout(ONE_TURN);
         await expectShown(page, 1, `desktop; after ${ONE_TURN}ms in view`);
         await context.close();

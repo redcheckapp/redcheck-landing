@@ -76,7 +76,8 @@ const isThemed = (s: Shot | Themed): s is Themed => 'light' in s;
 const img = 'block max-w-full max-h-full w-auto h-auto';
 ---
 <section id="features" class="band-grain bg-papel dark:bg-mesa border-t border-mesa/12 dark:border-papel/12">
-    <div class="max-w-6xl mx-auto px-6 py-28 md:py-40">
+    <!-- Tighter than the other bands (spec specs/landing-features-spacing.md) -->
+    <div class="max-w-6xl mx-auto px-6 py-20 md:py-24">
         <h2
             class="font-display font-semibold text-[2.25rem] md:text-[clamp(3rem,3vw+1.5rem,3.5rem)] leading-[1.05] max-w-[16ch] text-balance"
             data-es="Funciones pensadas para ti."
@@ -88,7 +89,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
             data-en="Every RedCheck tool is designed to take work off your plate, not add to it."
         >Cada herramienta de RedCheck está pensada para quitarte trabajo de encima, no para dártelo.</p>
 
-        <div id="features-index" class="features-layout mt-16 md:mt-24">
+        <div id="features-index" class="features-layout mt-10 md:mt-12">
 
             <div id="features-slides" class="features-panels">
                 {features.map((f) => (
