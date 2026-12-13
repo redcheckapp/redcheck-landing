@@ -327,6 +327,24 @@ html[lang="en"] .hero-lang-en {
 .connect-tab[aria-selected="false"] .connect-tab-pen {
     visibility: hidden;
 }
+/* The chosen name's line draws from left to right (spec
+   specs/landing-connect-tab-pen.md). The rule only starts to match when the
+   name is chosen, so the animation runs then, and not again on a second
+   click; hidden until its stroke starts, as in part 11. connect-draw is the
+   numbers' keyframes, below. */
+.connect-tab[aria-selected="true"] .connect-tab-pen path {
+    visibility: hidden;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: connect-draw 0.3s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .connect-tab[aria-selected="true"] .connect-tab-pen path {
+        visibility: visible;
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+}
 
 /*
  * The picker's notebook (spec specs/landing-connect-notebook.md). The rule

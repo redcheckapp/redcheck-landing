@@ -115,6 +115,25 @@ try {
         await expectNotebook(page, `${label}; Claude on load`);
 
         await page.click('#tab-gemini');
+        if (label === 'desktop') {
+            // Part 16: the chosen name's line draws itself, the others stay hidden
+            const line = () =>
+                page.evaluate(() =>
+                    ['claude', 'chatgpt', 'gemini'].map((id) => {
+                        const path = document.querySelector(`#tab-${id} .connect-tab-pen path`);
+                        const style = getComputedStyle(path);
+                        return { id, offset: parseFloat(style.strokeDashoffset), visible: style.visibility === 'visible' };
+                    }),
+                );
+            await page.waitForTimeout(50);
+            const early = (await line()).find((l) => l.id === 'gemini');
+            if (!(early.offset > 0.5)) fail(`desktop; 50ms after choosing Gemini its line's dash offset is ${early.offset}, already drawn`);
+            await page.waitForTimeout(950);
+            const late = await line();
+            const gemini = late.find((l) => l.id === 'gemini');
+            if (gemini.offset !== 0 || !gemini.visible) fail(`desktop; 1s after choosing Gemini its line is not drawn (offset ${gemini.offset})`);
+            late.filter((l) => l.id !== 'gemini' && l.visible).forEach((l) => fail(`desktop; the line under ${l.id} shows while Gemini is chosen`));
+        }
         const v = await expectOnly(page, 'gemini', `${label}; after clicking Gemini`);
         await expectNotebook(page, `${label}; after choosing Gemini`);
         if (v.hash !== '#gemini') fail(`${label}; after clicking Gemini the hash is "${v.hash}", not "#gemini"`);
