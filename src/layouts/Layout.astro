@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
-import ScrollToTop from '../components/ScrollToTop.astro';
 
 interface Props {
     title: string;
@@ -90,7 +89,7 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
                     "name": "Francisco Javier Molina Cuenca",
                     "alternateName": "Paco Molina",
                     "jobTitle": "Creator of RedCheck",
-                    "url": "https://redcheckapp.com/#story",
+                    "url": "https://redcheckapp.com/about",
                     "sameAs": [
                         "https://github.com/Pacolias",
                         "https://linkedin.com/in/francisco-javier-molina-cuenca"
@@ -142,8 +141,5 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
 
         <!-- Contenido de las páginas -->
         <slot />
-        
-        <!-- Botón flotante inferior derecho (Volver arriba) -->
-        <ScrollToTop />
     </body>
 </html>

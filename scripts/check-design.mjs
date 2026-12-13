@@ -327,6 +327,19 @@ const CHECKS = {
         ];
     },
 
+    // specs/landing-no-scroll-top.md: no button back to the top on any page
+    "no-scroll-top": () => {
+        const built = existsSync(path("dist")) ? walk(path("dist")).filter((file) => file.endsWith(".html")) : [];
+        return [
+            ...(existsSync(path("src/components/ScrollToTop.astro")) ? ["src/components/ScrollToTop.astro still exists"] : []),
+            ...mentions("src/layouts/Layout.astro", [/ScrollToTop/, /#story/]),
+            ...(built.length ? [] : ["dist/ has no built pages; run npm run build first"]),
+            ...built
+                .filter((file) => /id="scroll-to-top"/.test(readFileSync(file, "utf8")))
+                .map((file) => `${relative(ROOT, file)} has #scroll-to-top`),
+        ];
+    },
+
     // Part 11 (specs/landing-pen-no-dot.md): no stroke shows before it draws
     "pen-no-dot": () => {
         const pen = read("src/components/PenCheck.astro");
