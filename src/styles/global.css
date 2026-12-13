@@ -296,6 +296,42 @@ html[lang="en"] .hero-lang-en {
 }
 
 /*
+ * The AI picker on /connect (see connect.astro; spec
+ * specs/landing-connect-picker.md). Without the script the names row is
+ * hidden and each panel shows its own name; as a picker, the reverse.
+ */
+.connect-tabs {
+    display: none;
+}
+.is-picker .connect-tabs {
+    display: flex;
+    flex-wrap: wrap;
+}
+.is-picker .connect-panel-name {
+    display: none;
+}
+.connect-panel-name + p {
+    margin-top: 4px;
+}
+/* Under the name, out of the flow, so the button is only as wide as the name */
+.connect-tab {
+    position: relative;
+    padding-bottom: 14px;
+}
+.connect-tab-pen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 8px;
+    color: var(--color-boli);
+}
+.connect-tab[aria-selected="false"] .connect-tab-pen {
+    visibility: hidden;
+}
+
+/*
  * The Connect AI chat's loop (see ConnectAI.astro; spec
  * specs/landing-connect-chat-loop.md). What is not shown yet keeps its place,
  * hidden, so the chat never changes size. Partial text goes in a ghost laid

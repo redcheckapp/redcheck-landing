@@ -102,15 +102,39 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
             </div>
         </section>
 
-        <!-- The three assistants, the same structure each -->
-        <section class={`band-grain bg-tinte dark:bg-carpeta border-t ${rule}`}>
+        <!-- Which AI do you use? A picker (spec specs/landing-connect-picker.md):
+             the script below turns the stacked panels into tabs, one shown at
+             a time; without it all three stay stacked, each under its name. -->
+        <section id="connect-assistants" class={`band-grain bg-tinte dark:bg-carpeta border-t ${rule}`}>
             <div class="max-w-6xl mx-auto px-6 py-20 md:py-24">
-                <div class="grid md:grid-cols-3 gap-12 md:gap-10">
+                <h2 id="connect-question" class={subheading} data-es="¿Qué IA usas?" data-en="Which AI do you use?">¿Qué IA usas?</h2>
+
+                <div class="connect-tabs mt-6 gap-x-6 md:gap-x-10 gap-y-2" role="tablist" aria-labelledby="connect-question">
+                    {assistants.map((assistant, i) => (
+                        <button
+                            type="button"
+                            role="tab"
+                            id={`tab-${assistant.id}`}
+                            aria-controls={assistant.id}
+                            aria-selected={i === 0 ? 'true' : 'false'}
+                            tabindex={i === 0 ? '0' : '-1'}
+                            data-assistant={assistant.id}
+                            class="connect-tab text-[22px] font-extrabold leading-[1.2] text-mesa/64 dark:text-papel/64 hover:text-mesa dark:hover:text-papel aria-selected:text-mesa dark:aria-selected:text-papel transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-boli"
+                        >
+                            {assistant.name}
+                            <svg class="connect-tab-pen" viewBox="0 0 140 10" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                <path d="M2 6.5 C 35 3.5, 85 8, 138 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    ))}
+                </div>
+
+                <div class="connect-panels mt-8 flex flex-col gap-12">
                     {assistants.map((assistant) => (
-                        <section id={assistant.id} class={`border-t ${rule} pt-6 scroll-mt-28`}>
-                            <h2 class={subheading}>{assistant.name}</h2>
-                            <p class={`mt-1 text-[16px] ${muted}`} data-es={assistant.note.es} data-en={assistant.note.en}>{assistant.note.es}</p>
-                            <ol class="mt-6 flex flex-col gap-4">
+                        <section id={assistant.id} class="connect-panel scroll-mt-28">
+                            <h3 class={`connect-panel-name ${subheading}`}>{assistant.name}</h3>
+                            <p class={`text-[16px] ${muted}`} data-es={assistant.note.es} data-en={assistant.note.en}>{assistant.note.es}</p>
+                            <ol class="mt-6 flex flex-col gap-4 max-w-[60ch]">
                                 {assistant.steps.map((step, index) => (
                                     <li class="grid grid-cols-[1.5rem_1fr] gap-x-3 text-[18px] leading-[1.5]">
                                         <span class={`font-extrabold ${muted}`}>{index + 1}</span>
@@ -163,7 +187,50 @@ const link = 'font-bold underline underline-offset-4 decoration-mesa/30 dark:dec
     <Footer />
 </Layout>
 
+<!-- The AI picker (spec specs/landing-connect-picker.md): Claude first, or
+     the one the hash names; choosing is instant and updates the hash without
+     scrolling. Arrow keys, Home and End move between the names and choose. -->
 <script is:inline>
+    (function () {
+        const root = document.getElementById('connect-assistants');
+        if (!root) return;
+        const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+        const panels = Array.from(root.querySelectorAll('.connect-panel'));
+        panels.forEach(function (panel) {
+            panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', 'tab-' + panel.id);
+        });
+
+        function choose(index, focus, updateHash) {
+            tabs.forEach(function (tab, i) {
+                const on = i === index;
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                tab.tabIndex = on ? 0 : -1;
+                panels[i].hidden = !on;
+            });
+            if (focus) tabs[index].focus();
+            if (updateHash) history.replaceState(null, '', '#' + tabs[index].dataset.assistant);
+        }
+
+        tabs.forEach(function (tab, i) {
+            tab.addEventListener('click', function () { choose(i, false, true); });
+            tab.addEventListener('keydown', function (e) {
+                let next = null;
+                if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+                else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+                else if (e.key === 'Home') next = 0;
+                else if (e.key === 'End') next = tabs.length - 1;
+                if (next === null) return;
+                e.preventDefault();
+                choose(next, true, true);
+            });
+        });
+
+        const fromHash = tabs.findIndex(function (tab) { return '#' + tab.dataset.assistant === location.hash; });
+        root.classList.add('is-picker');
+        choose(fromHash < 0 ? 0 : fromHash, false, false);
+    })();
+
     (function () {
         const lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'es'; };
         document.querySelectorAll('[data-copy]').forEach(function (button) {

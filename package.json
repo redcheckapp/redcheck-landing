@@ -14,6 +14,7 @@
     "check:hero-fit": "node scripts/check-hero-fit.mjs",
     "check:features-autoplay": "node scripts/check-features-autoplay.mjs",
     "check:connect-chat": "node scripts/check-connect-chat.mjs",
+    "check:connect-picker": "node scripts/check-connect-picker.mjs",
     "astro": "astro"
   },
   "dependencies": {
