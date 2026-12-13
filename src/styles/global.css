@@ -119,13 +119,41 @@
 html.nav-open {
     overflow: hidden;
 }
+/* The settings rows come last in the menu (spec specs/landing-nav-settings.md);
+   reading-flow keeps the focus in the order shown where the browser has it */
+.nav-menu {
+    reading-flow: flex-visual;
+}
 .nav-menu-controls {
-    margin-top: 24px;
+    order: 1;
+    margin-top: 32px;
 }
 .nav-menu-account {
     display: flex;
     gap: 12px;
     margin-top: 24px;
+}
+.nav-settings {
+    display: flex;
+    flex-direction: column;
+}
+.nav-set-opts {
+    display: flex;
+    gap: 16px;
+}
+.nav-set-bar {
+    display: none;
+}
+/* The current option in full ink */
+html:not([lang="en"]) .nav-opt-es,
+html[lang="en"] .nav-opt-en,
+html:not(.dark) .nav-opt-light {
+    color: var(--color-mesa);
+}
+html.dark:not([lang="en"]) .nav-opt-es,
+html.dark[lang="en"] .nav-opt-en,
+html.dark .nav-opt-dark {
+    color: var(--color-papel);
 }
 /* Two lines, 6px apart; open, an X */
 .nav-menu-lines {
@@ -212,12 +240,46 @@ html.nav-open {
         gap: 0;
     }
     .nav-menu-controls {
+        order: 0;
         margin-top: 0;
         margin-left: auto;
     }
     .nav-menu-account {
+        align-items: center;
         gap: 8px;
         margin-top: 0;
+    }
+    /* A 1px rule, 20px tall, between the controls and the account buttons */
+    .nav-menu-account::before {
+        content: "";
+        width: 1px;
+        height: 20px;
+        margin: 0 8px 0 4px;
+        background: color-mix(in srgb, var(--color-mesa) 12%, transparent);
+    }
+    .dark .nav-menu-account::before {
+        background: color-mix(in srgb, var(--color-papel) 12%, transparent);
+    }
+    /* The controls without a box; only the code and the moon or sun */
+    .nav-settings {
+        flex-direction: row;
+        gap: 0;
+        border: 0;
+    }
+    .nav-set {
+        justify-content: center;
+        width: 36px;
+        height: 40px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+    }
+    .nav-set-name,
+    .nav-set-opts {
+        display: none;
+    }
+    .nav-set-bar {
+        display: flex;
     }
 }
 @media (min-width: 1280px) {

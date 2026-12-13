@@ -96,6 +96,30 @@ const measure = (page) =>
             authText: document.querySelector('#smart-auth-text').textContent.trim(),
             linkIcons: menu.querySelectorAll('.nav-menu-links a svg, .nav-menu-links a img').length,
             current: [...menu.querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute('href')),
+            // The language and theme controls (spec specs/landing-nav-settings.md)
+            settings: ['#lang-toggle', '#theme-toggle'].map((sel) => {
+                const b = document.querySelector(sel);
+                const s = getComputedStyle(b);
+                const opts = [...b.querySelectorAll('.nav-opt')];
+                const dark = document.documentElement.classList.contains('dark');
+                const en = document.documentElement.lang === 'en';
+                const currentIndex = sel === '#lang-toggle' ? (en ? 1 : 0) : (dark ? 1 : 0);
+                return {
+                    name: shown(b.querySelector('.nav-set-name')) ? b.querySelector('.nav-set-name').textContent.trim() : '',
+                    opts: opts.filter((o) => shown(o)).map((o) => o.textContent.trim()),
+                    currentColor: opts[currentIndex] ? getComputedStyle(opts[currentIndex]).color : '',
+                    otherColor: opts[1 - currentIndex] ? getComputedStyle(opts[1 - currentIndex]).color : '',
+                    border: ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none'),
+                    background: s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent',
+                };
+            }),
+            ink: getComputedStyle(menu.querySelector('a[href="/about"]')).color,
+            inkWide: getComputedStyle(document.querySelector('.nav-wordmark')).color,
+            panelInner: menu.clientWidth - parseFloat(getComputedStyle(menu).paddingLeft) - parseFloat(getComputedStyle(menu).paddingRight),
+            rule: (() => {
+                const s = getComputedStyle(menu.querySelector('.nav-menu-account'), '::before');
+                return s.content !== 'none' && s.display !== 'none' ? { w: parseFloat(s.width), h: parseFloat(s.height) } : null;
+            })(),
             navScroll: nav.scrollWidth,
             navClient: nav.clientWidth,
             focused: document.activeElement?.id ?? '',
@@ -196,6 +220,25 @@ try {
                         noOverlap(l, m, items);
                         if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
 
+                        // The settings rows, last (spec specs/landing-nav-settings.md)
+                        if (m.register && m.lang && m.theme) {
+                            if (m.lang.top < m.register.bottom - 0.5) fail(`${l}; the language row is not below "Crear cuenta"`);
+                            if (m.theme.top < m.lang.bottom - 0.5) fail(`${l}; the theme row is not below the language row`);
+                        }
+                        const names = lang === 'en' ? ['Language', 'Theme'] : ['Idioma', 'Tema'];
+                        const options = [['Español', 'English'], lang === 'en' ? ['Light', 'Dark'] : ['Claro', 'Oscuro']];
+                        ['lang', 'theme'].forEach((item, i) => {
+                            const box = m[item];
+                            const st = m.settings[i];
+                            if (!box) return;
+                            if (box.height < 47.5) fail(`${l}; the ${item} row is ${box.height.toFixed(0)}px tall, under 48`);
+                            if (box.width < m.panelInner * 0.9) fail(`${l}; the ${item} row is ${box.width.toFixed(0)}px wide, under 90% of the menu's ${m.panelInner.toFixed(0)}`);
+                            if (st.name !== names[i]) fail(`${l}; the ${item} row's name is "${st.name}", not "${names[i]}"`);
+                            if (st.opts.join('/') !== options[i].join('/')) fail(`${l}; the ${item} row's options are "${st.opts.join('/')}", not "${options[i].join('/')}"`);
+                            if (st.currentColor !== m.ink) fail(`${l}; the ${item} row's current option is ${st.currentColor}, not full ink ${m.ink}`);
+                            if (st.otherColor === m.ink) fail(`${l}; the ${item} row's other option is full ink too`);
+                        });
+
                         // The buttons work from the menu
                         if (lang === 'es') {
                             await page.click('#lang-toggle');
@@ -240,6 +283,16 @@ try {
                             if (m[item].left < m[shownItems[i]].left) fail(`${l}; the ${item} is not after the ${shownItems[i]}`);
                         });
                         if (m.linkIcons) fail(`${l}; the links hold ${m.linkIcons} icons`);
+                        // The controls quiet, without a box, and a rule before
+                        // the account buttons (spec specs/landing-nav-settings.md)
+                        ['lang', 'theme'].forEach((item, i) => {
+                            const st = m.settings[i];
+                            if (st.border) fail(`${l}; the ${item} button has a border`);
+                            if (st.background) fail(`${l}; the ${item} button has a background`);
+                            if (st.name || st.opts.length) fail(`${l}; the ${item} button shows its row's name or options`);
+                        });
+                        if (!m.rule) fail(`${l}; no rule between the controls and the account buttons`);
+                        else if (Math.abs(m.rule.w - 1) > 0.1 || Math.abs(m.rule.h - 20) > 0.5) fail(`${l}; the rule is ${m.rule.w} by ${m.rule.h}px, not 1 by 20`);
                         const want = { '/connect/': ['/connect'], '/about/': ['/about'] }[path] ?? [];
                         if (m.current.join() !== want.join()) fail(`${l}; aria-current="page" is on [${m.current.join(', ')}], not [${want.join(', ')}]`);
                         if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
