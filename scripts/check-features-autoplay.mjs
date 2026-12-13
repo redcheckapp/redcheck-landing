@@ -116,13 +116,29 @@ try {
         await context.close();
     }
 
-    // Phones get the stack, with no tabs on screen
+    // Phones get the index too, playing, and the band keeps its height
+    // (spec specs/landing-features-mobile.md)
+    const phone = { viewport: { width: 360, height: 800 } };
+    const bandHeight = (page) => page.evaluate(() => document.getElementById('features').getBoundingClientRect().height);
     {
-        const { context, page } = await open(browser, { viewport: { width: 360, height: 800 } });
+        const { context, page } = await open(browser, phone);
         const visibleTabs = await page.evaluate(
             () => [...document.querySelectorAll('#features-index [role="tab"]')].filter((t) => t.getClientRects().length > 0).length,
         );
-        if (visibleTabs) fail(`at 360 wide, ${visibleTabs} titles show as tabs instead of the stack`);
+        if (visibleTabs !== 4) fail(`at 360 wide, ${visibleTabs} titles show as tabs, not 4`);
+        const before = await bandHeight(page);
+        await page.waitForTimeout(ONE_TURN);
+        const now = await selected(page);
+        if (now !== 1) fail(`at 360 wide, after ${ONE_TURN}ms in view, title ${now + 1} is selected, not title 2`);
+        const after = await bandHeight(page);
+        if (Math.abs(after - before) > 1) fail(`at 360 wide, the band went from ${before.toFixed(1)}px to ${after.toFixed(1)}px tall when the feature changed`);
+        await context.close();
+    }
+    {
+        const { context, page } = await open(browser, { ...phone, reducedMotion: 'reduce' });
+        await page.waitForTimeout(ONE_TURN);
+        const now = await selected(page);
+        if (now !== 0) fail(`at 360 wide with reduced motion, title ${now + 1} is selected after ${ONE_TURN}ms, not title 1`);
         await context.close();
     }
 } finally {

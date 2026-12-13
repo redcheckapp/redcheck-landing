@@ -1,8 +1,9 @@
 ---
-// Features band (spec specs/landing-sections.md). From md up it is an index;
+// Features band (spec specs/landing-sections.md). It is an index; from md up
 // the four titles on the left as tabs, the chosen one's screenshot and text on
-// the right. On phones, or without the script, the four features stack, each
-// with its title. The layout rules (.features-*, .is-index) live in
+// the right, and on phones the titles on top, then the frame, then the text
+// (spec specs/landing-features-mobile.md). Without the script the four
+// features stack, each with its title. The layout rules (.features-*, .is-index) live in
 // global.css, and the script is inline, since the dev server can keep
 // serving a component's old <style> or <script> after it changes.
 //
@@ -112,7 +113,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
                 {features.map((f) => (
                     <article id={`feature-${f.id}`} class="feature-panel flex flex-col">
                         <h3 class="feature-title text-[26px] font-extrabold leading-[1.2]" data-es={f.es} data-en={f.en}>{f.es}</h3>
-                        <p class="mt-3 md:mt-6 md:order-2 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
+                        <p class="feature-text mt-3 md:mt-6 md:order-2 text-[18px] leading-[1.5] max-w-[60ch] text-mesa/64 dark:text-papel/64" data-es={f.textEs} data-en={f.textEn}>{f.textEs}</p>
 
                         <div class="feature-frame band-grain mt-6 md:mt-0 md:order-1 bg-tinte dark:bg-carpeta rounded-[4px] border border-mesa/12 dark:border-papel/12">
                             {(['es', 'en'] as const).map((lang) => {
@@ -157,9 +158,9 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
     }
 </style>
 
-<!-- Turns the stack into an index: tabs with arrow keys, Home and End. From md
-     up, without reduced motion, it also plays on its own (spec
-     specs/landing-features-autoplay.md). The timer is the pen line's own CSS
+<!-- Turns the stack into an index: tabs with arrow keys, Home and End. Without
+     reduced motion it also plays on its own, on phones too (specs
+     specs/landing-features-autoplay.md and specs/landing-features-mobile.md). The timer is the pen line's own CSS
      animation (7s, in global.css): when it ends the next feature shows, and
      pausing it is animation-play-state. Choosing a title stops it for good. -->
 <script is:inline>
@@ -208,7 +209,6 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
 
         // Autoplay, while it lasts
         var motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var wide = window.matchMedia('(min-width: 768px)');
         var playing = false;
         var reasons = { view: true, hover: false, focus: false, hidden: document.hidden, button: false };
 
@@ -224,7 +224,7 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
         };
 
         var start = function () {
-            if (playing || !motionOk || !wide.matches) return;
+            if (playing || !motionOk) return;
             playing = true;
             root.classList.add('is-playing');
             preload((current + 1) % tabs.length);
@@ -255,8 +255,9 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
             });
         });
 
-        // Pointer and focus over the titles or the frame pause it; the pause
-        // button sits outside both, so pressing it never pauses it twice
+        // Pointer and focus over the titles or the frame pause it (on phones a
+        // finger down counts, since touch pointers leave on lift or scroll);
+        // the pause button sits outside both, so pressing it never pauses it twice
         [tablist, panelsBox].forEach(function (zone) {
             zone.addEventListener('pointerenter', function () { reasons.hover = true; update(); });
             zone.addEventListener('pointerleave', function () { reasons.hover = false; update(); });
@@ -285,9 +286,6 @@ const img = 'block max-w-full max-h-full w-auto h-auto';
         } else {
             reasons.view = false;
         }
-
-        // Narrowing to the stack ends it; it does not come back
-        wide.addEventListener('change', function () { if (!wide.matches) stop(); });
 
         root.classList.add('is-index');
         select(0, false, false);

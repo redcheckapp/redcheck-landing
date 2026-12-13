@@ -137,8 +137,9 @@ html[lang="en"] .hero-lang-en {
 
 /*
  * Features (see Features.astro). Stacked by default, which is also the
- * layout without the script; from md up, once the script adds .is-index, the
- * titles become tabs on the left and only the chosen feature shows. Display
+ * layout without the script; once the script adds .is-index, the titles
+ * become tabs (on the left from md up, on top on phones) and only the chosen
+ * feature shows. Display
  * of the pictures stays in Tailwind classes (flex, dark:hidden), since a rule
  * here would outrank them.
  */
@@ -248,6 +249,57 @@ html[lang="en"] .hero-lang-en {
 .is-held .features-pause-off {
     display: inline;
 }
+/* The index, at every width once the script adds .is-index (spec
+   specs/landing-features-mobile.md for phones) */
+.is-index .features-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+}
+.is-index .features-tabs {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+.is-index .feature-title {
+    display: none;
+}
+/* Phones: titles, then the frame, then the text. The panels share one grid
+   cell, so the band is as tall as the tallest and nothing below it moves
+   when the feature changes; the others are hidden, not removed. */
+@media (max-width: 767.98px) {
+    .is-index {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+    }
+    .is-index .feature-tab {
+        font-size: 20px;
+    }
+    .is-index .feature-pen {
+        margin-top: 6px;
+    }
+    .is-index .features-panels {
+        display: grid;
+        gap: 0;
+    }
+    .is-index .feature-panel {
+        grid-area: 1 / 1;
+    }
+    .is-index .feature-panel:not([data-selected]) {
+        visibility: hidden;
+    }
+    .is-index .feature-frame {
+        order: 1;
+        margin-top: 0;
+    }
+    .is-index .feature-text {
+        order: 2;
+        margin-top: 24px;
+    }
+}
 @media (min-width: 768px) {
     .feature-frame {
         padding: 40px;
@@ -259,19 +311,12 @@ html[lang="en"] .hero-lang-en {
         align-items: start;
     }
     .is-index .features-side {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
         gap: 48px;
     }
     .is-index .features-tabs {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
         gap: 28px;
     }
-    .is-index .feature-panel:not([data-selected]),
-    .is-index .feature-title {
+    .is-index .feature-panel:not([data-selected]) {
         display: none;
     }
 }
