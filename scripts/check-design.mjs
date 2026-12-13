@@ -234,16 +234,19 @@ const CHECKS = {
         ...(/<NavControls\s*\/>/.test(read("src/components/Navbar.astro")) ? [] : ["src/components/Navbar.astro does not render NavControls"]),
     ],
 
-    // specs/landing-nav-phone-login.md: the wordmark at every width, the
-    // login's text visually hidden on phones
+    // specs/landing-nav-phone-login.md: the wordmark at every width; the
+    // login is in the menu below 1024px now (spec specs/landing-nav-menu.md),
+    // behind a menu button that says what it controls and whether it is open
     "nav-phone-login": () => {
         const file = "src/components/Navbar.astro";
         const nav = read(file);
         const wordmark = nav.match(/<span\b[^>]*nav-wordmark[^>]*>/)?.[0] ?? "";
-        const authText = nav.match(/<span\b[^>]*id="smart-auth-text"[^>]*>/)?.[0] ?? "";
+        const menuButton = nav.match(/<button\b[^>]*id="nav-menu-button"[^>]*>/)?.[0] ?? "";
         return [
             ...(!wordmark ? [`${file} has no nav-wordmark`] : /\bhidden\b/.test(wordmark) ? [`${file}'s wordmark is hidden`] : []),
-            ...(/\bsr-only\b/.test(authText) ? [] : [`${file}'s #smart-auth-text has no sr-only`]),
+            ...(!menuButton ? [`${file} has no #nav-menu-button`] : []),
+            ...(menuButton && !/aria-controls="nav-menu"/.test(menuButton) ? [`${file}'s menu button has no aria-controls="nav-menu"`] : []),
+            ...(menuButton && !/aria-expanded=/.test(menuButton) ? [`${file}'s menu button has no aria-expanded`] : []),
         ];
     },
 

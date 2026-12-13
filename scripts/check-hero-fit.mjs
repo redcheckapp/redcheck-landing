@@ -148,7 +148,8 @@ try {
         await page.waitForTimeout(PEN_DONE_MS);
         judge(`${width}x${height} es`, await page.evaluate(measure));
 
-        await page.click('#lang-toggle');
+        // Through the DOM: below 1024px it is in the closed menu (spec specs/landing-nav-menu.md)
+        await page.evaluate(() => document.querySelector('#lang-toggle').click());
         await page.waitForFunction(() => document.documentElement.lang === 'en');
         judge(`${width}x${height} en`, await page.evaluate(measure));
         await context.close();

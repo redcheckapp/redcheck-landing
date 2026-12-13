@@ -96,6 +96,89 @@
 }
 
 /*
+ * The navbar's menu (see Navbar.astro; spec specs/landing-nav-menu.md). Below
+ * 1024px a panel under the bar, shown only while open; from 1024px the bar's
+ * right group, as before. The bar is fixed and transformed (it hides on
+ * scroll), so the panel is absolute to it, its height the rest of the screen.
+ */
+.nav-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100dvh - 57px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    padding: 8px 16px 32px;
+}
+.nav-menu.is-open {
+    display: flex;
+}
+html.nav-open {
+    overflow: hidden;
+}
+.nav-menu-controls {
+    margin-top: 24px;
+}
+.nav-menu-account {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+/* Two lines, 6px apart; open, an X */
+.nav-menu-lines {
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 8px;
+}
+.nav-menu-lines > span {
+    position: absolute;
+    left: 0;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+}
+.nav-menu-lines > span:first-child { top: 0; }
+.nav-menu-lines > span:last-child { bottom: 0; }
+[aria-expanded="true"] .nav-menu-lines > span:first-child { top: 3px; transform: rotate(45deg); }
+[aria-expanded="true"] .nav-menu-lines > span:last-child { bottom: 3px; transform: rotate(-45deg); }
+@media (min-width: 640px) {
+    .nav-menu {
+        height: calc(100dvh - 65px);
+        padding-inline: 24px;
+    }
+}
+@media (min-width: 1024px) {
+    .nav-menu,
+    .nav-menu.is-open {
+        display: flex;
+        position: static;
+        height: auto;
+        overflow: visible;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        background: none;
+    }
+    .nav-menu-links {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .nav-menu-controls,
+    .nav-menu-account {
+        margin-top: 0;
+    }
+    .nav-menu-only {
+        display: none;
+    }
+}
+
+/*
  * The hero's struck task (see Hero.astro). Each word carries its own two
  * strokes, an SVG one line tall (viewBox 56 units, so the strokes sit at the
  * same x-height on the 44px and 56px rules) reaching into the space after it,

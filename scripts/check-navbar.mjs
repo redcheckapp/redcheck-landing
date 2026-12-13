@@ -1,12 +1,13 @@
-// Checks that the language and theme buttons live in the navbar (spec
-// specs/landing-nav-controls.md): on /, /connect/ and /about/, at every width from
-// 360 to 1440, the navbar's items fit on one line without overlapping, the
-// wordmark shows and below 640px the login is an icon (spec
-// specs/landing-nav-phone-login.md), both buttons work, and nothing is fixed
-// in the bottom left corner. Also saves the spec's screenshots into .screenshots/.
-// Serves dist/ itself, like the other checks (run `npm run build` first), and
-// drives the page in Playwright's Chromium. Prints one line per failure and
-// exits 1, or prints "ok" and exits 0.
+// Checks the navbar on /, /connect/ and /about/ at every width from 360 to
+// 1440, in both languages. Below 1024px (spec specs/landing-nav-menu.md) the
+// bar is the logo and the menu button, and the menu opens as a panel with the
+// four links, the language and theme buttons and the two account buttons,
+// closing on Escape and on a link. From 1024px the bar is one line as before
+// (specs specs/landing-nav-controls.md and specs/landing-about-page.md), and
+// nothing is fixed in the bottom left corner. Also saves screenshots into
+// .screenshots/. Serves dist/ itself, like the other checks (run `npm run
+// build` first), and drives the page in Playwright's Chromium. Prints one
+// line per failure and exits 1, or prints "ok" and exits 0.
 import { existsSync, mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -51,26 +52,23 @@ const fail = (msg) => failures.push(msg);
 mkdirSync('.screenshots', { recursive: true });
 
 const SHOTS = {
-    '/ 360 light': '.screenshots/nav-360-light.png',
-    '/ 360 dark': '.screenshots/nav-360-dark.png',
-    '/ 1440 light': '.screenshots/nav-1440-light.png',
+    '/ 360 light': ['.screenshots/nav-360-light.png', '.screenshots/nav-360-light-open.png'],
+    '/ 360 dark': ['.screenshots/nav-360-dark.png', '.screenshots/nav-360-dark-open.png'],
+    '/ 768 light': ['.screenshots/nav-768-light.png', '.screenshots/nav-768-light-open.png'],
+    '/ 1440 light': ['.screenshots/nav-1440-light.png'],
 };
 
+// Every item the navbar can show, with its box when shown (null when not)
 const measure = (page) =>
     page.evaluate(() => {
-        const bar = document.querySelector('#smart-navbar-container');
-        const nav = bar.querySelector('nav');
-        const box = (el) => (el ? el.getBoundingClientRect().toJSON() : null);
-        const items = {
-            logo: box(nav.querySelector('a[href="/"]')),
-            about: box(nav.querySelector('a[href="/about"]')),
-            connect: box(nav.querySelector('a[href="/connect"]')),
-            lang: box(document.querySelector('#lang-toggle')),
-            theme: box(document.querySelector('#theme-toggle')),
-            login: box(document.querySelector('#smart-auth-btn')),
+        const shown = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            const s = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' ? r.toJSON() : null;
         };
-        const wordmark = nav.querySelector('.nav-wordmark');
-        // Anything fixed whose box reaches into the bottom left quarter
+        const menu = document.querySelector('#nav-menu');
+        const link = (href) => shown(menu.querySelector(`a[href="${href}"]`));
         const fixedBottomLeft = [...document.querySelectorAll('body *')]
             .filter((el) => getComputedStyle(el).position === 'fixed' && el.getClientRects().length > 0)
             .filter((el) => {
@@ -78,21 +76,36 @@ const measure = (page) =>
                 return r.left < innerWidth / 2 && r.bottom > innerHeight / 2 && r.width > 0 && r.height > 0;
             })
             .map((el) => el.id || el.className.toString().slice(0, 40));
-        const authText = document.querySelector('#smart-auth-text');
+        const nav = document.querySelector('#smart-navbar-container nav');
         return {
-            items,
-            authText: authText.textContent.trim(),
-            authTextBox: authText.getBoundingClientRect().toJSON(),
-            inBar: ['#lang-toggle', '#theme-toggle'].every((sel) => bar.contains(document.querySelector(sel))),
+            logo: shown(nav.querySelector('a[href="/"]')),
+            wordmark: shown(nav.querySelector('.nav-wordmark')),
+            button: shown(document.querySelector('#nav-menu-button')),
+            expanded: document.querySelector('#nav-menu-button').getAttribute('aria-expanded'),
+            panel: shown(menu),
+            features: link('/#features'),
+            how: link('/#how-it-works'),
+            connect: link('/connect'),
+            about: link('/about'),
+            lang: shown(document.querySelector('#lang-toggle')),
+            theme: shown(document.querySelector('#theme-toggle')),
+            login: shown(document.querySelector('#smart-auth-btn')),
+            register: shown([...menu.querySelectorAll('a')].find((a) => a.href.endsWith('/register'))),
+            authText: document.querySelector('#smart-auth-text').textContent.trim(),
             navScroll: nav.scrollWidth,
             navClient: nav.clientWidth,
-            wordmarkShown: wordmark ? getComputedStyle(wordmark).display !== 'none' : false,
+            focused: document.activeElement?.id ?? '',
             fixedBottomLeft,
-            viewport: innerWidth,
+            viewport: { w: innerWidth, h: innerHeight },
         };
     });
 
 const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+const inside = (b, v) => b.left >= -0.5 && b.right <= v.w + 0.5 && b.top >= -0.5 && b.bottom <= v.h + 0.5;
+const noOverlap = (l, m, names) =>
+    names.forEach((a, i) => names.slice(i + 1).forEach((b) => {
+        if (m[a] && m[b] && overlap(m[a], m[b])) fail(`${l}; the ${a} and the ${b} overlap`);
+    }));
 
 let browser;
 try {
@@ -105,13 +118,12 @@ try {
         process.exit(1);
     }
 
-    // /about/ too (spec specs/landing-about-page.md)
     for (const path of ['/', '/connect/', '/about/']) {
         for (const width of [360, 390, 430, 768, 1024, 1440]) {
             for (const scheme of ['light', 'dark']) {
-                // Every width in light; dark only where a screenshot needs it
                 const label = `${path} ${width} ${scheme}`;
                 if (scheme === 'dark' && !SHOTS[label]) continue;
+                const narrow = width < 1024;
                 const phone = width < 640;
                 const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
                 const page = await context.newPage();
@@ -120,52 +132,110 @@ try {
 
                 for (const lang of ['es', 'en']) {
                     const l = `${label} ${lang}`;
-                    if (lang === 'en') {
-                        await page.click('#lang-toggle');
+                    const name = lang === 'en' ? 'Log in' : 'Iniciar sesión';
+                    let m = await measure(page);
+                    if (m.navScroll > m.navClient) fail(`${l}; the nav overflows (${m.navScroll} > ${m.navClient})`);
+                    if (!m.wordmark) fail(`${l}; the word REDCHECK is hidden`);
+                    if (m.fixedBottomLeft.length) fail(`${l}; something fixed sits in the bottom left quarter (${m.fixedBottomLeft.join(', ')})`);
+
+                    if (narrow) {
+                        // The bar: the logo and the menu button, nothing else
+                        if (!m.button) { fail(`${l}; no menu button below 1024px`); continue; }
+                        if (m.panel || m.expanded !== 'false') fail(`${l}; the menu is open before pressing the button`);
+                        for (const item of ['features', 'how', 'connect', 'about', 'lang', 'theme', 'login', 'register']) {
+                            if (m[item]) fail(`${l}; the ${item} shows in the bar while the menu is closed`);
+                        }
+                        if (!inside(m.button, m.viewport)) fail(`${l}; the menu button is outside the viewport`);
+                        if (m.logo && overlap(m.logo, m.button)) fail(`${l}; the logo and the menu button overlap`);
+
+                        // Open: everything in the panel, inside the viewport
+                        await page.click('#nav-menu-button');
+                        m = await measure(page);
+                        if (m.expanded !== 'true') fail(`${l}; the menu button is not aria-expanded="true" once pressed`);
+                        if (!m.panel) { fail(`${l}; pressing the menu button shows no panel`); }
+                        else if (Math.abs(m.panel.bottom - m.viewport.h) > 1) fail(`${l}; the panel ends at ${m.panel.bottom.toFixed(0)}, not at the screen's bottom ${m.viewport.h}`);
+                        // Nothing of the page shows through near the bottom
+                        const through = await page.evaluate(() => [[20, innerHeight - 8], [innerWidth - 20, innerHeight - 8], [innerWidth / 2, innerHeight - 30]]
+                            .map(([x, y]) => document.elementFromPoint(x, y))
+                            .filter((el) => !el || !el.closest('#nav-menu'))
+                            .map((el) => (el ? `${el.tagName.toLowerCase()}.${el.className.toString().slice(0, 30)}` : 'nothing')));
+                        if (through.length) fail(`${l}; the page shows through the open menu (${through.join(', ')})`);
+                        const items = ['features', 'how', 'connect', 'about', 'lang', 'theme', 'login', 'register'];
+                        for (const item of items) {
+                            if (!m[item]) fail(`${l}; the open menu has no ${item}`);
+                            else if (!inside(m[item], m.viewport)) fail(`${l}; the ${item} is outside the viewport`);
+                        }
+                        noOverlap(l, m, items);
+                        if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
+
+                        // The buttons work from the menu
+                        if (lang === 'es') {
+                            await page.click('#lang-toggle');
+                            const htmlLang = await page.evaluate(() => document.documentElement.lang);
+                            if (htmlLang !== 'en') fail(`${l}; clicking #lang-toggle in the menu left <html lang> at "${htmlLang}"`);
+                            await page.click('#lang-toggle');
+                            const before = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+                            await page.click('#theme-toggle');
+                            const after = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+                            if (before === after) fail(`${l}; clicking #theme-toggle in the menu did not toggle the dark class`);
+                            await page.click('#theme-toggle');
+                        }
+
+                        // Escape closes and gives focus back to the button
+                        await page.keyboard.press('Escape');
+                        m = await measure(page);
+                        if (m.panel || m.expanded !== 'false') fail(`${l}; Escape did not close the menu`);
+                        if (m.focused !== 'nav-menu-button') fail(`${l}; after Escape the focus is on "${m.focused}", not the menu button`);
+
+                        // A link closes it (the about link, which leaves no page behind on /about/)
+                        await page.click('#nav-menu-button');
+                        await page.evaluate(() => document.querySelector('#nav-menu a[href="/about"]').addEventListener('click', (e) => e.preventDefault(), { once: true }));
+                        await page.click('#nav-menu a[href="/about"]');
+                        m = await measure(page);
+                        if (m.panel || m.expanded !== 'false') fail(`${l}; a link in the menu did not close it`);
+                    } else {
+                        // From 1024px: one line, as before, and no menu items
+                        for (const item of ['button', 'features', 'how', 'register']) {
+                            if (m[item]) fail(`${l}; the ${item} shows from 1024px`);
+                        }
+                        const items = ['logo', 'about', 'connect', 'lang', 'theme', 'login'];
+                        for (const item of items) {
+                            if (!m[item]) { fail(`${l}; the navbar has no ${item}`); continue; }
+                            if (m[item].left < 0 || m[item].right > m.viewport.w) fail(`${l}; the ${item} is outside the viewport`);
+                            if (m[item].height > 44) fail(`${l}; the ${item} is ${m[item].height.toFixed(0)}px tall, more than one line`);
+                        }
+                        noOverlap(l, m, items);
+                        if (m.about && m.connect && m.about.left > m.connect.left) fail(`${l}; "Sobre RedCheck" is not before "Conecta tu IA"`);
+                        if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
+                        if (lang === 'es') {
+                            const before = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+                            await page.click('#theme-toggle');
+                            const after = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+                            if (before === after) fail(`${l}; clicking #theme-toggle did not toggle the dark class`);
+                            await page.click('#theme-toggle');
+                        }
+                    }
+
+                    if (lang === 'es') {
+                        await page.evaluate(() => document.querySelector('#lang-toggle').click());
                         await page.waitForTimeout(100);
                         const htmlLang = await page.evaluate(() => document.documentElement.lang);
                         if (htmlLang !== 'en') fail(`${l}; clicking #lang-toggle left <html lang> at "${htmlLang}"`);
                     }
-                    const m = await measure(page);
-                    if (!m.inBar) fail(`${l}; the language and theme buttons are not inside the navbar`);
-                    for (const [name, b] of Object.entries(m.items)) {
-                        if (!b) { fail(`${l}; the navbar has no ${name}`); continue; }
-                        if (b.left < 0 || b.right > m.viewport) fail(`${l}; the ${name} spans ${b.left.toFixed(0)} to ${b.right.toFixed(0)}px, outside the viewport`);
-                        if (b.height > 44) fail(`${l}; the ${name} is ${b.height.toFixed(0)}px tall, more than one line`);
-                    }
-                    const names = Object.keys(m.items);
-                    names.forEach((a, i) => names.slice(i + 1).forEach((b) => {
-                        if (m.items[a] && m.items[b] && overlap(m.items[a], m.items[b])) fail(`${l}; the ${a} and the ${b} overlap`);
-                    }));
-                    if (m.navScroll > m.navClient) fail(`${l}; the nav overflows (${m.navScroll} > ${m.navClient})`);
-                    // Spec specs/landing-nav-phone-login.md: the wordmark at
-                    // every width, the login an icon below 640px
-                    if (!m.wordmarkShown) fail(`${l}; the word REDCHECK is hidden`);
-                    const name = lang === 'en' ? 'Log in' : 'Iniciar sesión';
-                    if (m.authText !== name) fail(`${l}; the login's name is "${m.authText}", not "${name}"`);
-                    if (phone) {
-                        if (m.items.login && m.items.login.width > 40) fail(`${l}; the login button is ${m.items.login.width.toFixed(0)}px wide, more than 40px`);
-                        if (m.authTextBox.width > 1 || m.authTextBox.height > 1) fail(`${l}; the login text shows below 640px`);
-                    } else if (m.authTextBox.width <= 1) {
-                        fail(`${l}; the login text is hidden from 640px up`);
-                    }
-                    if (m.fixedBottomLeft.length) fail(`${l}; something fixed sits in the bottom left quarter (${m.fixedBottomLeft.join(', ')})`);
                 }
-
-                // The theme button toggles the dark class
-                const before = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-                await page.click('#theme-toggle');
-                const after = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-                if (before === after) fail(`${label}; clicking #theme-toggle did not toggle the dark class`);
                 await context.close();
 
-                // The screenshots, in Spanish, after the hero's pen
+                // The screenshots, in Spanish, closed and open
                 if (SHOTS[label]) {
                     const shotContext = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
                     const shotPage = await shotContext.newPage();
                     await shotPage.goto(origin + path, { waitUntil: 'load' });
                     await shotPage.waitForTimeout(2600);
-                    await shotPage.screenshot({ path: SHOTS[label] });
+                    await shotPage.screenshot({ path: SHOTS[label][0] });
+                    if (SHOTS[label][1]) {
+                        await shotPage.click('#nav-menu-button');
+                        await shotPage.screenshot({ path: SHOTS[label][1] });
+                    }
                     await shotContext.close();
                 }
             }
