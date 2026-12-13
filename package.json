@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "check:copy": "node scripts/check-copy.mjs",
     "check:design": "node scripts/check-design.mjs all",
+    "check:hero-fit": "node scripts/check-hero-fit.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -24,5 +25,8 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
   }
 }

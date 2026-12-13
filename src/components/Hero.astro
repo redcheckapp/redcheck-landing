@@ -8,7 +8,8 @@
 // The paper: the rule spacing equals the tasks' line height (--rule), so every
 // line of text sits on a rule however the tasks wrap, and rows are one blank
 // line apart. Rules and grain are SVG tiles in data URIs (see the style block),
-// never a filter on the hero.
+// never a filter on the hero. From lg up the hero fills the first screen and
+// scales with its height (spec specs/landing-hero-fit.md; see the style block).
 import PenCheck from './PenCheck.astro';
 import { APP_URL } from '../utils/appUrl';
 
@@ -51,22 +52,22 @@ const strikeWords = (text: string) => {
 };
 ---
 
-<section class="hero-grain relative pt-28 pb-16 sm:pt-36 sm:pb-24">
-    <div class="max-w-6xl mx-auto px-6">
+<section class="hero-grain hero-fit relative pt-28 pb-16 sm:pt-36 sm:pb-24">
+    <div class="hero-copy max-w-6xl w-full mx-auto px-6">
 
         <h1
-            class="font-display font-semibold text-[clamp(4.5rem,9vw+1rem,9rem)] leading-[0.95] tracking-[-0.02em] max-w-[12ch] text-balance"
+            class="hero-title font-display font-semibold text-[clamp(4.5rem,9vw+1rem,9rem)] leading-[0.95] tracking-[-0.02em] max-w-[12ch] text-balance"
             data-es="Tu día, en el orden correcto."
             data-en="Your day, in the right order."
         >Tu día, en el orden correcto.</h1>
 
         <p
-            class="mt-8 text-[21px] leading-[1.5] max-w-[55ch] text-mesa/64 dark:text-papel/64"
+            class="hero-lead mt-8 text-[21px] leading-[1.5] max-w-[55ch] text-mesa/64 dark:text-papel/64"
             data-es="Apunta tus tareas. SmartCheck AI las ordena por riesgo y tú solo vas tachando."
             data-en="Write down your tasks. SmartCheck AI puts them in order by risk and you just cross them off."
         >Apunta tus tareas. SmartCheck AI las ordena por riesgo y tú solo vas tachando.</p>
 
-        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div class="hero-ctas mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <a
                 href={`${APP_URL}/login`}
                 class="inline-flex items-center px-6 py-3.5 rounded-[4px] bg-boli text-papel font-bold hover:bg-boli/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-boli"
@@ -225,6 +226,58 @@ const strikeWords = (text: string) => {
     }
     .hero-done-text {
         animation: hero-text-dim 0.3s ease-out 2s forwards;
+    }
+
+    /* The first screen (spec specs/landing-hero-fit.md). From lg up, on
+       screens at least 640px tall, the hero is one screen tall and everything
+       in it fits: the headline and the paper's rule scale with the height,
+       and the paper sits at the bottom edge. The type, the numbers, the day
+       and the check are all set from --rule, so the text stays on the rules
+       at any size; the rule tile has a viewBox, so its line stays at 45 of
+       56 of the rule however tall the rule is. The 64px is the navbar. */
+    @media (min-width: 1024px) and (min-height: 640px) {
+        .hero-fit {
+            display: flex;
+            flex-direction: column;
+            min-height: 100svh;
+            padding-top: calc(64px + 2svh);
+            padding-bottom: 0;
+        }
+        .hero-title {
+            font-size: clamp(72px, min(9vw + 1rem, 19svh - 40px), 144px);
+        }
+        .hero-lead {
+            margin-top: clamp(16px, 3svh, 32px);
+        }
+        .hero-ctas {
+            margin-top: clamp(20px, 3.5svh, 40px);
+        }
+        /* Spare height, once the headline is at its largest, goes evenly above
+           and below the text, so the paper stays at the bottom edge */
+        .hero-copy {
+            margin-block: auto;
+        }
+        /* The paper's empty first line is the gap above it, so it needs no
+           margin of its own */
+        .hero-paper {
+            --rule: clamp(40px, 5.5svh, 56px);
+            margin-top: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56' viewBox='0 0 8 56' preserveAspectRatio='none'%3E%3Crect y='45' width='8' height='1.2' fill='%230b1120' fill-opacity='.06'/%3E%3C/svg%3E");
+        }
+        :global(.dark) .hero-paper {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56' viewBox='0 0 8 56' preserveAspectRatio='none'%3E%3Crect y='45' width='8' height='1.2' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
+        }
+        .hero-task {
+            font-size: calc(var(--rule) * 40 / 56);
+        }
+        .hero-day {
+            padding-top: calc(var(--rule) * 43.5 / 56 - 14px);
+        }
+        .hero-digit {
+            width: calc(var(--rule) * 26 / 56);
+            height: calc(var(--rule) * 36 / 56);
+            margin-top: calc(var(--rule) * 11 / 56);
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
